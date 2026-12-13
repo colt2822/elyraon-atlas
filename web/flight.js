@@ -57,57 +57,9 @@ function stop() {
   timer = null;
   put("play", "▶");
 }
-function paintSky(w, h) {
-  const bg = document.createElement("canvas");
-  bg.width = w;
-  bg.height = h;
-  const c = bg.getContext("2d");
-  c.fillStyle = "#040812";
-  c.fillRect(0, 0, w, h);
-  let seed = 93;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  c.globalCompositeOperation = "lighter";
-  for (let i = 0; i < 340; i++) {
-    const x = rnd(),
-      y = 0.96 - 0.92 * x + 0.1 * Math.cos(8 * x) + 0.38 * (rnd() - 0.5),
-      r = 10 + 85 * rnd();
-    const g = c.createRadialGradient(w * x, h * y, 0, w * x, h * y, r);
-    g.addColorStop(0, i % 2 ? "#376fc60c" : "#8559a20b");
-    g.addColorStop(1, "transparent");
-    c.fillStyle = g;
-    c.fillRect(w * x - r, h * y - r, r * 2, r * 2);
-  }
-  for (let i = 0; i < 2100; i++) {
-    const r = 0.35 + rnd() ** 12 * 1.4;
-    c.fillStyle = "rgba(191,222,255," + (0.16 + rnd() * 0.6) + ")";
-    c.fillRect(w * rnd(), h * rnd(), r, r);
-  }
-  return bg;
-}
-function sun(x, y, r) {
-  const g = ctx.createRadialGradient(x, y, 0, x, y, r * 6);
-  for (const [at, color] of [
-    [0, "#ffffff"],
-    [0.15, "#fff8c4"],
-    [0.167, "#ffc468"],
-    [0.19, "#ff9629aa"],
-    [0.32, "#ff642536"],
-    [1, "#ff672000"],
-  ])
-    g.addColorStop(at, color);
-  ctx.fillStyle = g;
-  ctx.fillRect(x - 6 * r, y - 6 * r, 12 * r, 12 * r);
-  for (let i = 0; i < 300; i++) {
-    const a = i * 2.39996,
-      d = r * (1.07 + 0.35 * Math.sin(i * 17) ** 8 + 0.13 * Math.sin(i * 9));
-    ctx.strokeStyle = "#ffd37b36";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(x + r * 0.95 * Math.cos(a), y + r * 0.95 * Math.sin(a));
-    ctx.lineTo(x + d * Math.cos(a), y + d * Math.sin(a));
-    ctx.stroke();
-  }
-}
+const paintSky = Cosmos.sky;
+function sun(x,y,r) { Cosmos.sun(ctx,x,y,r); }
+Cosmos.init().then(()=>{ sky=null;draw() }).catch(console.warn);
 function draw() {
   if (!data) return;
   const w = canvas.clientWidth,

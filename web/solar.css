@@ -1,0 +1,645 @@
+/* ==========================================================================
+   ATLAS · Solar System console chrome
+   NASA mission-control aesthetic: pure black, 1px technical hairlines,
+   zero rounded geometry, mono tabular readouts, uppercase labels.
+   Chrome only — no canvas, ephemeris or projection styling lives here.
+   ========================================================================== */
+
+/* ---- Station strip ---------------------------------------------------- */
+.station {
+  border-bottom: 1px solid var(--hair);
+  background: #000000;
+}
+.station .wrap {
+  height: auto;
+  padding: 6px 0;
+  gap: 14px;
+  flex-wrap: wrap;
+  font: 9px var(--mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--telemetry);
+}
+.station .live {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+}
+.station .live::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  background: var(--red);
+  box-shadow: 0 0 8px #fc3d2199;
+}
+.station .push {
+  margin-left: auto;
+}
+
+/* ---- Title block ------------------------------------------------------ */
+.intro {
+  margin: 22px 0 0;
+  padding-bottom: 15px;
+  gap: 16px;
+  border-bottom: 1px solid var(--hair);
+}
+.intro h1 {
+  letter-spacing: -0.5px;
+}
+.intro span {
+  border-left-color: var(--blue);
+}
+#status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 10px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--telemetry);
+}
+#status::before {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  background: var(--red);
+  box-shadow: 0 0 8px #fc3d2199;
+  animation: pulse 2.4s steps(1, end) infinite;
+}
+@keyframes pulse {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  61%,
+  100% {
+    opacity: 0.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #status::before {
+    animation: none;
+  }
+}
+
+/* ---- Console frame ---------------------------------------------------- */
+.explorer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 0;
+  margin-top: 16px;
+  border: 1px solid var(--hair);
+  background: #000000;
+}
+.stage {
+  min-width: 0;
+  border-right: 1px solid var(--hair);
+}
+.stagebar,
+.bodieshead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 7px 13px;
+  border-bottom: 1px solid var(--hair);
+  font: 9px var(--mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--telemetry);
+}
+.stagebar .push,
+.bodieshead .push {
+  margin-left: auto;
+}
+#field,
+.render,
+.plot {
+  position: relative;
+}
+#field {
+  height: clamp(490px, 57vh, 710px);
+  background: #000000;
+}
+
+.over,
+.zoom,
+.hint {
+  position: absolute;
+  display: flex;
+  gap: 6px;
+}
+.over {
+  top: 10px;
+  left: 10px;
+}
+.zoom {
+  right: 10px;
+  top: 10px;
+}
+.zoom button {
+  font-size: 14px;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+}
+.hint {
+  bottom: 11px;
+  left: 12px;
+  max-width: 56%;
+  font: 9px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--telemetry);
+  pointer-events: none;
+}
+#download {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  border: 1px solid var(--hair);
+  border-right: 0;
+  border-bottom: 0;
+  padding: 7px 10px;
+  font: 9px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: #000000;
+}
+#download:hover {
+  background: var(--blue);
+  border-color: var(--blue-lit);
+  color: var(--ink);
+}
+
+/* ---- Controls --------------------------------------------------------- */
+button,
+select,
+input {
+  background: #000000;
+  padding: 7px 10px;
+  font: 10px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 1px solid var(--hair);
+  color: var(--ink);
+}
+button:hover,
+select:hover,
+input:hover {
+  border-color: var(--blue-lit);
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 1px solid var(--red);
+  outline-offset: 1px;
+}
+button:disabled {
+  opacity: 0.4;
+}
+
+.timeline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid var(--hair);
+  padding: 10px 13px;
+  background: #000000;
+}
+#year {
+  min-width: 36px;
+  flex: 1;
+}
+#play {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  color: var(--ink);
+}
+#play:hover {
+  background: var(--blue);
+  border-color: var(--blue-lit);
+  color: var(--ink);
+}
+
+/* ---- Object readout --------------------------------------------------- */
+#info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 15px;
+  background: #000000;
+}
+#info .heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hair);
+}
+#info h2 {
+  font: 600 20px/1.1 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+#type {
+  flex: none;
+  padding: 3px 6px;
+  border: 1px solid var(--hair);
+  font: 8px var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--telemetry);
+}
+.render {
+  height: 195px;
+  flex: 1;
+  min-height: 180px;
+  border-bottom: 1px solid var(--hair);
+  pointer-events: none;
+}
+#portrait {
+  cursor: default;
+}
+#readings,
+.static {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+#readings {
+  padding: 12px 0;
+}
+#readings > div,
+.static > div {
+  min-width: 0;
+  border: 1px solid var(--hair);
+  padding: 8px 9px;
+}
+#info small {
+  display: block;
+  font: 8px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--telemetry);
+  margin-bottom: 6px;
+}
+#info output {
+  font: 13px var(--mono);
+  letter-spacing: 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#readings output {
+  color: var(--ink);
+}
+
+/* ---- Body index ------------------------------------------------------- */
+.bodies {
+  margin: 14px 0;
+  border: 1px solid var(--hair);
+  background: #000000;
+}
+#bodies {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 1px;
+  background: var(--hair);
+}
+#bodies button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  border: 0;
+  padding: 8px 4px;
+  background: #000000;
+  color: var(--telemetry);
+  font: 9px var(--mono);
+  letter-spacing: 0.12em;
+}
+#bodies button:hover {
+  background: #05080f;
+  color: var(--ink);
+}
+#bodies canvas {
+  position: static;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  touch-action: auto;
+}
+#bodies [aria-pressed="true"] {
+  background: var(--blue);
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--red);
+}
+
+/* ---- Signal delay / chart -------------------------------------------- */
+#compare {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 0;
+  margin: 14px 0;
+  border: 1px solid var(--hair);
+  background: #000000;
+}
+#compare > div {
+  min-width: 0;
+  padding: 15px;
+}
+#compare > div + div {
+  border-left: 1px solid var(--hair);
+}
+#compare h3 {
+  margin-bottom: 13px;
+  color: var(--ink);
+}
+.pair {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+.pair span {
+  font: 9px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--telemetry);
+}
+#destination {
+  color: var(--ink);
+}
+.big {
+  margin: 15px 0 0;
+  padding-left: 11px;
+  border-left: 2px solid var(--blue-lit);
+  font: 25px/1.15 var(--mono);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+#km {
+  margin-top: 8px;
+  font: 10px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--telemetry);
+  font-variant-numeric: tabular-nums;
+}
+#compare .heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+#compare h2 {
+  font: 600 14px/1.2 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+#range {
+  font: 9px var(--mono);
+  line-height: 1.7;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--telemetry);
+  font-variant-numeric: tabular-nums;
+}
+.plot {
+  height: 115px;
+  margin: 10px 0;
+  border: 1px solid var(--hair);
+}
+#curve {
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+/* ---- Methodology ------------------------------------------------------ */
+details {
+  margin: 14px 0 32px;
+  padding: 13px 15px;
+  border: 1px solid var(--hair);
+  background: #000000;
+}
+details summary {
+  padding: 1px 0;
+}
+details[open] summary {
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--hair);
+}
+details p {
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--telemetry);
+}
+details p + p {
+  margin-top: 10px;
+}
+details a {
+  display: inline;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink);
+  border-bottom: 1px solid var(--blue-lit);
+}
+details a:hover {
+  color: var(--red);
+  border-bottom-color: var(--red);
+}
+
+/* ---- Responsive ------------------------------------------------------- */
+@media (max-width: 1080px) {
+  .explorer {
+    grid-template-columns: minmax(0, 1fr) 275px;
+  }
+  #info {
+    padding: 12px;
+  }
+  #bodies button {
+    flex-direction: column;
+    gap: 3px;
+  }
+  .timeline {
+    flex-wrap: wrap;
+  }
+  #compare {
+    grid-template-columns: 245px minmax(0, 1fr);
+  }
+}
+@media (max-width: 850px) {
+  .explorer {
+    grid-template-columns: 1fr;
+  }
+  .stage {
+    border-right: 0;
+    border-bottom: 1px solid var(--hair);
+  }
+  #compare {
+    grid-template-columns: 1fr;
+  }
+  #compare > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--hair);
+  }
+  #info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  #info .heading,
+  .static {
+    grid-column: span 2;
+  }
+  .static {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  #bodies {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  #bodies button {
+    flex-direction: row;
+  }
+  #status {
+    max-width: none;
+  }
+  .intro {
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: none;
+  }
+  .wrap {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 10px 0;
+  }
+  .right {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 560px) {
+  #field {
+    height: 420px;
+  }
+  #year {
+    order: 5;
+    flex-basis: 100%;
+  }
+  .timeline {
+    gap: 4px;
+    padding: 8px;
+  }
+  #play {
+    width: 28px;
+    height: 28px;
+  }
+  #bodies {
+    gap: 1px;
+  }
+  #bodies button {
+    font-size: 9px;
+    gap: 4px;
+    padding: 7px 2px;
+  }
+  #bodies canvas {
+    width: 26px;
+    height: 26px;
+  }
+  .static {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #info {
+    display: flex;
+  }
+  .render {
+    min-height: 165px;
+  }
+  .right {
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+  .over {
+    left: 6px;
+    gap: 4px;
+  }
+  .zoom {
+    right: 6px;
+    gap: 4px;
+  }
+  button,
+  select,
+  input {
+    padding: 6px 7px;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+  #compare > div {
+    padding: 12px;
+  }
+  #range {
+    font-size: 8px;
+    letter-spacing: 0.06em;
+  }
+  .heading h2 {
+    font-size: 15px;
+  }
+  .big {
+    font: 20px/1.2 var(--mono);
+  }
+  .stagebar .push,
+  .bodieshead .push {
+    display: none;
+  }
+  #status {
+    display: none;
+  }
+  .hint {
+    font-size: 8px;
+    max-width: 48%;
+    bottom: 9px;
+    left: 8px;
+  }
+  #download {
+    font-size: 8px;
+    padding: 6px 7px;
+  }
+}
+
+/* Interactive planet portrait */
+.expandGlobe { position:absolute; right:6px; bottom:6px; font:16px var(--mono); color:var(--telemetry); pointer-events:none }
+#detail { background:black; color:white; padding:0 16px; width:min(1080px,94vw); border:1px solid var(--hair); margin:auto; }
+#detail::backdrop { background:#010309e8 }
+#closeGlobe { position:relative; width:100%; height: min(72dvh,85vw); display:block; cursor:grab; touch-action:none }
+#closeGlobe:active { cursor:grabbing }
+.detailTools, .detailTools label { display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:space-between }
+.detailTools { padding:14px 0; font:11px var(--mono); text-transform:uppercase; color:var(--telemetry) }
+#lightAngle { width: min(32vw,215px); accent-color:#87ffe3 }
+#angleValue { min-width:4ch }
+#detail .heading { display:flex; align-items:center; justify-content:space-between; padding:10px 0 }

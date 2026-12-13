@@ -109,6 +109,26 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         page.click(".primary")
         expect(page.locator("#verdict")).to_have_text("bound energy")
         expect(page.locator("#arrival")).to_contain_text("5.01")
+        page.click(".researchLink")
+        page.click("#run")
+        expect(page.locator("#count")).to_have_text("27 / 27", timeout=25000)
+        expect(page.locator("#original")).to_have_text("Flyby")
+        page.screenshot(path=".git/research.png", full_page=True)
+        page.select_option("#metric", "4")
+        page.locator("#sweep button").nth(4).click()
+        expect(page.locator("#target")).to_have_value("5.2")
+        with page.expect_download() as export:
+            page.click("#download")
+        evidence = json.loads(export.value.path().read_text())
+        assert evidence["checks"]["count"] == 405
+        assert len(evidence["grid"]) == 27
+        page.set_viewport_size(dict(width=390, height=844))
+        page.reload()
+        expect(page.locator("#count")).to_have_text("27 / 27")
+        page.screenshot(path=".git/research-mobile.png", full_page=True)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.click('a[href="/solar"]')
+        expect(page.locator("#name")).to_have_text("Saturn")
         assert not errors, errors
         b.close()
         print("Browser checks passed")

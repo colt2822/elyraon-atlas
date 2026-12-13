@@ -4,11 +4,19 @@ from urllib.request import Request, build_opener, ProxyHandler
 from contextlib import closing
 import json, sqlite3, os
 from .lab import run
-from . import journal, interstellar, capture
+from . import journal, interstellar, capture, validation
 import subprocess
 from threading import Lock
 
 compute = Lock()
+progress = ("Idle", 0)
+
+
+def phase(label, step):
+    global progress
+    progress = (label, step)
+
+
 from .provider import NoRedirect
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,7 +64,10 @@ class Handler(BaseHTTPRequestHandler):
         if not isinstance(data, bytes):
             data = json.dumps(data, allow_nan=False).encode()
         self.send_response(status)
-        self.send_header("Content-Type", mime + "; charset=utf-8")
+        self.send_header(
+            "Content-Type",
+            mime if mime.startswith("image/") else mime + "; charset=utf-8",
+        )
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.send_header(
@@ -73,7 +84,28 @@ class Handler(BaseHTTPRequestHandler):
         ):
             return self.reply("Local only", 403)
         if self.command == "GET":
+            if self.path.startswith("/textures/"):
+                name = self.path[10:]
+                if not name.replace("_", "").replace(
+                    ".", ""
+                ).isalnum() or not name.endswith((".png", ".jpg")):
+                    raise ValueError()
+                asset = ROOT / "web" / "textures" / name
+                if not asset.is_file():
+                    return self.reply("Missing texture", 404)
+                return self.reply(
+                    asset.read_bytes(),
+                    mime="image/png" if name.endswith(".png") else "image/jpeg",
+                )
             files = {
+                "/cosmos.js": ("cosmos.js", "text/javascript"),
+                "/solar": ("solar.html", "text/html"),
+                "/solar.js": ("solar.js", "text/javascript"),
+                "/solar.css": ("solar.css", "text/css"),
+                "/planets.json": ("planets.json", "application/json"),
+                "/research": ("research.html", "text/html"),
+                "/research.js": ("research.js", "text/javascript"),
+                "/research.css": ("research.css", "text/css"),
                 "/interstellar": ("flight.html", "text/html"),
                 "/flight.css": ("flight.css", "text/css"),
                 "/flight.js": ("flight.js", "text/javascript"),
@@ -87,6 +119,20 @@ class Handler(BaseHTTPRequestHandler):
             if self.path in files:
                 name, mime = files[self.path]
                 return self.reply((ROOT / "web" / name).read_bytes(), mime=mime)
+            if self.path == "/progress":
+                return self.reply(progress)
+            if self.path == "/reports":
+                return self.reply(
+                    query(
+                        "SELECT id,stamp,target FROM reports ORDER BY id DESC LIMIT 50"
+                    )
+                )
+            if self.path.startswith("/reports/"):
+                i = int(self.path[9:])
+                rows = query("SELECT result,stamp FROM reports WHERE id=?", i)
+                if not rows:
+                    raise ValueError()
+                return self.reply(dict(json.loads(rows[0][0]), id=i, stamp=rows[0][1]))
             if self.path == "/missions":
                 return self.reply(
                     query(
@@ -123,6 +169,25 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(size))
             if not isinstance(data, dict):
                 raise ValueError()
+            if self.path == "/validate":
+                if set(data) != {"target"} or data["target"] not in validation.TARGETS:
+                    raise ValueError()
+                if not compute.acquire(blocking=False):
+                    return self.reply("Lab busy. Retry shortly.", 409)
+                try:
+                    phase("Starting", 0)
+                    report = validation.campaign(data["target"], phase)
+                    i = query(
+                        "INSERT INTO reports(target,result) VALUES(?,?)",
+                        data["target"],
+                        json.dumps(report, allow_nan=False),
+                    )
+                except (ArithmeticError, ValueError):
+                    phase("Stopped", 0)
+                    return self.reply("Verification incomplete. No result saved.", 422)
+                finally:
+                    compute.release()
+                return self.reply(i)
             if self.path in ("/mission", "/capture"):
                 if self.path == "/capture" and data:
                     raise ValueError()
@@ -203,6 +268,9 @@ if __name__ == "__main__":
         "CREATE TABLE IF NOT EXISTS runs(id INTEGER PRIMARY KEY,stamp TEXT DEFAULT CURRENT_TIMESTAMP,params TEXT,result TEXT)"
     )
     journal.init(query)
+    query(
+        "CREATE TABLE IF NOT EXISTS reports(id INTEGER PRIMARY KEY,stamp TEXT DEFAULT CURRENT_TIMESTAMP,target REAL,result TEXT)"
+    )
     query(
         "CREATE TABLE IF NOT EXISTS missions(id INTEGER PRIMARY KEY,stamp TEXT DEFAULT CURRENT_TIMESTAMP,star TEXT,result TEXT)"
     )

@@ -34,85 +34,9 @@ function stop() {
 }
 let zoom = 1,
   background;
-function sky(w, h) {
-  const bg = document.createElement("canvas");
-  bg.width = w;
-  bg.height = h;
-  const c = bg.getContext("2d");
-  let seed = 7383;
-  function random() {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  }
-  c.fillStyle = "#040812";
-  c.fillRect(0, 0, w, h);
-  function fog(x, y, r, color) {
-    const g = c.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, color);
-    g.addColorStop(1, "transparent");
-    c.fillStyle = g;
-    c.fillRect(x - r, y - r, 2 * r, 2 * r);
-  }
-  c.globalCompositeOperation = "lighter";
-  for (let i = 0; i < 460; i++) {
-    const u = random(),
-      y =
-        h *
-        (0.87 - u * 0.78 + 0.055 * Math.sin(u * 8) + (random() - 0.5) * 0.26);
-    fog(u * w, y, 10 + random() * 95, i % 3 ? "#426eaa0b" : "#8f68aa0c");
-  }
-  for (let i = 0; i < 3400; i++) {
-    const u = random(),
-      x = u * w,
-      y =
-        i < 1900
-          ? random() * h
-          : h *
-            (0.87 -
-              u * 0.78 +
-              0.055 * Math.sin(u * 8) +
-              (random() + random() - 1) * 0.3);
-    const r = 0.3 + random() ** 9 * 1.25;
-    c.fillStyle = "rgba(192,220,255," + (0.13 + random() * 0.7) + ")";
-    c.fillRect(x, y, r, r);
-    if (r > 1.5) {
-      fog(x, y, 7, "#799dff55");
-      if (random() > 0.8) {
-        c.fillStyle = "#bedcff88";
-        c.fillRect(x - 3, y, 7, 0.6);
-        c.fillRect(x, y - 3, 0.6, 7);
-      }
-    }
-  }
-  return bg;
-}
-function star(x, y, r) {
-  ctx.save();
-  ctx.translate(x, y);
-  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 7);
-  for (const [at, color] of [
-    [0, "#ffffff"],
-    [0.135, "#fffccb"],
-    [0.146, "#ffb445"],
-    [0.17, "#ff8425af"],
-    [0.24, "#ff69294f"],
-    [0.48, "#fd622218"],
-    [1, "#ff633000"],
-  ])
-    g.addColorStop(at, color);
-  ctx.fillStyle = g;
-  ctx.fillRect(-7 * r, -7 * r, 14 * r, 14 * r);
-  for (let i = 0; i < 440; i++) {
-    const a = i * 2.39996,
-      d = r * (1.07 + 0.28 * Math.sin(i * 17) ** 8 + 0.13 * Math.sin(i * 9));
-    ctx.strokeStyle = "#ffd37b36";
-    ctx.beginPath();
-    ctx.moveTo(r * 0.95 * Math.cos(a), r * 0.95 * Math.sin(a));
-    ctx.lineTo(d * Math.cos(a), d * Math.sin(a));
-    ctx.stroke();
-  }
-  ctx.restore();
-}
+const sky = Cosmos.sky;
+function star(x,y,r) { Cosmos.sun(ctx,x,y,r); }
+Cosmos.init().then(()=>{ background=null;draw() }).catch(console.warn);
 function draw() {
   if (!data) return;
   const rows = data.orbit.samples,
@@ -342,7 +266,7 @@ async function load(id, params) {
     put(
       "detail",
       l.status === "ok"
-        ? "Power law from simulated velocities. Every fifth estimate held out. Relative RMSE " +
+        ? (l.split==="blocked"?"Final segment held out with no shared velocity samples. Relative RMSE ":"Legacy interleaved split with overlapping samples. Relative RMSE ") +
             l.error.toExponential(2) +
             "."
         : "Try a speed ratio of 1.1 to sample different distances.",

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ATLAS · Solar System</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/solar.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <svg
+          width="43"
+          height="42"
+          viewBox="0 0 44 44"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path d="M6 36 22 5l15 31-15-17-10 17Z" fill="#FFFFFF" />
+          <ellipse
+            cx="22"
+            cy="26"
+            rx="22"
+            ry="6"
+            transform="rotate(-24 22 26)"
+            stroke="#FC3D21"
+            stroke-width="1.3"
+          /></svg
+        ><strong>ATLAS</strong><span class="brand">ELYRAON RESEARCH</span>
+        <div class="right">
+          <a href="/">Orbit</a><a href="/discovery">Discovery</a
+          ><a href="/interstellar">Interstellar</a
+          ><a class="researchLink" href="/research">Research</a>
+        </div>
+      </div>
+    </header>
+    <div class="station">
+      <div class="wrap">
+        <span class="live">Station online</span
+        ><span>Solar system operations</span
+        ><span class="push">Frame · Ecliptic J2000 · TDB</span>
+      </div>
+    </div>
+    <main>
+      <div class="intro">
+        <h1>Solar System</h1>
+        <span>Heliocentric atlas &nbsp; / &nbsp; J2000</span
+        ><small role="status" id="status">Loading orbital data…</small>
+      </div>
+      <div class="explorer">
+        <section class="stage" aria-label="Orbital map">
+          <div class="stagebar">
+            <span>Map · planetary positions</span
+            ><span class="push">Reference · Ecliptic J2000</span>
+          </div>
+          <div id="field">
+            <canvas
+              id="map"
+              aria-label="Planetary positions. Select a body below to inspect it, or drag this map to turn the view."
+            ></canvas>
+            <div class="over">
+              <select id="scale" aria-label="Distance scale">
+                <option value="compressed">Compressed scale</option>
+                <option value="linear">Linear scale</option>
+                <option value="inner">Inner planets</option></select
+              ><button id="reset">Recenter</button>
+            </div>
+            <div class="zoom">
+              <button id="plus" aria-label="Zoom in">+</button
+              ><button id="minus" aria-label="Zoom out">−</button>
+            </div>
+            <div class="hint">Drag to rotate · Bodies enlarged</div>
+            <button
+              id="download"
+              title="Download position vectors for all nine bodies"
+            >
+              Export CSV ↓
+            </button>
+          </div>
+          <div class="timeline">
+            <button id="play" aria-label="Play or pause">▶</button
+            ><select id="rate" aria-label="Days per second">
+              <option value="1">1 d/s</option>
+              <option value="30" selected>30 d/s</option>
+              <option value="180">180 d/s</option>
+              <option value="730">2 yr/s</option></select
+            ><input
+              type="range"
+              id="year"
+              aria-label="Date in timeline"
+            /><input
+              type="date"
+              min="1800-01-01"
+              max="2050-12-31"
+              id="date"
+              aria-label="Simulation date"
+            /><button id="today">Today</button>
+          </div>
+        </section>
+        <section id="info" aria-label="Selected body">
+          <div class="heading">
+            <h2 id="name"></h2>
+            <span id="type"></span>
+          </div>
+          <div class="render">
+            <canvas id="portrait" aria-label="Open planet close-up" tabindex="0" role="button"></canvas>
+            <span class="expandGlobe" aria-hidden="true">↗</span>
+          </div>
+          <div id="readings">
+            <div><small>Sun distance</small><output id="radius"></output></div>
+            <div><small>Orbital speed</small><output id="speed"></output></div>
+          </div>
+          <div class="static" id="facts"></div>
+        </section>
+      </div>
+      <section class="bodies" aria-label="Body index">
+        <div class="bodieshead">
+          <span>Bodies</span><span class="push">9 objects · heliocentric</span>
+        </div>
+        <nav id="bodies" aria-label="Select planet"></nav>
+      </section>
+      <section id="compare">
+        <div>
+          <h3>Signal delay</h3>
+          <div class="pair">
+            <select id="source" aria-label="Signal origin"></select
+            ><span>→</span><span id="destination"></span>
+          </div>
+          <div class="big" id="light"></div>
+          <p id="km"></p>
+          <p>One way at light speed using simultaneous positions.</p>
+        </div>
+        <div>
+          <div class="heading">
+            <h2 id="windowTitle">Next 365 days</h2>
+            <button id="jump">Jump to minimum</button>
+          </div>
+          <div class="plot">
+            <canvas
+              id="curve"
+              aria-label="Daily signal delay chart. Click a day to explore."
+            ></canvas>
+          </div>
+          <div id="range"></div>
+        </div>
+      </section>
+      <details>
+        <summary>How the map works &amp; data sources</summary>
+        <p>
+          For the eight planets, ATLAS solves Kepler’s equation from
+          <a
+            href="https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+            target="_blank"
+            rel="noopener"
+            >JPL’s approximate elements, Table 1</a
+          >. “Earth” marks the Earth–Moon barycenter. Pluto uses cubic Hermite
+          interpolation of annual
+          <a
+            href="https://ssd.jpl.nasa.gov/horizons/"
+            target="_blank"
+            rel="noopener"
+            >JPL Horizons</a
+          >
+          DE441 Pluto barycenter vectors. The faint Pluto track is the 1800–2050
+          trace. Planet ellipses use the selected date’s elements. Physical
+          values use
+          <a
+            href="https://ssd.jpl.nasa.gov/planets/phys_par.html"
+            target="_blank"
+            rel="noopener"
+            >JPL’s physical parameters</a
+          >.
+        </p>
+        <p>
+          Dates represent noon, treated as TDB, over 1800–2050. Positions use
+          the J2000 ecliptic. Speeds are centered finite differences, with
+          one-sided differences near endpoints. The chart samples once per day
+          within this window. It ignores motion in transit, occultation and
+          signal routing. Compressed mode uses a logarithmic radial scale.
+          Linear and inner modes preserve distance before camera projection.
+          Position exports use AU and AU per day. Planet sizes, lighting,
+          textures and asteroid dust are illustrative. The highlighted link
+          connects the selected pair in the chosen map projection. Use Horizons
+          for precision work.
+        </p>
+        <p>Drag the planet portrait to turn it. Globe lighting and rotation are illustrative.
+          Surface, cloud, ring, Sun and sky textures by
+          <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>
+          (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), projected and shaded in ATLAS.
+          <a href="https://science.nasa.gov/photojournal/pluto-in-extended-color/">Pluto, PIA19956</a> courtesy NASA/JHUAPL/SwRI. Dark gaps in this enhanced-color map are unobserved terrain.
+        </p>
+      </details>
+    </main>
+    <dialog id="detail" aria-labelledby="closeName">
+      <div class="heading"><h2 id="closeName"></h2><button id="exitDetail">Close ×</button></div>
+      <canvas id="closeGlobe" tabindex="0" aria-label="Rotate with drag or left and right arrows"></canvas>
+      <div class="detailTools">
+        <span>Drag or use ← → to rotate</span>
+        <label>Light angle <input type="range" id="lightAngle" min="0" max="155" value="56" /> <output id="angleValue">56°</output></label>
+      </div>
+    </dialog>
+    <script src="/cosmos.js"></script>
+    <script src="/solar.js"></script>
+  </body>
+</html>
