@@ -550,3 +550,17 @@ sup {
     font-size: 11px;
   }
 }
+.lablink {
+  color: var(--mint);
+}
+@media (max-width: 650px) {
+  header .wrap:has(.lablink) {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 0;
+  }
+  header .right:has(.lablink) {
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+}

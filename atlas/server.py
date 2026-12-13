@@ -4,6 +4,8 @@ from urllib.request import Request, build_opener, ProxyHandler
 from contextlib import closing
 import json, sqlite3, os
 from .lab import run
+from . import journal
+import subprocess
 from threading import Lock
 
 compute = Lock()
@@ -72,6 +74,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply("Local only", 403)
         if self.command == "GET":
             files = {
+                "/discovery": ("discovery.html", "text/html"),
+                "/discovery.js": ("discovery.js", "text/javascript"),
+                "/discovery.css": ("discovery.css", "text/css"),
                 "/": ("index.html", "text/html"),
                 "/app.js": ("app.js", "text/javascript"),
                 "/style.css": ("style.css", "text/css"),
@@ -79,6 +84,14 @@ class Handler(BaseHTTPRequestHandler):
             if self.path in files:
                 name, mime = files[self.path]
                 return self.reply((ROOT / "web" / name).read_bytes(), mime=mime)
+            if self.path == "/journal":
+                return self.reply(
+                    query(
+                        "SELECT id,stamp,kind,passed FROM discovery ORDER BY id DESC LIMIT 100"
+                    )
+                )
+            if self.path.startswith("/journal/"):
+                return self.reply(journal.get(query, int(self.path[9:])))
             if self.path == "/history":
                 return self.reply(
                     query("SELECT id,stamp,params FROM runs ORDER BY id DESC LIMIT 50")
@@ -95,6 +108,16 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(size))
             if not isinstance(data, dict):
                 raise ValueError()
+            if self.path == "/discover":
+                if not compute.acquire(blocking=False):
+                    return self.reply(
+                        "An experiment is running. Try again shortly.", 409
+                    )
+                try:
+                    results = journal.execute(query, data)
+                finally:
+                    compute.release()
+                return self.reply(results)
             if self.path == "/run":
                 with compute:
                     r = run(data)
@@ -119,6 +142,8 @@ class Handler(BaseHTTPRequestHandler):
             self.handle_request()
         except (ValueError, KeyError, OverflowError):
             self.reply("Check inputs or run ID.", 400)
+        except subprocess.SubprocessError:
+            self.reply("Search worker did not complete.", 503)
         except OSError:
             self.reply(
                 "Local assistant unavailable. Connect an OpenAI-compatible local model on port 8138.",
@@ -132,5 +157,6 @@ if __name__ == "__main__":
     query(
         "CREATE TABLE IF NOT EXISTS runs(id INTEGER PRIMARY KEY,stamp TEXT DEFAULT CURRENT_TIMESTAMP,params TEXT,result TEXT)"
     )
+    journal.init(query)
     print(f"ATLAS http://127.0.0.1:{PORT}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
