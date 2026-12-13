@@ -1,0 +1,64 @@
+import os, tempfile, subprocess, time, urllib.request
+from playwright.sync_api import sync_playwright, expect
+from pathlib import Path
+
+with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
+    server = subprocess.Popen(
+        ["./start.sh"],
+        env=dict(os.environ, ATLAS_DB=tmp + "/test.sqlite", ATLAS_PORT="18137"),
+    )
+    try:
+        url = "http://127.0.0.1:18137/"
+        for i in range(50):
+            try:
+                urllib.request.urlopen(url).close()
+                break
+            except OSError:
+                time.sleep(0.1)
+        b = p.chromium.launch(
+            executable_path=os.getenv("CHROME"),
+            args=["--disable-gpu", "--renderer-process-limit=1"],
+        )
+        page = b.new_page(viewport=dict(width=1380, height=940))
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.set_default_timeout(4500)
+        page.goto(url)
+        page.wait_for_selector("#fit:not(:empty)")
+        page.screenshot(path=".git/snap.png", full_page=True)
+        page.click("#play")
+        expect(page.locator("#time")).not_to_have_value("180")
+        page.click("#play")
+        page.click("#plus")
+        page.click("#home")
+        page.fill("input[name=speed]", "1")
+        page.click("#controls button")
+        page.get_by_text("Too little radial change").wait_for()
+        page.click("#apply")
+        expect(page.locator("#historyMenu")).to_have_value("3")
+        with page.expect_download() as d:
+            page.click("#export")
+        import json
+
+        assert (
+            abs(
+                json.loads(d.value.path().read_text())["orbit"]["samples"][-1][1]
+                + 1.524
+            )
+            < 1e-7
+        )
+        page.select_option("#historyMenu", "1")
+        expect(page.locator("input[name=speed]")).to_have_value("1.1")
+        page.set_viewport_size(dict(width=390, height=844))
+        page.reload()
+        page.wait_for_selector("#fit:not(:empty)")
+        page.select_option("#historyMenu", "1")
+        expect(page.locator("input[name=speed]")).to_have_value("1.1")
+        page.screenshot(path=".git/mobile.png", full_page=True)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert not errors, errors
+        b.close()
+        print("Browser checks passed")
+    finally:
+        server.terminate()
+        server.wait()

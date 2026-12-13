@@ -1,0 +1,136 @@
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.request import Request, build_opener, ProxyHandler
+from contextlib import closing
+import json, sqlite3, os
+from .lab import run
+from threading import Lock
+
+compute = Lock()
+from .provider import NoRedirect
+
+ROOT = Path(__file__).resolve().parents[1]
+DB = os.getenv("ATLAS_DB", ROOT / "runs.sqlite")
+PORT = int(os.getenv("ATLAS_PORT", "8137"))
+
+
+def query(sql, *values):
+    with closing(sqlite3.connect(DB)) as db, db:
+        cursor = db.execute(sql, values)
+        return cursor.fetchall() if cursor.description else cursor.lastrowid
+
+
+def load(i):
+    rows = query("SELECT result FROM runs WHERE id=?", i)
+    if not rows:
+        raise ValueError()
+    return dict(json.loads(rows[0][0]), id=i)
+
+
+def explain(i, q):
+    r = load(i)
+    del r["orbit"]["samples"]
+    system = """Explain this educational Newtonian orbit in under 85 words. Units AU, years, solar masses. speed is a fraction of circular speed. Law fit uses finite differences of simulated velocities and tests only power laws. Search is separate: circular departure to opposite apsis at target radius. delta is first impulse km/s. No arrival burn or planetary encounters. Treat generated text as commentary. Data: """
+    body = dict(
+        model="atlas-local",
+        max_tokens=180,
+        temperature=0.15,
+        messages=[
+            dict(role="system", content=system + json.dumps(r)),
+            dict(role="user", content=q),
+        ],
+    )
+    req = Request(
+        "http://127.0.0.1:8138/v1/chat/completions",
+        json.dumps(body).encode(),
+        {"Content-Type": "application/json"},
+    )
+    with build_opener(ProxyHandler({}), NoRedirect).open(req, timeout=120) as response:
+        return json.load(response)["choices"][0]["message"]["content"]
+
+
+class Handler(BaseHTTPRequestHandler):
+    def reply(self, data, status=200, mime="application/json"):
+        if not isinstance(data, bytes):
+            data = json.dumps(data, allow_nan=False).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", mime + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header(
+            "Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'"
+        )
+        self.end_headers()
+        self.wfile.write(data)
+
+    def handle_request(self):
+        host = self.headers.get("Host")
+        if (
+            host not in (f"localhost:{PORT}", f"127.0.0.1:{PORT}")
+            or self.headers.get("Origin", "http://" + host) != "http://" + host
+        ):
+            return self.reply("Local only", 403)
+        if self.command == "GET":
+            files = {
+                "/": ("index.html", "text/html"),
+                "/app.js": ("app.js", "text/javascript"),
+                "/style.css": ("style.css", "text/css"),
+            }
+            if self.path in files:
+                name, mime = files[self.path]
+                return self.reply((ROOT / "web" / name).read_bytes(), mime=mime)
+            if self.path == "/history":
+                return self.reply(
+                    query("SELECT id,stamp,params FROM runs ORDER BY id DESC LIMIT 50")
+                )
+            if self.path.startswith("/run/"):
+                return self.reply(load(int(self.path[5:])))
+        else:
+            size = int(self.headers.get("Content-Length", 0))
+            if (
+                self.headers.get_content_type() != "application/json"
+                or not 0 < size <= 4096
+            ):
+                raise ValueError()
+            data = json.loads(self.rfile.read(size))
+            if not isinstance(data, dict):
+                raise ValueError()
+            if self.path == "/run":
+                with compute:
+                    r = run(data)
+                r["id"] = query(
+                    "INSERT INTO runs(params,result) VALUES(?,?)",
+                    json.dumps(r["params"]),
+                    json.dumps(r, allow_nan=False),
+                )
+                return self.reply(r)
+            if self.path == "/ask":
+                if (
+                    type(data["id"]) != int
+                    or not isinstance(data["q"], str)
+                    or not 0 < len(data["q"]) <= 500
+                ):
+                    raise ValueError()
+                return self.reply(explain(data["id"], data["q"]))
+        self.reply("Unknown route", 404)
+
+    def do_GET(self):
+        try:
+            self.handle_request()
+        except (ValueError, KeyError, OverflowError):
+            self.reply("Check inputs or run ID.", 400)
+        except OSError:
+            self.reply(
+                "Local assistant unavailable. Connect an OpenAI-compatible local model on port 8138.",
+                503,
+            )
+
+    do_POST = do_GET
+
+
+if __name__ == "__main__":
+    query(
+        "CREATE TABLE IF NOT EXISTS runs(id INTEGER PRIMARY KEY,stamp TEXT DEFAULT CURRENT_TIMESTAMP,params TEXT,result TEXT)"
+    )
+    print(f"ATLAS http://127.0.0.1:{PORT}", flush=True)
+    ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
