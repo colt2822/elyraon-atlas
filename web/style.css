@@ -3,17 +3,27 @@
 }
 body {
   margin: 0;
-  background: #070b11;
-  color: #eff4fa;
+  background: #000000;
+  color: #ffffff;
   font:
-    15px "Inter",
+    14px "Inter",
     "Arial",
     sans-serif;
-  --mint: #83efdb;
-  --line: #25313e;
-  --dim: #97a9bf;
+  /* NASA mission-control palette. Chrome is pure black, hairlines are 1px. */
+  --blue: #0b3d91;
+  --blue-lit: #105bd8;
+  --red: #fc3d21;
+  --ink: #ffffff;
+  --telemetry: #9aa4b2;
+  --hair: #222831;
+  /* Legacy tokens still consumed by the per-page stylesheets. */
+  --mint: #ffffff;
+  --line: #0b3d91;
+  --dim: #9aa4b2;
   --mono: "DejaVu Sans Mono", monospace;
   color-scheme: dark;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
 }
 .wrap,
 main {
@@ -21,8 +31,9 @@ main {
   margin: auto;
 }
 header {
-  border-bottom: 1px solid #202937;
-  background: #0a0f17;
+  border-top: 2px solid var(--blue);
+  border-bottom: 1px solid var(--hair);
+  background: #000000;
 }
 .wrap,
 .right,
@@ -40,8 +51,9 @@ a,
   gap: 12px;
 }
 strong {
-  font-size: 23px;
-  letter-spacing: 6px;
+  font: 600 18px/1 var(--mono);
+  letter-spacing: 7px;
+  text-transform: uppercase;
 }
 .brand,
 .local,
@@ -50,17 +62,20 @@ strong {
 h3,
 .legend,
 .intro span {
-  font: 12px var(--mono);
-  color: var(--dim);
+  font: 11px var(--mono);
+  color: var(--telemetry);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 .brand {
-  letter-spacing: 1.6px;
-  border-left: 1px solid #334252;
-  padding: 5px 18px;
+  font-size: 10px;
+  letter-spacing: 2px;
+  border-left: 1px solid var(--hair);
+  padding: 4px 16px;
 }
 .right {
   margin-left: auto;
-  gap: 14px;
+  gap: 8px;
 }
 .local:before,
 h3:before {
@@ -68,10 +83,10 @@ h3:before {
   display: inline-block;
   width: 7px;
   height: 7px;
-  border-radius: 50%;
+  border-radius: 0;
   margin-right: 9px;
-  background: var(--mint);
-  box-shadow: 0 0 12px #60ffce80;
+  background: var(--red);
+  box-shadow: 0 0 9px #fc3d2166;
 }
 .local {
   margin-right: 12px;
@@ -87,13 +102,14 @@ p {
   margin: 0;
 }
 h1 {
-  font-size: clamp(25px, 2.3vw, 38px);
-  letter-spacing: -1px;
+  font-size: clamp(24px, 2.2vw, 36px);
+  letter-spacing: -0.6px;
   font-weight: 550;
+  text-transform: uppercase;
 }
 .intro span {
-  border-left: 1px solid #384152;
-  padding: 3px 18px;
+  border-left: 1px solid var(--blue);
+  padding: 3px 16px;
 }
 #status {
   margin-left: auto;
@@ -102,13 +118,13 @@ button,
 select,
 a,
 input {
-  font-size: 14px;
+  font-size: 13px;
   font-family: inherit;
-  color: #e1e9f4;
-  border-radius: 8px;
-  border: 1px solid #2b3848;
-  background: #111a25;
-  padding: 10px 13px;
+  color: var(--ink);
+  border-radius: 0;
+  border: 1px solid var(--hair);
+  background: #000000;
+  padding: 9px 12px;
 }
 button,
 select,
@@ -119,13 +135,13 @@ summary {
 button:hover,
 a:hover,
 select:hover {
-  border-color: var(--mint);
-  color: var(--mint);
+  border-color: var(--blue-lit);
+  color: var(--ink);
 }
 a {
   gap: 8px;
   text-decoration: none;
-  font-size: 14px;
+  font-size: 13px;
 }
 .workspace,
 .grid {
@@ -140,8 +156,8 @@ article,
 .sky,
 footer {
   border: 1px solid var(--line);
-  border-radius: 16px;
-  background: linear-gradient(120deg, #101824, #0b111a);
+  border-radius: 0;
+  background: #000000;
   overflow: hidden;
 }
 aside,
@@ -151,20 +167,21 @@ footer {
 }
 .line {
   justify-content: space-between;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--hair);
   padding-bottom: 17px;
 }
 h2 {
   font-size: 18px;
-  letter-spacing: -0.4px;
+  letter-spacing: -0.2px;
   font-weight: 550;
+  text-transform: uppercase;
 }
 #reset,
 #apply {
   padding: 0;
   border: none;
   background: none;
-  color: var(--mint);
+  color: var(--ink);
   font-size: 21px;
 }
 label {
@@ -173,8 +190,10 @@ label {
   grid-template-columns: 1fr 80px;
   margin: 17px 0;
   position: relative;
-  font-size: 14px;
-  color: #c3cfe0;
+  font: 10px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--telemetry);
   row-gap: 8px;
 }
 input[type="number"] {
@@ -182,9 +201,9 @@ input[type="number"] {
   font: 13px var(--mono);
   width: 100%;
   padding: 7px 25px 7px 7px;
-  background: #080e16;
-  color: #ecf8ff;
-  border-radius: 6px;
+  background: #000000;
+  color: var(--ink);
+  border-radius: 0;
 }
 input::-webkit-inner-spin-button {
   appearance: none;
@@ -193,7 +212,7 @@ em {
   position: absolute;
   right: 7px;
   top: 8px;
-  color: var(--dim);
+  color: var(--telemetry);
   font: 12px var(--mono);
   pointer-events: none;
 }
@@ -203,36 +222,40 @@ input[type="range"] {
   margin: 0;
   appearance: none;
   border: 0;
-  border-radius: 5px;
-  height: 4px;
+  border-radius: 0;
+  height: 3px;
   padding: 0;
   cursor: pointer;
   background: linear-gradient(
     to right,
-    var(--mint) var(--fill),
-    #303e50 var(--fill)
+    var(--blue-lit) var(--fill),
+    #222831 var(--fill)
   );
 }
 input[type="range"]::-webkit-slider-thumb {
   appearance: none;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #a2f9e9;
-  box-shadow: 0 0 9px #65ebd340;
+  width: 6px;
+  height: 15px;
+  border-radius: 0;
+  background: var(--ink);
+  box-shadow: none;
 }
 #controls button {
   width: 100%;
-  background: var(--mint);
-  color: #09211f;
-  font-weight: 600;
-  font-size: 15px;
+  background: var(--blue-lit);
+  color: var(--ink);
+  font: 600 12px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 12px;
   padding: 13px;
-  border: none;
+  border: 1px solid var(--blue-lit);
   margin-top: 6px;
 }
 #controls button:hover {
-  background: #b6fff0;
+  background: var(--blue);
+  border-color: var(--blue-lit);
+  color: var(--ink);
 }
 #controls span {
   margin-left: 10px;
@@ -240,7 +263,7 @@ input[type="range"]::-webkit-slider-thumb {
 .sky {
   position: relative;
   min-height: 530px;
-  background: #040812;
+  background: #000000;
   isolation: isolate;
 }
 canvas {
@@ -280,25 +303,26 @@ canvas:active {
   top: 74px;
 }
 .tools button {
-  background: #0a1221b8;
+  background: #000000;
   width: 34px;
   height: 34px;
-  font-size: 20px;
+  font-size: 18px;
   padding: 0;
 }
 .legend {
   bottom: 155px;
-  font: 12px Arial;
-  color: #c2cfe0;
+  font: 10px var(--mono);
+  letter-spacing: 0.1em;
+  color: var(--telemetry);
   gap: 9px;
   pointer-events: none;
 }
 .legend i {
   width: 22px;
-  border-top: 2px solid var(--mint);
+  border-top: 2px solid var(--blue-lit);
 }
 .legend i + i {
-  border-top: 1px dashed #b5bfdb;
+  border-top: 1px dashed var(--telemetry);
   margin-left: 13px;
 }
 .dashboard {
@@ -306,8 +330,8 @@ canvas:active {
   left: 0;
   right: 0;
   padding: 17px 24px;
-  background: #0b121df2;
-  border-top: 1px solid #253244;
+  background: #000000;
+  border-top: 1px solid var(--hair);
 }
 #telemetry {
   display: grid;
@@ -316,33 +340,36 @@ canvas:active {
   gap: 12px;
 }
 #telemetry div {
-  font: 11px var(--mono);
-  color: #9bafc8;
+  font: 10px var(--mono);
+  color: var(--telemetry);
   text-transform: uppercase;
   letter-spacing: 1px;
+  border-top: 1px solid var(--hair);
+  padding-top: 8px;
 }
 #telemetry span {
   display: block;
   margin-top: 6px;
   font: 17px var(--mono);
-  color: #f5f8ff;
+  color: var(--ink);
   letter-spacing: 0;
   text-transform: none;
+  font-variant-numeric: tabular-nums;
 }
 #telemetry small {
-  font-size: 11px;
-  color: #a7bad2;
+  font-size: 10px;
+  color: var(--telemetry);
 }
 .bar {
   gap: 18px;
 }
 #play {
-  border-radius: 50%;
+  border-radius: 0;
   width: 34px;
   height: 34px;
   padding: 0;
   flex: none;
-  color: var(--mint);
+  color: var(--ink);
 }
 #rate {
   padding: 6px;
@@ -355,25 +382,20 @@ h3 {
   letter-spacing: 1.5px;
   text-transform: uppercase;
   margin-bottom: 17px;
-  color: #cad6e8;
+  color: var(--ink);
 }
 article {
   position: relative;
 }
-article:nth-child(2) {
-  --mint: #ffb97d;
-}
-article:last-child {
-  --mint: #a59cff;
-}
 b {
   font: clamp(19px, 1.7vw, 26px) var(--mono);
-  color: var(--mint);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
 }
 p {
-  color: #a3b4ca;
+  color: var(--telemetry);
   line-height: 1.55;
-  font-size: 14px;
+  font-size: 13px;
   margin-top: 12px;
 }
 #apply {
@@ -387,7 +409,13 @@ details {
   margin-top: 16px;
 }
 summary {
-  color: var(--mint);
+  color: var(--ink);
+  font: 10px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+summary:hover {
+  color: var(--red);
 }
 button:disabled {
   opacity: 0.45;
@@ -551,7 +579,8 @@ sup {
   }
 }
 .lablink {
-  color: var(--mint);
+  color: var(--ink);
+  border-left: 2px solid var(--red);
 }
 @media (max-width: 650px) {
   header .wrap:has(.lablink) {
@@ -565,7 +594,8 @@ sup {
   }
 }
 .flightlink {
-  color: #ffca95;
+  color: var(--ink);
+  border-left: 2px solid var(--red);
 }
 @media (max-width: 800px) {
   header .wrap:has(.flightlink) {
@@ -578,4 +608,60 @@ sup {
     justify-content: space-between;
     flex-wrap: wrap;
   }
+}
+.researchLink {
+  color: var(--ink);
+  border-left: 2px solid var(--red);
+}
+.warning {
+  margin: 0 0 15px;
+  font-size: 12px;
+  font-family: var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--red);
+  background: #0a0201;
+  border-color: var(--red);
+}
+@media (max-width: 1200px) {
+  header .wrap:has(.researchLink) {
+    height: auto;
+    min-height: 74px;
+    padding: 10px 0;
+    flex-wrap: wrap;
+  }
+  header .wrap:has(.researchLink) .brand {
+    display: none;
+  }
+  header .right:has(.researchLink) {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+@media (max-width: 900px) {
+  header .right:has(.researchLink) {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+}
+
+/* --- Mission-control chrome: header links read as console controls. --- */
+header a,
+header select {
+  font: 10px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 9px 11px;
+}
+header a:hover {
+  background: var(--blue);
+  border-color: var(--blue-lit);
+  color: var(--ink);
+}
+
+/* --- No rounded geometry anywhere: boxes, pills, inputs, badges. --- */
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
 }
