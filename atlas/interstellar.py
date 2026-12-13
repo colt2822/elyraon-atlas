@@ -26,6 +26,7 @@ DEFAULT = dict(
     speed=4.6,
     offset=6,
     pitch=20,
+    exponent=0,
     absorption=100,
     emissivity=0.8,
     limit=450,
@@ -37,6 +38,7 @@ LIMITS = dict(
     speed=(0.2, 20),
     offset=(0.1, 60),
     pitch=(-75, 75),
+    exponent=(0, 60),
     absorption=(0, 10000),
     emissivity=(0.01, 1),
     limit=(100, 3000),
@@ -107,10 +109,18 @@ class Flight:
 
     def trajectory(self, offset, pitch, tol=2e-10):
         t = math.radians(pitch)
-        cs, sn = math.cos(t), math.sin(t)
+        n = self.p["exponent"]
+
+        def angle(d):
+            return t * min(1.0, 5.01 / d) ** n
+
+        def heat(d):
+            return self.thermal * math.cos(angle(d)) ** 0.25 / math.sqrt(d)
 
         def acc(x, y, lit):
             d = max(math.hypot(x, y), 1)
+            theta = angle(d)
+            cs, sn = math.cos(theta), math.sin(theta)
             pressure = self.k * disk(1 / d) * cs**2 if lit else 0.0
             a = pressure * cs - self.g / d**2
             return (
@@ -123,6 +133,8 @@ class Flight:
             def rhs(_, z):
                 x, y, u, v, w = z
                 ax, ay, f = acc(x, y, lit)
+                theta = angle(math.hypot(x, y))
+                cs, sn = math.cos(theta), math.sin(theta)
                 work = (
                     f
                     * ((x * u + y * v) * cs + (x * v - y * u) * sn)
@@ -157,7 +169,18 @@ class Flight:
         end = sol.y[:, -1]
         near = math.hypot(*end[:2])
         hit = bool(len(sol.t_events[1]))
-        temp = self.thermal * cs**0.25 / math.sqrt(near)
+        temp = heat(near)
+        # T^4 proportional to cos(theta)/d^2. Check stationary point and cap.
+        if n and t:
+            from scipy.optimize import brentq
+
+            lo = max(near, 5.01)
+
+            def slope(d):
+                return n * angle(d) * math.tan(angle(d)) - 2
+
+            peak = brentq(slope, lo, START) if slope(lo) > 0 else lo
+            temp = max(temp, heat(peak))
         e2 = end[2] ** 2 + end[3] ** 2 - 2 * self.g / near
         status = (
             "impact"
@@ -174,6 +197,12 @@ class Flight:
         peri = h * h / (self.g * (1 + ecc))
         if e2 < 0 and peri < 1:
             status = "impact"
+        closest = min(near, peri) if e2 < 0 and not hit else near
+        if status in ("bound energy", "flyby") and closest < 5:
+            status = "clearance violation"
+        period = None
+        if e2 < 0 and not hit and peri >= 1:
+            period = 2 * math.pi * self.g / (-e2) ** 1.5
         # More samples near the handoff. After stow, only gravity acts.
         time = sol.t[-1]
         samples = [(time * (1 - (1 - j / 150) ** 3), True) for j in range(151)]
@@ -188,13 +217,30 @@ class Flight:
                     x,
                     y,
                     math.hypot(u, v) * self.v / 1000,
-                    self.thermal * cs**0.25 / math.sqrt(d) if lit else 0,
+                    heat(d) if lit else 0,
                     acc(x, y, lit)[2] * self.v**2 / self.r,
                 )
             ]
 
         path = [point(t, sol.sol(t), lit) for t, lit in samples]
-        if not hit:
+        if period and ecc < 0.995:
+            # Uniform eccentric anomaly gives a full orbit even for long periods.
+            a = -self.g / e2
+            axis = end[:2] / near
+            if near > a:
+                axis = -axis
+            normal = math.copysign(1, h) * np.array([-axis[1], axis[0]])
+            start = math.pi if near > a else 0.0
+            for j in range(1, 151):
+                E = start + 2 * math.pi * j / 150
+                pos = a * (
+                    (math.cos(E) - ecc) * axis
+                    + math.sqrt(1 - ecc**2) * math.sin(E) * normal
+                )
+                dt = (E - start - ecc * math.sin(E)) * period / (2 * math.pi)
+                speed = math.sqrt(self.g * (2 / math.hypot(*pos) - 1 / a))
+                path.append(point(time + dt, (*pos, speed, 0, 0), False))
+        elif not hit:
 
             def exit_event(_, z):
                 return math.hypot(*z[:2]) - START
@@ -221,7 +267,12 @@ class Flight:
         return dict(
             offset=offset,
             pitch=pitch,
-            closest=near,
+            closest=closest,
+            stow=near,
+            stowVelocity=[float(end[2]), float(end[3])],
+            periodDays=period * self.r / self.v / 86400 if period else None,
+            fullOrbit=bool(period and ecc < 0.995),
+            apoapsis=(-self.g / e2) * (1 + ecc) if period else None,
             temperature=temp,
             status=status,
             exit=None if hit or e2 < 0 else math.sqrt(e2) * self.v / 1000,
@@ -275,6 +326,11 @@ class Flight:
             & (self.thermal * cs**0.25 / np.sqrt(d) <= self.p["limit"])
         )
         scores = u * u + v * v - 2 * self.g / d
+        angular = x * v - y * u
+        peri = angular**2 / (
+            self.g * (1 + np.sqrt(np.maximum(0, 1 + scores * (angular / self.g) ** 2)))
+        )
+        valid &= (scores >= 0) | (peri >= 5)
         idx = np.flatnonzero(valid)
         shortlist = idx[np.argsort(scores[idx])[:6]]
         verified = []
@@ -309,7 +365,7 @@ def mission(options, search=False):
     beta = p["speed"] / 100
     inv = math.sqrt(1 - beta * beta)
     result = dict(
-        version=3,
+        version=4,
         params=p,
         mass=f.mass * 1000,
         sigma=f.sigma * 1e6,
@@ -325,5 +381,5 @@ def mission(options, search=False):
         encounter=f.trajectory(p["offset"], p["pitch"]),
     )
     if search and f.k:
-        result["search"] = f.optimize()
+        result["search"] = Flight(p | {"exponent": 0}).optimize()
     return result

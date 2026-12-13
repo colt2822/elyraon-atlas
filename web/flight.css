@@ -219,3 +219,23 @@
     padding: 6px;
   }
 }
+#investigate {
+  color: var(--mint);
+  border-color: #438e83;
+}
+#setup small {
+  display: block;
+  color: var(--dim);
+  line-height: 1.5;
+  margin-top: 9px;
+}
+#cases {
+  font: 12px/1.85 var(--mono);
+  color: #a6dbd1;
+  max-height: 245px;
+  overflow: auto;
+  margin-top: 15px;
+}
+#pass {
+  color: var(--mint);
+}

@@ -4,7 +4,7 @@ from urllib.request import Request, build_opener, ProxyHandler
 from contextlib import closing
 import json, sqlite3, os
 from .lab import run
-from . import journal, interstellar
+from . import journal, interstellar, capture
 import subprocess
 from threading import Lock
 
@@ -123,7 +123,9 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(size))
             if not isinstance(data, dict):
                 raise ValueError()
-            if self.path == "/mission":
+            if self.path in ("/mission", "/capture"):
+                if self.path == "/capture" and data:
+                    raise ValueError()
                 if (
                     set(data) - {"params", "search"}
                     or type(data.get("search", False)) is not bool
@@ -132,8 +134,12 @@ class Handler(BaseHTTPRequestHandler):
                 if not compute.acquire(blocking=False):
                     return self.reply("Lab busy. Retry shortly.", 409)
                 try:
-                    r = interstellar.mission(
-                        data.get("params", {}), data.get("search", False)
+                    r = (
+                        capture.investigate()
+                        if self.path == "/capture"
+                        else interstellar.mission(
+                            data.get("params", {}), data.get("search", False)
+                        )
                     )
                     r["id"] = query(
                         "INSERT INTO missions(star,result) VALUES(?,?)",

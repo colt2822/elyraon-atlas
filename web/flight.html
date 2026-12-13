@@ -32,7 +32,7 @@
     <main>
       <div class="intro">
         <h1>Interstellar</h1>
-        <span>Photon sail laboratory &nbsp; / &nbsp; 0.3</span
+        <span>Photon sail laboratory &nbsp; / &nbsp; 0.4</span
         ><small id="status" role="status"></small>
       </div>
       <div class="layout">
@@ -60,7 +60,14 @@
             <div id="materials"></div>
           </details>
           <button class="primary">Simulate mission →</button>
-          <button type="button" id="optimize">Search 4,096 approaches</button>
+          <button type="button" id="optimize">
+            Search 4,096 fixed-angle paths
+          </button>
+          <button id="investigate" type="button">Run Mission 001 →</button>
+          <small
+            >Fixed α Centauri A preset · 86 g · 450 K · 5 R★ minimum. Tests
+            sub-century capture.</small
+          >
         </form>
         <section class="box viewport">
           <div class="hud">
@@ -105,6 +112,17 @@
           <button id="apply" hidden>Fly selected approach →</button>
         </article>
       </div>
+      <section class="box bottom" id="evidence" hidden>
+        <h3>Mission 001 · Full orbit verification</h3>
+        <h2 id="pass"></h2>
+        <p id="margin"></p>
+        <p id="fast"></p>
+        <details>
+          <summary>Steering and sensitivity</summary>
+          <p id="method"></p>
+          <div id="cases"></div>
+        </details>
+      </section>
       <section class="box bottom">
         <h3>Paper comparison &nbsp; / &nbsp; α Centauri A</h3>
         <p id="baseline"></p>
@@ -134,11 +152,13 @@
           <p>
             The encounter starts 500 stellar radii away. Offset means transverse
             distance at entry. Positive pitch tilts the sail normal toward the
-            counterclockwise tangent. A perfectly reflecting sail holds that
-            angle relative to local radial light until first closest approach,
-            then stows. The two-dimensional force model is Newtonian with a
-            finite stellar disk correction. Relativistic light shifts, other
-            stars, rotation limits and material stresses are omitted.
+            counterclockwise tangent. A perfectly reflecting sail uses pitch ×
+            min(1, 5.01 R★ / radius) raised to the steering exponent (the
+            exponent applies only to the radius factor). Zero exponent holds
+            pitch fixed. The sail brakes until the first radial turn, then
+            stows. The two-dimensional force model is Newtonian with a finite
+            stellar disk correction. Relativistic light shifts, other stars,
+            rotation limits and material stresses are omitted.
           </p>
           <p>
             Temperature uses two emitting faces in equilibrium with absorbed

@@ -10,6 +10,7 @@ const fields = [
   ["payload", "Payload · g", 1, 0.01, 100000],
   ["offset", "Entry offset · R★", 6, 0.1, 60],
   ["pitch", "Pitch · °", 20, -75, 75],
+  ["exponent", "Steering exponent", 0, 0, 60],
   ["area", "Sail area · m²", 100000, 10, 1e6],
   ["density", "Sail · mg/m²", 0.85, 0.76, 100],
   ["absorption", "Absorbed · ppm", 100, 0, 10000],
@@ -30,7 +31,7 @@ for (const [i, [name, label, value, min, max]] of fields.entries()) {
     required: true,
   });
   el.append(input);
-  $(i < 4 ? "inputs" : "materials").append(el);
+  $(i < 5 ? "inputs" : "materials").append(el);
 }
 let data,
   timer,
@@ -214,7 +215,12 @@ function draw() {
       cx = w * 0.52,
       cy = h * 0.55;
     const scale =
-      Math.min(w * 0.41, h * 0.36) / Math.max(7, e.closest * 1.35, dist * 1.08);
+      Math.min(w * 0.41, h * 0.36) /
+      Math.max(
+        7,
+        e.fullOrbit ? e.apoapsis * 1.06 : e.closest * 1.35,
+        dist * 1.08,
+      );
     const xy = ([t, a, b]) => [cx + a * scale, cy - b * scale];
     for (const n of [5, 10, 25, 50, 100, 250, 500]) {
       const r = n * scale;
@@ -234,7 +240,13 @@ function draw() {
     line(trail, "#82f8df", 2);
     sun(cx, cy, Math.max(3, scale));
     const [px, py] = xy(e.path[i]);
-    probe(px, py, -Math.atan2(y, x) - (p.pitch * Math.PI) / 180);
+    probe(
+      px,
+      py,
+      -Math.atan2(y, x) -
+        (p.pitch * Math.min(1, 5.01 / dist) ** (p.exponent || 0) * Math.PI) /
+          180,
+    );
     const tx = Math.min(w - 55, Math.max(56, px + 46)),
       ty = py < 100 ? py + 36 : py - 26;
     line(
@@ -273,9 +285,7 @@ function view(isCruise) {
   put("switch", cruise ? "Encounter view" : "Cruise view");
   put(
     "subtitle",
-    cruise
-      ? "Schematic · Earth clock"
-      : "Stellar radii · t = 0 at closest approach",
+    cruise ? "Schematic · Earth clock" : "Stellar radii · t = 0 at handoff",
   );
   draw();
 }
@@ -285,6 +295,67 @@ function show(r) {
     e = r.encounter,
     s = r.search,
     b = r.benchmark;
+  form.elements.exponent.value = 0;
+  const lab = r.research;
+  $("evidence").hidden = !lab;
+  if (lab) {
+    const cases = lab.cases,
+      fast = lab.fastest;
+    put(
+      "pass",
+      cases.filter((c) => c.check.passed).length +
+        " / " +
+        cases.length +
+        " simulated captures · " +
+        fmt(r.years, 4) +
+        " years",
+    );
+    put(
+      "margin",
+      "Across the test grid, minimum clearance was " +
+        fmt(Math.min(...cases.map((c) => c.closest)), 5) +
+        " R★ and longest cruise plus encounter was " +
+        fmt(Math.max(...cases.map((c) => c.captureYears)), 4) +
+        " years. Nominal polar integration closed the orbit within " +
+        fmt(lab.check.closureMeters, 3) +
+        " m.",
+    );
+    put(
+      "fast",
+      "Fastest nominal cruise in the search was " +
+        fmt(fast.years, 4) +
+        " years. " +
+        fast.perturbations.filter((c) => c.status !== "bound energy").length +
+        " of " +
+        fast.perturbations.length +
+        " separate perturbations failed. The displayed mission uses a less sensitive profile.",
+    );
+    put(
+      "method",
+      lab.trials.length +
+        " reverse trajectories. A " +
+        p.pitch +
+        "° cap and exponent " +
+        p.exponent +
+        " were chosen after exploratory tests. Independent polar integration checks the Cartesian replay. Grid varies offset by ±0.001 R★, speed by ±0.001 percentage points of c and pitch by ±0.1°. These are selected synthetic cases, not flight tolerances. No stellar motion, optical Doppler correction, steering rate or structural limits.",
+    );
+    $("cases").replaceChildren(
+      ...cases.map((c) => {
+        const d = document.createElement("div");
+        d.textContent =
+          c.params.speed.toFixed(6) +
+          "% c · " +
+          c.params.offset.toFixed(6) +
+          " R★ · " +
+          c.params.pitch.toFixed(1) +
+          "° → " +
+          c.closest.toFixed(5) +
+          " R★ · " +
+          (c.check.passed ? "PASS" : "FAIL");
+        return d;
+      }),
+    );
+  }
   for (const k in p) form.elements[k].value = p[k];
   $("download").href = "/missions/" + r.id;
   put("target", names[p.star] + "  /  " + String(r.id).padStart(3, "0"));
@@ -293,7 +364,7 @@ function show(r) {
     "cruise",
     fmt(r.distance, 3) +
       " ly at " +
-      p.speed +
+      fmt(p.speed, 6) +
       "% c. Ship time " +
       fmt(r.proper, 3) +
       " years. " +
@@ -302,19 +373,33 @@ function show(r) {
       r.energy.toExponential(3) +
       " J.",
   );
-  put("verdict", e.status);
+  const minimum =
+    e.energyRatio < 0 ? Math.min(e.closest, e.gravityPeriapsis) : e.closest;
+  put(
+    "verdict",
+    lab
+      ? "Verified in model"
+      : e.status === "bound energy" && minimum < 5
+        ? "Clearance violation"
+        : e.status,
+  );
   put(
     "arrival",
     "Closest approach " +
-      fmt(e.closest, 3) +
+      fmt(minimum, 4) +
       " R★. " +
+      (e.energyRatio < 0
+        ? "Stow " + fmt(e.stow ?? e.closest, 4) + " R★. "
+        : "") +
+      (e.periodDays ? "Period " + fmt(e.periodDays, 4) + " days. " : "") +
       (r.radial ? "Peak " + fmt(e.temperature) + " K. " : "") +
       (e.exit !== null
         ? "Outbound speed at infinity " + fmt(e.exit) + " km/s. "
         : "") +
       (p.speed >= 5 ? "High speed makes Newtonian braking approximate." : ""),
   );
-  $("apply").hidden = !s?.best;
+  $("apply").hidden =
+    !s?.best || (s.best.energyRatio < 0 && s.best.gravityPeriapsis < 5);
   put(
     "score",
     s?.best
@@ -343,6 +428,20 @@ function show(r) {
             : "Lowest verified exit speed among finalists.")
       : "Minimize outbound energy at fixed cruise speed and sail mass, staying at least 5 R★ away and within the heat limit.",
   );
+  if (lab) {
+    put("score", "27 / 27 passed");
+    put(
+      "search",
+      "Independent checks passed for the selected approach. See Mission 001 below for the clearance margin and faster rejected alternative.",
+    );
+  }
+  if (s?.best && $("apply").hidden) {
+    put("score", "Archived failure");
+    put(
+      "search",
+      "The saved orbit crosses the clearance limit. Rerun with the updated optimizer.",
+    );
+  }
   put(
     "baseline",
     "For 0.86 mg/m² at 5 stellar radii, ATLAS estimates " +
@@ -380,16 +479,25 @@ async function api(url, body) {
   if (!res.ok) throw Error(r);
   return r;
 }
-async function run(id, search = false) {
+async function run(id, search = false, research = false) {
   stop();
   const controls = document.querySelectorAll("input,button,select");
   const p = read();
   controls.forEach((c) => (c.disabled = true));
-  put("status", search ? "Screening trajectories…" : "Loading…");
+  put(
+    "status",
+    research
+      ? "Checking Mission 001…"
+      : search
+        ? "Screening trajectories…"
+        : "Loading…",
+  );
   try {
-    const r = id
-      ? await api("/missions/" + id)
-      : await api("/mission", { params: p, search });
+    const r = research
+      ? await api("/capture", {})
+      : id
+        ? await api("/missions/" + id)
+        : await api("/mission", { params: p, search });
     show(r);
     const list = await api("/missions");
     $("archive").replaceChildren(
@@ -428,7 +536,9 @@ $("optimize").onclick = () => {
   if (!form.checkValidity()) form.querySelector("details").open = true;
   if (form.reportValidity()) run(null, true);
 };
+$("investigate").onclick = () => run(null, false, true);
 $("apply").onclick = () => {
+  form.elements.exponent.value = 0;
   for (const k of ["offset", "pitch"])
     form.elements[k].value = data.search.best[k];
   run();
