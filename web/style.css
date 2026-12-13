@@ -564,3 +564,18 @@ sup {
     justify-content: space-between;
   }
 }
+.flightlink {
+  color: #ffca95;
+}
+@media (max-width: 800px) {
+  header .wrap:has(.flightlink) {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 0;
+  }
+  header .right:has(.flightlink) {
+    flex-basis: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+}

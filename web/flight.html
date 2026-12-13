@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ATLAS · Interstellar</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/flight.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <svg width="43" height="42" viewBox="0 0 44 44" fill="none">
+          <path d="M6 36 22 5l15 31-15-17-10 17Z" fill="#91ecdc" />
+          <ellipse
+            cx="22"
+            cy="26"
+            rx="22"
+            ry="6"
+            transform="rotate(-24 22 26)"
+            stroke="white"
+            stroke-width="1.6"
+          /></svg
+        ><strong>ATLAS</strong><span class="brand">ELYRAON RESEARCH</span>
+        <div class="right">
+          <a href="/">Orbit</a><a href="/discovery">Discovery</a
+          ><select aria-label="Mission history" id="archive"></select
+          ><a id="download" download="mission.json">Export ↓</a>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>Interstellar</h1>
+        <span>Photon sail laboratory &nbsp; / &nbsp; 0.3</span
+        ><small id="status" role="status"></small>
+      </div>
+      <div class="layout">
+        <form id="setup" class="box">
+          <div class="row">
+            <h2>Mission design</h2>
+            <button type="button" id="reset">Reset</button>
+          </div>
+          <label
+            >Destination<select name="star">
+              <option value="A">α Centauri A</option>
+              <option value="B">α Centauri B</option>
+              <option value="P">Proxima</option>
+            </select></label
+          >
+          <label
+            >Arrival mode<select name="drive">
+              <option value="sail">Photon sail</option>
+              <option value="coast">Coast only</option>
+            </select></label
+          >
+          <div id="inputs"></div>
+          <details>
+            <summary>Sail &amp; thermal properties</summary>
+            <div id="materials"></div>
+          </details>
+          <button class="primary">Simulate mission →</button>
+          <button type="button" id="optimize">Search 4,096 approaches</button>
+        </form>
+        <section class="box viewport">
+          <div class="hud">
+            <div>
+              <h3 id="target">Loading</h3>
+              <small id="subtitle"></small>
+            </div>
+            <button id="switch">Cruise view</button>
+          </div>
+          <canvas id="space" aria-label="Cruise and stellar approach"></canvas>
+          <div class="telemetry">
+            <div class="numbers" id="numbers"></div>
+            <div class="row">
+              <button id="play" aria-label="Play or pause">▶</button
+              ><input
+                id="timeline"
+                type="range"
+                min="0"
+                max="300"
+                value="150"
+                aria-label="Flight progress"
+              /><span id="clock"></span>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="grid">
+        <article>
+          <h3>Cruise</h3>
+          <b id="years"></b>
+          <p id="cruise"></p>
+        </article>
+        <article>
+          <h3>Arrival</h3>
+          <b id="verdict"></b>
+          <p id="arrival"></p>
+        </article>
+        <article>
+          <h3>Approach search</h3>
+          <b id="score">Ready</b>
+          <p id="search"></p>
+          <button id="apply" hidden>Fly selected approach →</button>
+        </article>
+      </div>
+      <section class="box bottom">
+        <h3>Paper comparison &nbsp; / &nbsp; α Centauri A</h3>
+        <p id="baseline"></p>
+        <p>
+          Read the
+          <a
+            href="https://arxiv.org/abs/1701.08803"
+            target="_blank"
+            rel="noopener"
+            >original study</a
+          >
+          and
+          <a
+            href="https://arxiv.org/abs/1704.03871"
+            target="_blank"
+            rel="noopener"
+            >optimized trajectories, Eq. 2 and Table 2</a
+          >.
+        </p>
+        <details>
+          <summary>Assumptions &amp; limits</summary>
+          <p>
+            Cruise starts at the chosen speed. Times and kinetic energy use
+            special relativity. The launch, beam losses and encounter duration
+            are excluded. The kinetic energy is a lower bound on launch energy.
+          </p>
+          <p>
+            The encounter starts 500 stellar radii away. Offset means transverse
+            distance at entry. Positive pitch tilts the sail normal toward the
+            counterclockwise tangent. A perfectly reflecting sail holds that
+            angle relative to local radial light until first closest approach,
+            then stows. The two-dimensional force model is Newtonian with a
+            finite stellar disk correction. Relativistic light shifts, other
+            stars, rotation limits and material stresses are omitted.
+          </p>
+          <p>
+            Temperature uses two emitting faces in equilibrium with absorbed
+            starlight. Absorption changes heating only. Paths after exceeding
+            the limit are hypothetical. A negative orbital energy alone cannot
+            establish a safe orbit. Distances on the encounter map are in
+            stellar radii. The cruise view is schematic and playback uses denser
+            samples near the star.
+          </p>
+        </details>
+      </section>
+    </main>
+    <script src="/flight.js"></script>
+  </body>
+</html>

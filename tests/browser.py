@@ -75,6 +75,29 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         with page.expect_download() as export:
             page.click("#export")
         assert len(json.loads(export.value.path().read_text())["ranked"]) == 91
+        page.click(".flightlink")
+        expect(page.locator("#verdict")).to_have_text("flyby")
+        page.click("#optimize")
+        expect(page.locator("#apply")).to_be_visible(timeout=8000)
+        page.screenshot(path=".git/flight.png", full_page=True)
+        page.click("#apply")
+        expect(page.locator("#archive")).to_have_value("3")
+        page.click("#switch")
+        page.click("#play")
+        expect(page.locator("#timeline")).not_to_have_value("150")
+        page.click("#play")
+        page.select_option("select[name=drive]", "coast")
+        expect(page.locator("#optimize")).to_be_disabled()
+        page.click(".primary")
+        expect(page.locator("#score")).to_have_text("Coast only")
+        page.select_option("#archive", "2")
+        expect(page.locator("#apply")).to_be_visible()
+        with page.expect_download() as export:
+            page.click("#download")
+        assert json.loads(export.value.path().read_text())["search"]["tested"] == 4096
+        page.set_viewport_size(dict(width=390, height=844))
+        page.screenshot(path=".git/flight-mobile.png", full_page=True)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert not errors, errors
         b.close()
         print("Browser checks passed")

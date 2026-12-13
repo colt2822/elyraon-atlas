@@ -4,7 +4,7 @@ from urllib.request import Request, build_opener, ProxyHandler
 from contextlib import closing
 import json, sqlite3, os
 from .lab import run
-from . import journal
+from . import journal, interstellar
 import subprocess
 from threading import Lock
 
@@ -74,6 +74,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply("Local only", 403)
         if self.command == "GET":
             files = {
+                "/interstellar": ("flight.html", "text/html"),
+                "/flight.css": ("flight.css", "text/css"),
+                "/flight.js": ("flight.js", "text/javascript"),
                 "/discovery": ("discovery.html", "text/html"),
                 "/discovery.js": ("discovery.js", "text/javascript"),
                 "/discovery.css": ("discovery.css", "text/css"),
@@ -84,6 +87,18 @@ class Handler(BaseHTTPRequestHandler):
             if self.path in files:
                 name, mime = files[self.path]
                 return self.reply((ROOT / "web" / name).read_bytes(), mime=mime)
+            if self.path == "/missions":
+                return self.reply(
+                    query(
+                        "SELECT id,stamp,star FROM missions ORDER BY id DESC LIMIT 50"
+                    )
+                )
+            if self.path.startswith("/missions/"):
+                i = int(self.path[10:])
+                rows = query("SELECT result FROM missions WHERE id=?", i)
+                if not rows:
+                    raise ValueError()
+                return self.reply(dict(json.loads(rows[0][0]), id=i))
             if self.path == "/journal":
                 return self.reply(
                     query(
@@ -108,6 +123,30 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(size))
             if not isinstance(data, dict):
                 raise ValueError()
+            if self.path == "/mission":
+                if (
+                    set(data) - {"params", "search"}
+                    or type(data.get("search", False)) is not bool
+                ):
+                    raise ValueError()
+                if not compute.acquire(blocking=False):
+                    return self.reply("Lab busy. Retry shortly.", 409)
+                try:
+                    r = interstellar.mission(
+                        data.get("params", {}), data.get("search", False)
+                    )
+                    r["id"] = query(
+                        "INSERT INTO missions(star,result) VALUES(?,?)",
+                        r["params"]["star"],
+                        json.dumps(r, allow_nan=False),
+                    )
+                except ArithmeticError:
+                    return self.reply(
+                        "Propagation did not converge. Try a different approach.", 422
+                    )
+                finally:
+                    compute.release()
+                return self.reply(r)
             if self.path == "/discover":
                 if not compute.acquire(blocking=False):
                     return self.reply(
@@ -158,5 +197,8 @@ if __name__ == "__main__":
         "CREATE TABLE IF NOT EXISTS runs(id INTEGER PRIMARY KEY,stamp TEXT DEFAULT CURRENT_TIMESTAMP,params TEXT,result TEXT)"
     )
     journal.init(query)
+    query(
+        "CREATE TABLE IF NOT EXISTS missions(id INTEGER PRIMARY KEY,stamp TEXT DEFAULT CURRENT_TIMESTAMP,star TEXT,result TEXT)"
+    )
     print(f"ATLAS http://127.0.0.1:{PORT}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
