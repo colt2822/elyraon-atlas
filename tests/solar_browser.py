@@ -45,6 +45,49 @@ with HTTPServer(("127.0.0.1", 0), Static) as server, sync_playwright() as p:
         "data-loaded", "9", timeout=15000
     )
     page.screenshot(path=".git/solar.png", full_page=True)
+    expect(page.locator("#scale")).to_have_value("universe")
+    # Separate Horizons queries at JD 2451545, between the archived samples.
+    checks = {
+        "Voyager 1": ([-20.3642091713, -59.4226502670, 43.0728489975], 1e-7),
+        "Ceres": ([-2.3793277059, 0.7954860389, 0.4630055716], 2e-4),
+        "Eris": ([88.3933419277, 30.7652453891, -26.0943902752], 2e-6),
+        "1P/Halley": ([-17.3859934639, 16.9791761108, -7.5779866135], 1e-8),
+    }
+    positions = page.evaluate("""async () => {
+        const tracks = await (await fetch('/tracks.json')).json();
+        return Object.fromEntries(Object.entries(tracks).map(([name, rows]) =>
+            [name, sampleTrack(rows, 2451545)]));
+    }""")
+    for name, (xyz, limit) in checks.items():
+        assert math.dist(positions[name], xyz) < limit, name
+    page.select_option("#target", "Earth")
+    expect(page.locator("#status")).to_contain_text("11.86×")
+    page.select_option("#overlay", "flux")
+    expect(page.locator("#telemetry")).to_contain_text("W/m²")
+    page.locator("#field").screenshot(path=".git/universe-earth.png")
+    page.select_option("#overlay", "gravity")
+    expect(page.locator("#telemetry")).to_contain_text("m/s²")
+    page.select_option("#overlay", "")
+    page.click("#fly")
+    before = page.locator("#map").screenshot()
+    page.keyboard.press("w")
+    assert before != page.locator("#map").screenshot()
+    page.emulate_media(reduced_motion="reduce")
+    page.select_option("#target", "Titan")
+    expect(page.locator("#telemetry")).to_contain_text("Saturn")
+    page.select_option("#target", "Nearby stars")
+    assert page.evaluate("zoom < 0.2")
+    page.locator("#field").screenshot(path=".git/universe-stars.png")
+    page.select_option("#target", "Proxima Centauri")
+    expect(page.locator("#telemetry")).to_contain_text("4.24 ly")
+    page.select_option("#target", "Voyager 1")
+    page.fill("#date", "2050-12-31")
+    expect(page.locator("#telemetry")).to_contain_text("AU")
+    page.fill("#date", "1977-01-01")
+    expect(page.locator("#target")).to_have_value("Solar system")
+    expect(page.locator('#target option[value="Voyager 1"]')).to_be_disabled()
+    page.click("#today")
+    page.click("#reset")
     page.get_by_role("button", name="Earth", exact=True).click()
     page.click("#portrait")
     expect(page.locator("#detail")).to_be_visible()
@@ -95,8 +138,9 @@ with HTTPServer(("127.0.0.1", 0), Static) as server, sync_playwright() as p:
     page.click("#today")
     page.click("#plus")
     page.click("#reset")
+    page.select_option("#scale", "universe")
     page.set_viewport_size({"width": 390, "height": 844})
-    page.get_by_role("button", name="Earth").click()
+    page.get_by_role("button", name="Earth", exact=True).click()
     expect(page.locator("#name")).to_have_text("Earth")
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     page.screenshot(path=".git/solar-mobile.png", full_page=True)

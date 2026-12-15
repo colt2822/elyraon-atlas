@@ -4,8 +4,10 @@ from urllib.request import Request, build_opener, ProxyHandler
 from contextlib import closing
 import json, sqlite3, os
 from .lab import run
-from . import journal, interstellar, capture, validation
+from . import journal, interstellar, capture, validation, labs
+
 import subprocess
+import importlib
 from threading import Lock
 
 compute = Lock()
@@ -17,7 +19,7 @@ def phase(label, step):
     progress = (label, step)
 
 
-from .provider import NoRedirect
+from .provider import call, preview, provider_name
 
 ROOT = Path(__file__).resolve().parents[1]
 DB = os.getenv("ATLAS_DB", ROOT / "runs.sqlite")
@@ -41,22 +43,8 @@ def explain(i, q):
     r = load(i)
     del r["orbit"]["samples"]
     system = """Explain this educational Newtonian orbit in under 85 words. Units AU, years, solar masses. speed is a fraction of circular speed. Law fit uses finite differences of simulated velocities and tests only power laws. Search is separate: circular departure to opposite apsis at target radius. delta is first impulse km/s. No arrival burn or planetary encounters. Treat generated text as commentary. Data: """
-    body = dict(
-        model="atlas-local",
-        max_tokens=180,
-        temperature=0.15,
-        messages=[
-            dict(role="system", content=system + json.dumps(r)),
-            dict(role="user", content=q),
-        ],
-    )
-    req = Request(
-        "http://127.0.0.1:8138/v1/chat/completions",
-        json.dumps(body).encode(),
-        {"Content-Type": "application/json"},
-    )
-    with build_opener(ProxyHandler({}), NoRedirect).open(req, timeout=120) as response:
-        return json.load(response)["choices"][0]["message"]["content"]
+    prompt = system + json.dumps(r) + "\n\nQuestion: " + q
+    return call(prompt, max_tokens=180)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -77,6 +65,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def handle_request(self):
+        self.path, _, self.query = self.path.partition("?")
         host = self.headers.get("Host")
         if (
             host not in (f"localhost:{PORT}", f"127.0.0.1:{PORT}")
@@ -99,6 +88,12 @@ class Handler(BaseHTTPRequestHandler):
                 )
             files = {
                 "/cosmos.js": ("cosmos.js", "text/javascript"),
+                "/network": ("network.html", "text/html"),
+                "/network.js": ("network.js", "text/javascript"),
+                "/network-model.js": ("network-model.js", "text/javascript"),
+                "/network.css": ("network.css", "text/css"),
+                "/universe.js": ("universe.js", "text/javascript"),
+                "/tracks.json": ("tracks.json", "application/json"),
                 "/solar": ("solar.html", "text/html"),
                 "/solar.js": ("solar.js", "text/javascript"),
                 "/solar.css": ("solar.css", "text/css"),
@@ -112,13 +107,43 @@ class Handler(BaseHTTPRequestHandler):
                 "/discovery": ("discovery.html", "text/html"),
                 "/discovery.js": ("discovery.js", "text/javascript"),
                 "/discovery.css": ("discovery.css", "text/css"),
-                "/": ("index.html", "text/html"),
+                "/lab": ("lab.html", "text/html"),
+                "/lab.css": ("lab.css", "text/css"),
+                "/lab.js": ("lab.js", "text/javascript"),
+                "/crew.json": ("crew.json", "application/json"),
+                "/crew.schema.json": ("crew.schema.json", "application/json"),
+                "/scenarios.js": ("scenarios.js", "text/javascript"),
+                "/fleet-tools.js": ("fleet-tools.js", "text/javascript"),
+                "/": ("solar.html", "text/html"),
+                "/orbit": ("index.html", "text/html"),
                 "/app.js": ("app.js", "text/javascript"),
                 "/style.css": ("style.css", "text/css"),
             }
             if self.path in files:
                 name, mime = files[self.path]
                 return self.reply((ROOT / "web" / name).read_bytes(), mime=mime)
+            if self.path == "/lab/examples":
+                if self.query:
+                    raise ValueError()
+                return self.reply(self.lab_examples())
+            if self.path == "/provider":
+                try:
+                    info = preview()
+                except (OSError, ValueError):
+                    info = {}
+                return self.reply(
+                    {
+                        "provider": info.get("provider", "offline"),
+                        "max_output_tokens": int(info.get("max_output_tokens", 0)),
+                        "cloud_requests_remaining": int(
+                            info.get("cloud_requests_remaining", 0)
+                        ),
+                        "cloud_requests_limit": int(info.get("cloud_requests_limit", 0)),
+                        "enabled": bool(info.get("enabled", False)),
+                        "model": str(info.get("model") or "")[:120],
+                        "cost_cap": info.get("token_cap"),
+                    }
+                )
             if self.path == "/progress":
                 return self.reply(progress)
             if self.path == "/reports":
@@ -160,7 +185,13 @@ class Handler(BaseHTTPRequestHandler):
             if self.path.startswith("/run/"):
                 return self.reply(load(int(self.path[5:])))
         else:
-            size = int(self.headers.get("Content-Length", 0))
+            cap = 262144 if self.path == "/lab/run" else 4096
+            try:
+                size = int(self.headers.get("Content-Length", 0))
+            except ValueError:
+                size = -1
+            if self.path == "/lab/run":
+                return self.lab_run(size)
             if (
                 self.headers.get_content_type() != "application/json"
                 or not 0 < size <= 4096
@@ -200,7 +231,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply("Lab busy. Retry shortly.", 409)
                 try:
                     r = (
-                        capture.investigate()
+                        capture.current_investigation()
                         if self.path == "/capture"
                         else interstellar.mission(
                             data.get("params", {}), data.get("search", False)
@@ -219,6 +250,10 @@ class Handler(BaseHTTPRequestHandler):
                     compute.release()
                 return self.reply(r)
             if self.path == "/discover":
+                consent = data.pop("cloud_consent", None)
+                if provider_name() not in ("offline", "local") and data.get("agent") is True:
+                    if consent is not True:
+                        return self.reply("Cloud consent required.", 403)
                 if not compute.acquire(blocking=False):
                     return self.reply(
                         "An experiment is running. Try again shortly.", 409
@@ -238,6 +273,9 @@ class Handler(BaseHTTPRequestHandler):
                 )
                 return self.reply(r)
             if self.path == "/ask":
+                consent = data.pop("cloud_consent", None)
+                if provider_name() not in ("offline", "local") and consent is not True:
+                    return self.reply("Cloud consent required.", 403)
                 if (
                     type(data["id"]) != int
                     or not isinstance(data["q"], str)
@@ -246,6 +284,45 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError()
                 return self.reply(explain(data["id"], data["q"]))
         self.reply("Unknown route", 404)
+
+    @staticmethod
+    def lab_loader(name):
+        # Only allowlisted pure modules may be imported, lazily and in process.
+        if name not in labs.MODULES.values():
+            raise ImportError(name)
+        return importlib.import_module(name)
+
+    def lab_examples(self):
+        return labs.kinds(self.lab_loader)
+
+    def lab_run(self, size):
+        if self.command != "POST":
+            return self.reply("Unknown route", 404)
+        if self.headers.get_content_type() != "application/json" or not 0 < size <= 262144:
+            return self.reply("Send a JSON object up to 256 KiB.", 400)
+        raw = self.rfile.read(size)
+        try:
+            data = json.loads(raw)
+        except (ValueError, RecursionError):
+            return self.reply("Malformed JSON.", 400)
+        if not compute.acquire(blocking=False):
+            return self.reply("Lab busy. Retry shortly.", 409)
+        try:
+            result = labs.run(data, self.lab_loader)
+            body = json.dumps(result, allow_nan=False).encode()
+        except labs.LabError as exc:
+            return self.reply(str(exc), 400)
+        except RecursionError:
+            return self.reply("Request nested too deeply.", 400)
+        except (ValueError, KeyError, TypeError, ArithmeticError):
+            return self.reply("Check inputs; module rejected them.", 400)
+        except ImportError:
+            return self.reply("Lab module unavailable.", 503)
+        except (OSError, MemoryError):
+            return self.reply("Lab module failed.", 503)
+        finally:
+            compute.release()
+        return self.reply(body)
 
     def do_GET(self):
         try:
@@ -256,7 +333,7 @@ class Handler(BaseHTTPRequestHandler):
             self.reply("Search worker did not complete.", 503)
         except OSError:
             self.reply(
-                "Local assistant unavailable. Connect an OpenAI-compatible local model on port 8138.",
+                "Assistant unavailable. Check provider status and try again.",
                 503,
             )
 

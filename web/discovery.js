@@ -32,9 +32,66 @@ async function request(path, data) {
         }
       : {},
   );
-  const value = await res.json();
-  if (!res.ok) throw Error(value);
+  const text = await res.text();
+  let value;
+  try {
+    value = JSON.parse(text);
+  } catch (e) {
+    value = text;
+  }
+  if (!res.ok) {
+    const detail =
+      typeof value === "string" && value.trim()
+        ? value.trim()
+        : "Request failed (" + res.status + ").";
+    throw Error(detail);
+  }
   return value;
+}
+async function providerInfo() {
+  const response = await fetch("/provider");
+  const info = await response.json();
+  if (!response.ok) throw Error("Provider status unavailable");
+  return info;
+}
+const localProviders = ["local", "offline"],
+  cloudNeedsConsent = (info) =>
+    !localProviders.includes(info.provider) && info.enabled !== false;
+function providerLabel(info) {
+  const name = info.provider || "unknown";
+  const label = name.charAt(0).toUpperCase() + name.slice(1);
+  return info.local ? label + " (loopback)" : label + " (cloud)";
+}
+function providerBudget(info) {
+  const parts = [
+    "Cloud budget: " +
+      info.cloud_requests_remaining +
+      " of " +
+      info.cloud_requests_limit +
+      " requests remaining.",
+  ];
+  if (typeof info.cost_cap === "number")
+    parts.push("Estimated max cost cap: $" + info.cost_cap + ".");
+  if (typeof info.max_usd === "number")
+    parts.push("ATLAS_MAX_USD: $" + info.max_usd + ".");
+  return parts.join("\n");
+}
+function showProvider(info) {
+  const el = $("provider");
+  if (!el) return;
+  el.textContent = info.enabled
+    ? "Provider " +
+      info.provider +
+      (info.local
+        ? " · local"
+        : " · cloud budget " +
+          info.cloud_requests_remaining +
+          "/" +
+          info.cloud_requests_limit) +
+      " · max " +
+      info.max_output_tokens +
+      " output tokens"
+    : "Provider offline. Model comparison unavailable.";
 }
 const exp = (x) => x.toExponential(2);
 function formula(c) {
@@ -111,8 +168,126 @@ function plot() {
     }
 }
 window.addEventListener("resize", plot);
+const sub = { run: null, prompt: "" };
+function bindSubscription(id) {
+  if (sub.run === id) return;
+  sub.run = id;
+  sub.prompt = "";
+  $("subPrompt").value = "";
+  $("subReply").value = "";
+  $("subStatus").textContent = "";
+  $("subResult").textContent = "";
+}
+function assistantName() {
+  return $("assistant").value;
+}
+function subMessage(text) {
+  $("subResult").textContent = text;
+}
+$("assistant").onchange = () =>
+  subMessage("Selected assistant: " + assistantName() + " (not sent anywhere).");
+function fallbackCopy() {
+  const box = $("subPrompt");
+  box.focus();
+  box.select();
+  try {
+    if (!document.execCommand("copy")) throw Error();
+    return true;
+  } catch (e) {
+    $("subStatus").textContent =
+      "Copy unavailable. Select the preview and copy it manually.";
+    return false;
+  }
+}
+function copyPrompt() {
+  const text = $("subPrompt").value;
+  if (!text) {
+    $("subStatus").textContent = "Prepare a prompt first.";
+    return;
+  }
+  if (navigator.clipboard?.writeText)
+    navigator.clipboard.writeText(text).then(
+      () => ($("subStatus").textContent = "Prompt copied."),
+      fallbackCopy,
+    );
+  else if (fallbackCopy())
+    $("subStatus").textContent = "Prompt copied.";
+}
+$("copy").onclick = copyPrompt;
+$("prepare").onclick = () => {
+  if (!current) {
+    $("subStatus").textContent = "Select a journal run first.";
+    return;
+  }
+  const id = current.id;
+  work(async () => {
+    const res = await request("/discover", { prepare: id });
+    if (res.id !== id || sub.run !== id || current?.id !== id) {
+      $("subStatus").textContent =
+        "Ignored a prompt for run #" +
+        res.id +
+        " because run #" +
+        id +
+        " is no longer selected.";
+      return;
+    }
+    sub.prompt = res.prompt;
+    $("subPrompt").value = res.prompt;
+    $("subReply").value = "";
+    $("subStatus").textContent =
+      "Prompt for run #" + id + " ready. Copy it into " + assistantName() + ".";
+  });
+};
+$("subScore").onclick = () => {
+  if (!current) {
+    subMessage("Select a journal run first.");
+    return;
+  }
+  const id = current.id;
+  if (sub.run !== id || !sub.prompt) {
+    subMessage("Prepare the prompt for run #" + id + " before scoring.");
+    return;
+  }
+  const assistant = assistantName().trim();
+  if (!assistant) {
+    subMessage("Choose the chat you used so the score is labelled.");
+    return;
+  }
+  const reply = $("subReply").value.trim();
+  if (!reply) {
+    subMessage("Paste the shortlist JSON reply first.");
+    return;
+  }
+  const body = reply.replace(/^```json\s*/, "").replace(/```\s*$/, "").trim();
+  try {
+    JSON.parse(body);
+  } catch (e) {
+    subMessage("Reply is not valid JSON. Paste only the shortlist array.");
+    return;
+  }
+  work(async () => {
+    let child;
+    try {
+      child = await request("/discover", { review: id, reply, assistant });
+    } catch (e) {
+      subMessage("Review rejected: " + e.message);
+      return;
+    }
+    await refresh(child.id);
+    subMessage(
+      "Selected assistant: " +
+        assistant +
+        " · scored locally as run #" +
+        child.id +
+        " against run #" +
+        id +
+        (child.matches ? " · training rankings unchanged." : " · rankings differ."),
+    );
+  });
+};
 function show(r) {
   current = r;
+  bindSubscription(r.id);
   const winner = r.checks.exhaustive;
   $("runName").textContent = "#" + r.id + " / " + labels[r.kind];
   $("result").textContent = winner.passed ? "PASS" : "REJECTED";
@@ -127,11 +302,14 @@ function show(r) {
     }[r.kind] || "Synthetic x and y · dimensionless";
   const checks = $("checks");
   checks.replaceChildren();
+  const proposedLabel = r.proposal?.model
+    ? "Proposed · " + r.proposal.model + " · 3"
+    : "Proposed model · 3";
   for (const [name, v] of Object.entries(r.checks)) {
     const el = score(
       {
         exhaustive: "Full search · 91",
-        deepseek: "DeepSeek · 3",
+        deepseek: proposedLabel,
         random: "Random · 3",
       }[name],
       formula(v.candidate),
@@ -147,11 +325,13 @@ function show(r) {
     r.holdout.length +
     " unseen points. Errors shown are relative RMS on unseen data. " +
     (r.proposal?.error || "") +
-    (r.parent
-      ? " Replay of #" +
-        r.parent +
-        (r.matches ? " matched exactly." : " differed.")
-      : "");
+    (!r.parent
+      ? ""
+      : r.manualReview
+        ? " Manually scored against #" + r.parent + "."
+        : " Replay of #" +
+          r.parent +
+          (r.matches ? " matched exactly." : " differed."));
   $("rankTitle").textContent = "All " + r.ranked.length + " training scores";
   $("ranked").replaceChildren(
     ...r.ranked.map((c, i) => score("#" + (i + 1), formula(c), exp(c.loss))),
@@ -163,6 +343,17 @@ async function refresh(id) {
   const list = await request("/journal");
   id = id || list[0]?.[0];
   if (id) show(await request("/journal/" + id));
+  else {
+    current = null;
+    sub.run = null;
+    sub.prompt = "";
+    $("subPrompt").value = "";
+    $("subReply").value = "";
+    $("subStatus").textContent = "";
+    $("subResult").textContent = "";
+    $("replay").disabled = true;
+    $("status").textContent = "No saved runs yet. Run a search to start.";
+  }
   $("journal").replaceChildren(
     ...list.map(([n, date, k, pass]) => {
       const b = document.createElement("button");
@@ -213,8 +404,50 @@ function submit(payload) {
     $("journal").scrollTop = 0;
   });
 }
-$("run").onclick = () =>
-  submit({ kind: $("kind").value, agent: $("agent").checked });
+$("run").onclick = async () => {
+  const payload = { kind: $("kind").value, agent: $("agent").checked };
+  if (!payload.agent) return submit(payload);
+  let info;
+  try {
+    info = await providerInfo();
+  } catch (err) {
+    $("status").textContent = "Provider status unavailable. Nothing sent.";
+    return;
+  }
+  showProvider(info);
+  if (!info.enabled) {
+    $("status").textContent = "Provider offline. Nothing sent.";
+    return;
+  }
+  if (cloudNeedsConsent(info)) {
+    const ok = confirm(
+      "Send to " +
+        providerLabel(info) +
+        "?\n\nPayload: synthetic training pairs for \"" +
+        labels[payload.kind] +
+        "\", allowed term IDs and instructions, up to " +
+        info.max_output_tokens +
+        " output tokens.\n" +
+        providerBudget(info) +
+        "\n\nOK to send · Cancel to stop.",
+    );
+    if (!ok) {
+      $("status").textContent = "Cancelled. Nothing sent.";
+      return;
+    }
+    payload.cloud_consent = true;
+  }
+  submit(payload);
+};
 $("suite").onclick = () => submit({ kind: "suite" });
-$("replay").onclick = () => submit({ replay: current.id });
+$("replay").onclick = () => {
+  if (!current) {
+    $("status").textContent = "Select a journal run first.";
+    return;
+  }
+  submit({ replay: current.id });
+};
+providerInfo()
+  .then(showProvider)
+  .catch(() => showProvider({ enabled: false, provider: "offline" }));
 work(() => refresh());

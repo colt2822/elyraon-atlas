@@ -3,19 +3,22 @@ from importlib.metadata import version
 from pathlib import Path
 from .challenges import generate
 from .verify import OPS, verify, predict
+from . import provider
 from .provider import call
 
 KINDS = ("hidden", "gravity", "period", "escape", "control", "noise")
 
 
-def propose(train):
-    prompt = (
+def proposal_prompt(train):
+    return (
         """Infer y(x) from anonymous numeric pairs. Pick three competing expressions. Each can sum either one or two distinct terms with arbitrary real coefficients fitted later by least squares. Include two-term hypotheses. Return only JSON, three distinct arrays of integer IDs, for example [[0],[2,5],[1,8]]. IDs: """
         + json.dumps(dict(enumerate(OPS)), ensure_ascii=False)
         + " Pairs: "
         + json.dumps(train)
     )
-    raw = call(prompt)
+
+
+def parse_shortlist(raw):
     ids = json.loads(
         raw.strip().removeprefix("```json").removeprefix("```").removesuffix("```")
     )
@@ -38,6 +41,10 @@ def propose(train):
     if len(seen) != 3:
         raise ValueError()
     return choices
+
+
+def propose(train):
+    return parse_shortlist(call(proposal_prompt(train)))
 
 
 def search(train):
@@ -64,9 +71,11 @@ def experiment(kind, seed, agent=False, frozen=None):
     proposal = frozen
     if agent:
         try:
-            proposal = dict(
-                model=os.getenv("ATLAS_MODEL", "deepseek-flash"), choices=propose(train)
-            )
+            name = provider.provider_name()
+            model = (os.getenv("ATLAS_MODEL") or provider.DEFAULT_MODELS.get(name, "")).strip()
+            if not model:
+                raise ValueError("unknown model")
+            proposal = dict(model=model, choices=propose(train))
         except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError):
             proposal = dict(error="Provider unavailable or invalid shortlist")
     ranked = search(train)

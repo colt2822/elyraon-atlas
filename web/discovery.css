@@ -179,3 +179,149 @@ summary {
     color: var(--dim);
   }
 }
+
+/* Chat subscription scoring panel */
+#subscription {
+  color-scheme: dark;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+#subscription > summary {
+  cursor: pointer;
+  color: var(--text, #d5e0ef);
+  font-weight: 600;
+  line-height: 1.35;
+}
+#subscription[open] > summary {
+  margin-bottom: 8px;
+}
+#subscription p {
+  margin: 8px 0;
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+#subscription .subrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+#subscription .subrow label {
+  display: flex;
+  flex: 1 1 132px;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--dim);
+  font-size: 12px;
+  line-height: 1.25;
+}
+#subscription select,
+#subscription button,
+#subscription textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  color: #d5e0ef;
+  background: #09121f;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font: 13px/1.35 var(--mono);
+}
+#subscription select {
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 9px;
+}
+#subscription button {
+  flex: 0 1 auto;
+  padding: 8px 11px;
+  color: #cfe1f5;
+  background: #142338;
+  font-weight: 600;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+#subscription button:hover {
+  border-color: #42617f;
+  background: #1a2c45;
+}
+#subscription button:active {
+  transform: translateY(1px);
+}
+#subscription #subScore {
+  flex: 1 1 100%;
+  width: 100%;
+  color: #072321;
+  background: var(--mint);
+  border-color: var(--mint);
+}
+#subscription #subScore:hover {
+  background: #a9f4e7;
+  border-color: #a9f4e7;
+}
+#subscription textarea {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  padding: 10px 11px;
+  color: #e2ebf7;
+  background: #070f1a;
+  font-family: var(--mono);
+  line-height: 1.5;
+  resize: vertical;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+#subscription textarea::placeholder {
+  color: #71839a;
+  opacity: 1;
+}
+#subscription textarea[readonly] {
+  background: #0a1320;
+  color: #bccce1;
+}
+#subscription :is(select, button, textarea, summary):focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+#subscription button:disabled,
+#subscription select:disabled,
+#subscription textarea:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+#subStatus,
+#subResult {
+  min-height: 1.2em;
+}
+#subResult {
+  color: var(--mint);
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  #subscription .subrow {
+    align-items: stretch;
+  }
+  #subscription .subrow label,
+  #subscription .subrow button,
+  #subscription #subScore {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  #subscription select {
+    min-height: 40px;
+  }
+  #subscription textarea {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+}

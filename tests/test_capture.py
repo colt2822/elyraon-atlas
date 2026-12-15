@@ -1,11 +1,11 @@
 import unittest, math
-from atlas.capture import BASE, investigate, verify
-from atlas.interstellar import mission
+from atlas.capture import BASE, current_investigation, investigate, verify
+from atlas.interstellar import legacy_mission
 
 
 class Capture(unittest.TestCase):
     def test_mission12(self):
-        r = mission(BASE)
+        r = legacy_mission(BASE)
         e = r["encounter"]
         self.assertAlmostEqual(e["closest"], 5.33019676, 6)
         self.assertAlmostEqual(e["stow"], 11.787057, 5)
@@ -18,7 +18,7 @@ class Capture(unittest.TestCase):
             (4, 5.804761904761904, 21.825396825396822),
             (3, 11.509523809523808, 31.98412698412698),
         ]:
-            r = mission(dict(speed=speed, offset=b, pitch=t), True)
+            r = legacy_mission(dict(speed=speed, offset=b, pitch=t), True)
             e = r["encounter"]
             self.assertGreater(e["stow"], 5)
             self.assertLess(e["closest"], 5)
@@ -42,5 +42,19 @@ class Capture(unittest.TestCase):
         self.assertGreater(e["temperature"], e["path"][150][4])
         self.assertGreaterEqual(e["temperature"], max(row[4] for row in e["path"]))
         self.assertEqual(
-            mission(r["params"] | dict(limit=219))["encounter"]["status"], "overheat"
+            legacy_mission(r["params"] | dict(limit=219))["encounter"]["status"],
+            "overheat",
         )
+
+    def test_current_investigation(self):
+        legacy = investigate()
+        r = current_investigation(legacy)
+        self.assertEqual(r["model"], "relativistic-v1")
+        self.assertEqual(r["params"], legacy["params"])
+        self.assertNotIn("research", r)
+        self.assertEqual(r["historical"]["model"], "legacy-v4")
+        self.assertEqual(r["historical"]["params"], legacy["params"])
+        self.assertLess(r["historical"]["years"], 100)
+        self.assertEqual(r["historical"]["status"], "bound energy")
+        self.assertEqual(r["encounter"]["status"], "flyby")
+        self.assertAlmostEqual(r["encounter"]["exit"], 1303.607, 3)

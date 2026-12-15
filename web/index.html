@@ -22,10 +22,10 @@
           /></svg
         ><strong>ATLAS</strong><span class="brand">ELYRAON RESEARCH</span>
         <div class="right">
-          <a href="/solar">Solar System</a
+          <a href="/solar#fleet">Fleet</a><a href="/solar">Solar System</a
           ><a class="researchLink" href="/research">Research</a>
           <a href="/interstellar" class="flightlink">Interstellar ↗</a>
-          <a href="/discovery" class="lablink">Discovery lab ↗</a
+          <a href="/lab" class="lablink">Lab workbench</a><a href="/discovery" class="lablink">Discovery lab ↗</a
           ><select id="historyMenu" aria-label="Experiment history">
             <option>Run history</option></select
           ><a id="export" download="atlas.json"
@@ -181,8 +181,9 @@
           to circular · Illustrative body sizes · Drag to rotate
         </p>
         <details>
-          <summary>Ask a local model</summary>
-          <p>Optional · localhost:8138. Answers are unverified.</p>
+          <summary>Ask a model</summary>
+          <p>Optional · provider status shown below. Answers are unverified.</p>
+          <small id="providerStatus" role="status"></small>
           <form id="ask">
             <input
               id="question"

@@ -6,7 +6,7 @@ Three DeepSeek reviews each covered the initial encounter, revised force law and
 
 ## Reproduction
 
-Run `OPENBLAS_NUM_THREADS=1 nice -n 15 .venv/bin/python -m unittest discover -s tests`. In Research Center select 5.01 and 5.20 stellar radii in turn, run validation and export the reports. The [independent brief](CLAUDE_ATLAS_REVIEW.md) specifies the trajectories.
+Run `OPENBLAS_NUM_THREADS=1 nice -n 15 .venv/bin/python -m unittest discover -s tests`. In Research Center select 5.01 and 5.20 stellar radii in turn, run validation and export the reports. The selected cases and their trajectory inputs are shown in Research Center and recorded in each exported report.
 
 - Uniform-disk radiation moments and a separate eight-ray integration agree across 405 combinations with maximum scaled discrepancy about 1.22 × 10⁻¹⁴. Both use the same physical assumptions. The quadrature applies to full illumination.
 - Polar DOP853 and Cartesian RK45 integrations compare the first radial turn, angular momentum, energy sign and periapsis. Bound, clear trajectories also undergo one numerical Kepler orbit to check closure. Peak telemetry uses 301 samples.

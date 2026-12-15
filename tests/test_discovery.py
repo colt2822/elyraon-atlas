@@ -33,7 +33,9 @@ class Discovery(TestCase):
 
     def test_anonymous(self):
         train, test = generate("hidden", 3)
-        with patch("atlas.research.call", return_value="[[0],[1],[2]]") as call, patch(
+        with patch.dict(
+            "os.environ", {"ATLAS_PROVIDER": "local", "ATLAS_MODEL": "atlas-local"}
+        ), patch("atlas.research.call", return_value="[[0],[1],[2]]") as call, patch(
             "atlas.research.search", wraps=search
         ) as worker:
             r = experiment("hidden", 3, True)

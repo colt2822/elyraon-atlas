@@ -25,7 +25,7 @@
         <div class="right">
           <a href="/solar">Solar System</a
           ><a class="researchLink" href="/research">Research</a>
-          <a href="/">Orbit</a><a href="/discovery">Discovery</a
+          <a href="/orbit">Orbit</a><a href="/discovery">Discovery</a
           ><select aria-label="Mission history" id="archive"></select
           ><a id="download" download="mission.json">Export ↓</a>
         </div>
@@ -34,7 +34,7 @@
     <main>
       <div class="intro">
         <h1>Interstellar</h1>
-        <span>Classical model &nbsp; / &nbsp; 0.4</span
+        <span>Special-relativistic model &nbsp; / &nbsp; live</span
         ><small id="status" role="status"></small>
       </div>
       <a class="warning" href="/research"
@@ -49,7 +49,8 @@
           </div>
           <label
             >Destination<select name="star">
-              <option value="A">α Centauri A</option>
+              <option value="A">α Centauri A · frozen</option>
+              <option value="A21">α Centauri A · Akeson 2021</option>
               <option value="B">α Centauri B</option>
               <option value="P">Proxima</option>
             </select></label
@@ -69,7 +70,7 @@
           <button type="button" id="optimize">
             Search 4,096 fixed-angle paths
           </button>
-          <button id="investigate" type="button">Run Mission 001 →</button>
+          <button id="investigate" type="button">Re-evaluate Mission 13 · relativistic →</button>
           <small
             >Fixed α Centauri A preset · 86 g · 450 K · 5 R★ minimum. Tests
             sub-century capture.</small
@@ -119,12 +120,13 @@
         </article>
       </div>
       <section class="box bottom" id="evidence" hidden>
-        <h3>Mission 001 · Full orbit verification</h3>
+        <h3 id="evidenceTitle">Model assessment</h3>
         <h2 id="pass"></h2>
         <p id="margin"></p>
+        <p id="window"></p>
         <p id="fast"></p>
         <details>
-          <summary>Steering and sensitivity</summary>
+          <summary>Steering, sensitivity and archived history</summary>
           <p id="method"></p>
           <div id="cases"></div>
         </details>
@@ -162,13 +164,15 @@
             min(1, 5.01 R★ / radius) raised to the steering exponent (the
             exponent applies only to the radius factor). Zero exponent holds
             pitch fixed. The sail brakes until the first radial turn, then
-            stows. The two-dimensional force model is Newtonian with a finite
-            stellar disk correction. Relativistic light shifts, other stars,
-            rotation limits and material stresses are omitted.
+            stows instantaneously. Live results use special-relativistic
+            radiation pressure with Newtonian gravity. The two-dimensional
+            force model includes a finite stellar-disk correction, and heating
+            includes absorbed starlight. Other stars, rotation limits and
+            material stresses are omitted.
           </p>
           <p>
             Temperature uses two emitting faces in equilibrium with absorbed
-            starlight. Absorption changes heating only. Paths after exceeding
+            starlight; absorption enters the heating balance. Paths after exceeding
             the limit are hypothetical. A negative orbital energy alone cannot
             establish a safe orbit. Distances on the encounter map are in
             stellar radii. The cruise view is schematic and playback uses denser

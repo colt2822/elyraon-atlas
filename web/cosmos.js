@@ -170,7 +170,7 @@ window.Cosmos = (() => {
     const rings = i === 5 ? await asset("saturn_ring_alpha") : null;
     return { map, night, clouds, rings };
   }
-  function globe(i, assets, lon = 0, size = 460, angle = 56) {
+  function globe(i, assets, lon = 0, size = 460, angle = 56, sunlight = null) {
     const { map, night, clouds, rings } = assets;
     const c = surface(size),
       ctx = c.getContext("2d"),
@@ -189,9 +189,11 @@ window.Cosmos = (() => {
     const center =
       [0.31, 0.4, 0.553, 0.267, 0.493, 0.35, 0.6, 0.5, 0.47][i] + lon / tau;
     const phase = (angle * PI) / 180,
-      left = -cos(0.31) * sin(phase),
-      up = -sin(0.31) * sin(phase),
-      front = cos(phase);
+      left = sunlight?.[0] ?? -cos(0.31) * sin(phase),
+      up = sunlight?.[1] ?? -sin(0.31) * sin(phase),
+      front = sunlight?.[2] ?? cos(phase);
+    // Approximate Rayleigh angular dependence, normalized over solid angle.
+    const scattering = sunlight ? 0.75 * (1 + front * front) : 1;
     const lx = ca * left - sa * up,
       ly = sa * left + ca * up,
       lz = front;
@@ -250,7 +252,7 @@ window.Cosmos = (() => {
             const raw = map[index + q] * (1 - cloud) + cloud * 250;
             out[off + q] =
               raw * shade +
-              rim * air[q] +
+              rim * air[q] * scattering +
               spec +
               (earth ? night[index + q] * city : 0);
           }
@@ -259,7 +261,7 @@ window.Cosmos = (() => {
           const glow =
             (1 - (rs - 1) / 0.075) ** 3 * max(0.05, lx * x + ly * sy);
           for (let q = 0; q < 3; q++) out[off + q] = air[q] * 255;
-          out[off + 3] = glow * (earth ? 190 : 70);
+          out[off + 3] = glow * scattering * (earth ? 190 : 70);
         }
         if (!sat) continue;
         const d = Math.hypot(x, y / se);

@@ -1,0 +1,116 @@
+{
+ "claim": "Tolerances and perturbation sizes for case A",
+ "code_sha256": {
+  "__init__.py": "820add022a40db328f840362bceb5cd114e186257cde7ba1aebc94838b7f31cc",
+  "__main__.py": "989e0ed13e51712b64f71ea29da1ecbc3fa61bd7a5d2be277d7dc8f271a78f77",
+  "adversarial.py": "38d483791a0f206fbc3a66a164ab86c1b71751657065d65f40a34db0c9937fc8",
+  "api.py": "3ba16b66b25b809d0e6fdc8d1bcbaf6cc5eda6b220eccf29c39f3d42b49d674c",
+  "constants.py": "fd06446521365ae3c1acf56e09893adfd163c285718d8041c90388c35c6723d1",
+  "data/PREREG.txt": "cc0f27f77a01081741af6789599f849a3295a8a3a2080c4988836c46d1181bb9",
+  "data/atlas_reports.json": "4ebe991da9f0d26fee2edafaf04aa7d1284f7b5713bddb4934f4c98dcace8ef6",
+  "data/prereg_checks.py.txt": "86a60fcdf4226d2004f1de0ef00645db5879a1c15861a7a256713454dc464f0a",
+  "data/prereg_model.py.txt": "c7c52f535a4a11eea0931be5099a5d610fcdd32db2bbae2330c0d8f86da51f8e",
+  "data/prereg_predict.py.txt": "6d878326a2932e9d46b71e9c8683b22b607cff76724794511e2b1db34ac1a18e",
+  "data/prereg_predictions.json": "0a42ed4a1520c3d5b86b03a0ab97bcff97b97615efdcc4ad5f9408458655ca8f",
+  "data/seal.json": "f615b97be4923c542b9468b20fe52d3999077918b689df5b1b2833dfbc290779",
+  "kernel.py": "15f964aaa6cc80ea7c2d5776fda52803a44f2562ee3d8e97aa2086838dfda66f",
+  "legacy.py": "4b7d4d4c2269d5863df8266bbbdf3b8381610ac94d8404a5472aa31ff6ed929e",
+  "report.py": "b776530614a09c62cab02d90c10fd5dd3d87b9d3527d43eac57132831a4064cd",
+  "trajectory.py": "289c8a2558baabded6cc2a4c4085aa5c6437faa8d730a0d24236f1992c429a84",
+  "uncertainty.py": "868f47afb5cbd3ecdf7294895b0967f2fe31d265ef7f10b7c1be3ed2e7fe1894",
+  "units.py": "422ae6516328f2461ad46751d4cacba1a8bdbc9ed418912cb54f0d268ad8f8bc",
+  "verdict.py": "dd37a0f2bc11fe4f33d11138d7902d0786c0c3877c1129caf4ad005fbe191f37"
+ },
+ "created_utc": "2026-12-13T22:20:29+00:00",
+ "dependencies": {
+  "numpy": "2.5.5",
+  "python": "3.12.3",
+  "scipy": "1.18.1"
+ },
+ "equations": {
+  "aberration": "n' = [n + (gamma-1)(n.bhat)bhat - gamma beta] / D",
+  "disk": "B = L / (4 pi^2 R^2); half-angle asin(R/r)",
+  "doppler": "D = gamma (1 - beta.n); I' dOmega' = D^2 I dOmega",
+  "force_rest": "F' = (A/c) int I' |n'.N| [alpha n' + 2(1-alpha)(n'.N)N] dOmega'",
+  "motion": "a = F'_par/(m gamma^3) + F'_perp/(m gamma^2) - mu r / |r|^3",
+  "thermal": "2 eps sigma A T^4 = alpha int I' |n'.N| A dOmega'"
+ },
+ "evidence_version": "0.1.0",
+ "input_sha256": "4f8316e0ef28777615377145b24c65eb37dbb8bdc9625ba82f655d0be81c090f",
+ "inputs": {
+  "L_sun": 1.56,
+  "M_sun": 1.1,
+  "R_ref_sun": 1.224,
+  "R_sun": 1.224,
+  "absorption": 9.999999999999999e-05,
+  "area": 100000,
+  "density_mg_m2": 0.85,
+  "emissivity": 0.8,
+  "exponent": 10,
+  "light_scale": 1.0,
+  "limit_K": 450,
+  "offset": 0.994629022507108,
+  "payload_g": 1,
+  "pitch_deg": 40,
+  "speed_pct": 4.493810435422738,
+  "start_R": 500.0,
+  "steer_R": 5.01
+ },
+ "model_version": "sr-disk-mirror/newtonian-gravity 1",
+ "replay": "OMP_NUM_THREADS=1 nice -n 19 .venv/bin/python -m atlas.evidence budget",
+ "results": {
+  "edge_on_stow_coupling": {
+   "0.0 deg from edge-on": {
+    "radial": 4.279546395230306e-06,
+    "tangential": 9.119757203276805e-18
+   },
+   "0.5 deg from edge-on": {
+    "radial": 1.7334694915706742e-05,
+    "tangential": 0.0014947036451961296
+   },
+   "1.0 deg from edge-on": {
+    "radial": 5.6639970499722684e-05,
+    "tangential": 0.0029971285208392965
+   },
+   "2.0 deg from edge-on": {
+    "radial": 0.00021591943931836643,
+    "tangential": 0.006055282348992239
+   },
+   "5.0 deg from edge-on": {
+    "radial": 0.001421908912017587,
+    "tangential": 0.016190501973378128
+   }
+  },
+  "interstellar_gas": {
+   "column_source": "Hoang et al. 2017 (arXiv:1608.05284), log N_H = 17.5 to 18",
+   "delta_v_m_s_face_on": {
+    "N_H=1e+18/cm2": 2889.166645769995,
+    "N_H=3e+17/cm2": 866.7499937309984
+   },
+   "stopping_MeV_cm2_g": 245.79733826310155
+  },
+  "structure": {
+   "note": "rigid square plate, payload inertia ignored",
+   "payload_tether_load_N": 15.836585691692802,
+   "peak_light_force_N": 1361.9463694855808,
+   "seconds_to_turn_40deg_at_1mm": 26.947750266900762,
+   "torque_Nm_per_mm_offset": 1.361946369485581
+  },
+  "unbinding_tolerance": {
+   "aim_microarcsec": 30.420906861913846,
+   "areal_density_percent": 0.10672782113960706,
+   "light_scale_percent": 0.10549157914777434,
+   "offset_km": 6061.32429845566,
+   "pitch_deg": 0.3652300716360454,
+   "speed_m_s": 7367.611739049839,
+   "stellar_mass_percent": 25.138641734603095
+  }
+ },
+ "seeds": [],
+ "tolerances": {},
+ "verdicts": {
+  "engineering": "UNTESTED",
+  "model_validity": "UNTESTED",
+  "numerical": "INSUFFICIENT_EVIDENCE"
+ }
+}

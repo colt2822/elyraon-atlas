@@ -1,0 +1,71 @@
+{
+ "claim": "Evidence kernel reproduces every ATLAS v5 report row",
+ "code_sha256": {
+  "__init__.py": "820add022a40db328f840362bceb5cd114e186257cde7ba1aebc94838b7f31cc",
+  "__main__.py": "989e0ed13e51712b64f71ea29da1ecbc3fa61bd7a5d2be277d7dc8f271a78f77",
+  "adversarial.py": "38d483791a0f206fbc3a66a164ab86c1b71751657065d65f40a34db0c9937fc8",
+  "api.py": "3ba16b66b25b809d0e6fdc8d1bcbaf6cc5eda6b220eccf29c39f3d42b49d674c",
+  "constants.py": "fd06446521365ae3c1acf56e09893adfd163c285718d8041c90388c35c6723d1",
+  "data/PREREG.txt": "cc0f27f77a01081741af6789599f849a3295a8a3a2080c4988836c46d1181bb9",
+  "data/atlas_reports.json": "4ebe991da9f0d26fee2edafaf04aa7d1284f7b5713bddb4934f4c98dcace8ef6",
+  "data/prereg_checks.py.txt": "86a60fcdf4226d2004f1de0ef00645db5879a1c15861a7a256713454dc464f0a",
+  "data/prereg_model.py.txt": "c7c52f535a4a11eea0931be5099a5d610fcdd32db2bbae2330c0d8f86da51f8e",
+  "data/prereg_predict.py.txt": "6d878326a2932e9d46b71e9c8683b22b607cff76724794511e2b1db34ac1a18e",
+  "data/prereg_predictions.json": "0a42ed4a1520c3d5b86b03a0ab97bcff97b97615efdcc4ad5f9408458655ca8f",
+  "data/seal.json": "f615b97be4923c542b9468b20fe52d3999077918b689df5b1b2833dfbc290779",
+  "kernel.py": "15f964aaa6cc80ea7c2d5776fda52803a44f2562ee3d8e97aa2086838dfda66f",
+  "legacy.py": "4b7d4d4c2269d5863df8266bbbdf3b8381610ac94d8404a5472aa31ff6ed929e",
+  "report.py": "b776530614a09c62cab02d90c10fd5dd3d87b9d3527d43eac57132831a4064cd",
+  "trajectory.py": "289c8a2558baabded6cc2a4c4085aa5c6437faa8d730a0d24236f1992c429a84",
+  "uncertainty.py": "868f47afb5cbd3ecdf7294895b0967f2fe31d265ef7f10b7c1be3ed2e7fe1894",
+  "units.py": "422ae6516328f2461ad46751d4cacba1a8bdbc9ed418912cb54f0d268ad8f8bc",
+  "verdict.py": "dd37a0f2bc11fe4f33d11138d7902d0786c0c3877c1129caf4ad005fbe191f37"
+ },
+ "created_utc": "2026-12-13T22:16:14+00:00",
+ "dependencies": {
+  "numpy": "2.5.5",
+  "python": "3.12.3",
+  "scipy": "1.18.1"
+ },
+ "equations": {
+  "aberration": "n' = [n + (gamma-1)(n.bhat)bhat - gamma beta] / D",
+  "disk": "B = L / (4 pi^2 R^2); half-angle asin(R/r)",
+  "doppler": "D = gamma (1 - beta.n); I' dOmega' = D^2 I dOmega",
+  "force_rest": "F' = (A/c) int I' |n'.N| [alpha n' + 2(1-alpha)(n'.N)N] dOmega'",
+  "motion": "a = F'_par/(m gamma^3) + F'_perp/(m gamma^2) - mu r / |r|^3",
+  "thermal": "2 eps sigma A T^4 = alpha int I' |n'.N| A dOmega'"
+ },
+ "evidence_version": "0.1.0",
+ "input_sha256": "63ff3af26dae507a8d13d8d2fc1d84596b835171d35f911f3c47ed20fbe0490e",
+ "inputs": {
+  "report_sha256": {
+   "1": "1d60fbca3f524d9f5bc3c7f6b6c3b26fc6c32b778d8108baeae948bc81d4ad2a",
+   "2": "2646d0cf9f308567f3800a78ae0e411694a29a7d4f6f38034b729bf5a88430d8"
+  }
+ },
+ "model_version": "sr-disk-mirror/newtonian-gravity 1",
+ "replay": "OMP_NUM_THREADS=1 nice -n 19 .venv/bin/python -m atlas.evidence reproduce",
+ "results": {
+  "not_covered": "3x3x3 combined screen (189 cases), checked in the external pre-registration bundle only",
+  "note": "peak_T differs because ATLAS takes the maximum of 301 samples. This kernel was written after ATLAS source was read, so it does not count as blind reproduction; see preregistration.json",
+  "rows": 102,
+  "status_mismatches": [],
+  "worst_relative": {
+   "closest_R": 1.0304097131097478e-08,
+   "delay_closest_R": 9.43097377970048e-10,
+   "delay_energy": 1.3525423003812875e-09,
+   "energy": 1.1997655979811839e-08,
+   "peak_T_K": 4.946576133124658e-05,
+   "stow_R": 2.9316549188251884e-12
+  }
+ },
+ "seeds": [],
+ "tolerances": {
+  "rtol": 1e-12
+ },
+ "verdicts": {
+  "engineering": "UNTESTED",
+  "model_validity": "UNTESTED",
+  "numerical": "NUMERICALLY_CONSISTENT"
+ }
+}

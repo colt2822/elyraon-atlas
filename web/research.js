@@ -56,6 +56,85 @@ function table(id, head, items, values, verdict) {
     }),
   );
 }
+function evidenceUnit(key) {
+  if (/_percent$|probability|fraction/.test(key)) return " %";
+  if (/_pct$/.test(key)) return " % c";
+  if (/_km_s$/.test(key)) return " km/s";
+  if (/_s$/.test(key)) return " s";
+  if (/_days?$/.test(key)) return " days";
+  if (/_years?$/.test(key)) return " years";
+  if (/_K$/.test(key)) return " K";
+  if (/_R$|_sun$|radius/.test(key)) return " R★";
+  if (/_AU$/.test(key)) return " AU";
+  if (/light_scale/.test(key)) return " ×";
+  if (/_g$/.test(key)) return " g";
+  if (/_m_s2$|acceleration/.test(key)) return " m/s²";
+  return "";
+}
+function compactEvidence(key, value) {
+  if (value == null) return "UNTESTED";
+  if (Array.isArray(value)) {
+    if (value.length === 2 && value.every((v) => typeof v === "number"))
+      return value.map((v) => fmt(v, 6) + evidenceUnit(key)).join(" to ");
+    return value.map((v) => compactEvidence(key, v)).join(", ");
+  }
+  if (typeof value === "object") {
+    return Object.entries(value)
+      .filter(([, v]) => v != null)
+      .map(([k, v]) => k.replace(/_/g, " ") + " " + compactEvidence(k, v))
+      .join(" · ");
+  }
+  if (typeof value === "number")
+    return fmt(value, Math.abs(value) < 1 ? 6 : 4) + evidenceUnit(key);
+  return String(value);
+}
+function evidenceWindow(value, tested) {
+  if (!tested || value == null) return "UNTESTED";
+  return compactEvidence("window", value);
+}
+const evidenceAxes = [
+  ["numerical", "Numerical"],
+  ["model_validity", "Model validity"],
+  ["engineering", "Engineering"],
+  ["claim", "Claim"],
+];
+function showEvidence(r) {
+  const verdicts = r.evidence?.verdicts ?? r.verdicts;
+  const tested = !!verdicts;
+  put(
+    "evidenceState",
+    tested
+      ? "Current evidence · four separate axes · no single pass/fail"
+      : "Historical report · UNTESTED",
+  );
+  $("axes").replaceChildren(
+    ...evidenceAxes.map(([key, label], i) => {
+      const span = document.createElement("span");
+      span.dataset.axis = key;
+      span.textContent =
+        label +
+        ": " +
+        (tested ? verdicts[key] || "UNTESTED" : "UNTESTED") +
+        (i < evidenceAxes.length - 1 ? " · " : "");
+      return span;
+    }),
+  );
+  const window = r.evidence?.window ?? r.window;
+  const probability =
+    r.evidence?.probability ??
+    r.evidence?.capture_probability ??
+    r.probability;
+  put(
+    "window",
+    "Capture window: " +
+      evidenceWindow(window, tested) +
+      " · Probability: " +
+      evidenceWindow(probability, tested) +
+      (tested
+        ? " · Unavailable fields read UNTESTED."
+        : " · Historical reports were not rewritten."),
+  );
+}
 function draw() {
   if (!report) return;
   const c = $("plot"),
@@ -229,6 +308,7 @@ function show(r) {
       fmt(-r.motion.radialAU, 0) +
       " AU toward us. The simulated star is fixed. No moving-target interception is claimed.",
   );
+  showEvidence(r);
   put("status", "#" + r.id + " · " + r.stamp + " UTC");
   draw();
 }

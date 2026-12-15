@@ -26,7 +26,7 @@
           <a href="/solar">Solar System</a
           ><a class="researchLink" href="/research">Research</a>
           <a href="/interstellar" class="flightlink">Interstellar ↗</a>
-          <a href="/">← Orbit lab</a
+          <a href="/orbit">← Orbit lab</a
           ><a id="export" download="discovery.json">Export</a>
         </div>
       </div>
@@ -50,11 +50,12 @@
           </select>
           <p id="hint"></p>
           <label class="agent"
-            ><input type="checkbox" id="agent" />Compare DeepSeek</label
+            ><input type="checkbox" id="agent" />Compare a model</label
           ><small
-            >One paid API call per run. Sends only synthetic training pairs,
-            term choices and instructions.</small
+            >One model call per run when enabled. Sends only synthetic training
+            pairs, term choices and instructions.</small
           >
+          <small id="provider" role="status"></small>
           <button id="run">Run search &nbsp; →</button
           ><button id="suite">Run all six locally</button>
           <p id="batch" role="status"></p>
@@ -87,6 +88,46 @@
             <button id="replay">↻ Replay</button>
           </div>
           <div id="journal"></div>
+          <details class="subscription" id="subscription" open>
+            <summary>Ask your AI</summary>
+            <p>
+              Copy the training prompt yourself and paste it into Astra, Fable,
+              Neon or another chat. You choose that chat and you are the one
+              sharing the copied synthetic training data with it. ATLAS never
+              contacts an API: paste the shortlist JSON reply back here and
+              ATLAS processes it locally.
+            </p>
+            <div class="subrow">
+              <label
+                >Assistant
+                <select id="assistant" aria-label="Chat subscription">
+                  <option>Astra</option>
+                  <option>Fable</option>
+                  <option>Neon</option>
+                  <option>Other</option>
+                </select></label
+              >
+              <button id="prepare" type="button">Prepare prompt</button
+              ><button id="copy" type="button">Copy prompt</button>
+            </div>
+            <p id="subStatus" role="status"></p>
+            <textarea
+              id="subPrompt"
+              readonly
+              rows="5"
+              aria-label="Training prompt preview"
+              placeholder="Prepare a prompt for the selected journal run."
+            ></textarea>
+            <textarea
+              id="subReply"
+              maxlength="2000"
+              rows="3"
+              aria-label="Pasted shortlist reply"
+              placeholder='Paste shortlist JSON, for example [[0],[2,5],[1,8]]'
+            ></textarea>
+            <button id="subScore" type="button">Score shortlist locally</button>
+            <p id="subResult" role="status"></p>
+          </details>
         </div>
         <div class="panel">
           <h3>Independent verification</h3>

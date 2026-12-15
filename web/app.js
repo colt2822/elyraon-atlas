@@ -27,6 +27,54 @@ async function api(path, body) {
   if (!response.ok) throw Error(result);
   return result;
 }
+async function providerInfo() {
+  const response = await fetch("/provider");
+  const info = await response.json();
+  if (!response.ok) throw Error("Provider status unavailable");
+  return info;
+}
+const localProviders = ["local", "offline"],
+  cloudNeedsConsent = (info) =>
+    !localProviders.includes(info.provider) && info.enabled !== false;
+function providerLabel(info) {
+  const name = info.provider || "unknown";
+  const label = name.charAt(0).toUpperCase() + name.slice(1);
+  return info.local ? label + " (loopback)" : label + " (cloud)";
+}
+function providerBudget(info) {
+  const parts = [
+    "Cloud budget: " +
+      info.cloud_requests_remaining +
+      " of " +
+      info.cloud_requests_limit +
+      " requests remaining.",
+  ];
+  if (typeof info.cost_cap === "number")
+    parts.push("Estimated max cost cap: $" + info.cost_cap + ".");
+  if (typeof info.max_usd === "number")
+    parts.push("ATLAS_MAX_USD: $" + info.max_usd + ".");
+  return parts.join("\n");
+}
+function showProvider(info) {
+  const el = $("providerStatus");
+  if (!el) return;
+  el.textContent = info.enabled
+    ? "Provider " +
+      info.provider +
+      (info.local
+        ? " · local"
+        : " · cloud budget " +
+          info.cloud_requests_remaining +
+          "/" +
+          info.cloud_requests_limit) +
+      " · max " +
+      info.max_output_tokens +
+      " output tokens"
+    : "Provider offline. Nothing will be sent.";
+}
+providerInfo()
+  .then(showProvider)
+  .catch(() => showProvider({ enabled: false, provider: "offline" }));
 function stop() {
   clearInterval(timer);
   timer = null;
@@ -350,10 +398,44 @@ $("apply").onclick = () => {
 $("ask").onsubmit = async (e) => {
   e.preventDefault();
   if (!data) return;
-  const id = data.id;
-  put("answer", "Waiting for local model…");
+  const id = data.id,
+    q = $("question").value,
+    payload = { id, q };
+  let info;
   try {
-    const reply = await api("/ask", { id, q: $("question").value });
+    info = await providerInfo();
+  } catch (err) {
+    put("answer", "Provider status unavailable. Nothing sent.");
+    return;
+  }
+  showProvider(info);
+  if (!info.enabled) {
+    put("answer", "Provider offline. Nothing sent.");
+    return;
+  }
+  if (cloudNeedsConsent(info)) {
+    const ok = confirm(
+      "Send to " +
+        providerLabel(info) +
+        "?\n\nPayload: run #" +
+        id +
+        " numerical summary plus your question (" +
+        q.length +
+        " characters), up to " +
+        info.max_output_tokens +
+        " output tokens.\n" +
+        providerBudget(info) +
+        "\n\nOK to send · Cancel to stop.",
+    );
+    if (!ok) {
+      put("answer", "Cancelled. Nothing sent.");
+      return;
+    }
+    payload.cloud_consent = true;
+  }
+  put("answer", "Waiting for model…");
+  try {
+    const reply = await api("/ask", payload);
     if (data.id === id) put("answer", reply);
   } catch (err) {
     if (data.id === id) put("answer", err.message);

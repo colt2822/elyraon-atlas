@@ -1,0 +1,189 @@
+{
+ "claim": "Perfect-information search: constant pitch cap x stow time against a light-force error",
+ "code_sha256": {
+  "__init__.py": "820add022a40db328f840362bceb5cd114e186257cde7ba1aebc94838b7f31cc",
+  "__main__.py": "989e0ed13e51712b64f71ea29da1ecbc3fa61bd7a5d2be277d7dc8f271a78f77",
+  "adversarial.py": "38d483791a0f206fbc3a66a164ab86c1b71751657065d65f40a34db0c9937fc8",
+  "api.py": "3ba16b66b25b809d0e6fdc8d1bcbaf6cc5eda6b220eccf29c39f3d42b49d674c",
+  "constants.py": "fd06446521365ae3c1acf56e09893adfd163c285718d8041c90388c35c6723d1",
+  "data/PREREG.txt": "cc0f27f77a01081741af6789599f849a3295a8a3a2080c4988836c46d1181bb9",
+  "data/atlas_reports.json": "4ebe991da9f0d26fee2edafaf04aa7d1284f7b5713bddb4934f4c98dcace8ef6",
+  "data/prereg_checks.py.txt": "86a60fcdf4226d2004f1de0ef00645db5879a1c15861a7a256713454dc464f0a",
+  "data/prereg_model.py.txt": "c7c52f535a4a11eea0931be5099a5d610fcdd32db2bbae2330c0d8f86da51f8e",
+  "data/prereg_predict.py.txt": "6d878326a2932e9d46b71e9c8683b22b607cff76724794511e2b1db34ac1a18e",
+  "data/prereg_predictions.json": "0a42ed4a1520c3d5b86b03a0ab97bcff97b97615efdcc4ad5f9408458655ca8f",
+  "data/seal.json": "f615b97be4923c542b9468b20fe52d3999077918b689df5b1b2833dfbc290779",
+  "kernel.py": "15f964aaa6cc80ea7c2d5776fda52803a44f2562ee3d8e97aa2086838dfda66f",
+  "legacy.py": "4b7d4d4c2269d5863df8266bbbdf3b8381610ac94d8404a5472aa31ff6ed929e",
+  "report.py": "b776530614a09c62cab02d90c10fd5dd3d87b9d3527d43eac57132831a4064cd",
+  "trajectory.py": "289c8a2558baabded6cc2a4c4085aa5c6437faa8d730a0d24236f1992c429a84",
+  "uncertainty.py": "868f47afb5cbd3ecdf7294895b0967f2fe31d265ef7f10b7c1be3ed2e7fe1894",
+  "units.py": "422ae6516328f2461ad46751d4cacba1a8bdbc9ed418912cb54f0d268ad8f8bc",
+  "verdict.py": "dd37a0f2bc11fe4f33d11138d7902d0786c0c3877c1129caf4ad005fbe191f37"
+ },
+ "created_utc": "2026-12-13T22:26:00+00:00",
+ "dependencies": {
+  "numpy": "2.5.5",
+  "python": "3.12.3",
+  "scipy": "1.18.1"
+ },
+ "equations": {
+  "aberration": "n' = [n + (gamma-1)(n.bhat)bhat - gamma beta] / D",
+  "disk": "B = L / (4 pi^2 R^2); half-angle asin(R/r)",
+  "doppler": "D = gamma (1 - beta.n); I' dOmega' = D^2 I dOmega",
+  "force_rest": "F' = (A/c) int I' |n'.N| [alpha n' + 2(1-alpha)(n'.N)N] dOmega'",
+  "motion": "a = F'_par/(m gamma^3) + F'_perp/(m gamma^2) - mu r / |r|^3",
+  "thermal": "2 eps sigma A T^4 = alpha int I' |n'.N| A dOmega'"
+ },
+ "evidence_version": "0.1.0",
+ "input_sha256": "cca264133df80704bcbde7a818f4979296ac10ae13c7bb961a7dca0e07c991d3",
+ "inputs": {
+  "A_5.01": {
+   "L_sun": 1.56,
+   "M_sun": 1.1,
+   "R_ref_sun": 1.224,
+   "R_sun": 1.224,
+   "absorption": 9.999999999999999e-05,
+   "area": 100000,
+   "density_mg_m2": 0.85,
+   "emissivity": 0.8,
+   "exponent": 10,
+   "light_scale": 1.0,
+   "limit_K": 450,
+   "offset": 0.994629022507108,
+   "payload_g": 1,
+   "pitch_deg": 40,
+   "speed_pct": 4.493810435422738,
+   "start_R": 500.0,
+   "steer_R": 5.01
+  },
+  "B_5.20": {
+   "L_sun": 1.56,
+   "M_sun": 1.1,
+   "R_ref_sun": 1.224,
+   "R_sun": 1.224,
+   "absorption": 9.999999999999999e-05,
+   "area": 100000,
+   "density_mg_m2": 0.85,
+   "emissivity": 0.8,
+   "exponent": 10,
+   "light_scale": 1.0,
+   "limit_K": 450,
+   "offset": 0.7613581886464827,
+   "payload_g": 1,
+   "pitch_deg": 40,
+   "speed_pct": 4.406149543804927,
+   "start_R": 500.0,
+   "steer_R": 5.01
+  }
+ },
+ "model_version": "sr-disk-mirror/newtonian-gravity 1",
+ "replay": "OMP_NUM_THREADS=1 nice -n 19 .venv/bin/python -m atlas.evidence guidance",
+ "results": {
+  "A_5.01": {
+   "+0.000": {
+    "earliest_s": -0.9384846211542026,
+    "latest_s": 0.7629407351851114,
+    "pitch_deg": 40.0,
+    "stow_window_s": 1.7171792949120572
+   },
+   "+0.001": {
+    "earliest_s": 0.06976744185885764,
+    "latest_s": 1.5978994748693367,
+    "pitch_deg": 40.0,
+    "stow_window_s": 1.5438859715723083
+   },
+   "+0.010": {
+    "earliest_s": -3.018004501125688,
+    "latest_s": 1.9917479369833018,
+    "pitch_deg": 43.5,
+    "stow_window_s": 5.025506376852718
+   },
+   "+0.020": {
+    "earliest_s": -3.931732933233434,
+    "latest_s": 2.1650412603157747,
+    "pitch_deg": 47.5,
+    "stow_window_s": 6.1125281323475065
+   },
+   "-0.001": {
+    "earliest_s": -0.9542385596396343,
+    "latest_s": 0.8259564891232003,
+    "pitch_deg": 39.5,
+    "stow_window_s": 1.7959489873392158
+   },
+   "-0.010": {
+    "best_margin_R": -0.04110299444961285,
+    "solution": null
+   },
+   "-0.020": {
+    "best_margin_R": -0.09775275023156027,
+    "solution": null
+   },
+   "-0.035": {
+    "best_margin_R": -0.18626635714630435,
+    "solution": null
+   }
+  },
+  "B_5.20": {
+   "+0.000": {
+    "earliest_s": -3.5536384096049005,
+    "latest_s": 2.086271567888616,
+    "pitch_deg": 40.0,
+    "stow_window_s": 5.655663914963952
+   },
+   "+0.001": {
+    "earliest_s": -2.4823705926464754,
+    "latest_s": 2.763690922729438,
+    "pitch_deg": 40.0,
+    "stow_window_s": 5.261815452919109
+   },
+   "+0.010": {
+    "earliest_s": -3.868717179291707,
+    "latest_s": 2.590397599400603,
+    "pitch_deg": 43.5,
+    "stow_window_s": 6.474868716017227
+   },
+   "+0.020": {
+    "earliest_s": -4.27831957989838,
+    "latest_s": 2.653413353335054,
+    "pitch_deg": 47.5,
+    "stow_window_s": 6.947486870471039
+   },
+   "-0.001": {
+    "earliest_s": -3.742685671415529,
+    "latest_s": 2.3540885221300414,
+    "pitch_deg": 39.5,
+    "stow_window_s": 6.112528130935971
+   },
+   "-0.010": {
+    "earliest_s": -3.2070517629399546,
+    "latest_s": 2.086271567888616,
+    "pitch_deg": 36.5,
+    "stow_window_s": 5.30907726836449
+   },
+   "-0.020": {
+    "earliest_s": -2.2618154538649833,
+    "latest_s": 1.5506376594130415,
+    "pitch_deg": 33.5,
+    "stow_window_s": 3.8282070510758786
+   },
+   "-0.035": {
+    "earliest_s": -1.2063015753956279,
+    "latest_s": 1.0465116279083304,
+    "pitch_deg": 29.0,
+    "stow_window_s": 2.2685671413782984
+   }
+  }
+ },
+ "seeds": [],
+ "tolerances": {
+  "pitch_step_deg": 0.5,
+  "rtol": 1e-10,
+  "stow_grid": 4000
+ },
+ "verdicts": {
+  "engineering": "UNTESTED",
+  "model_validity": "UNTESTED",
+  "numerical": "INSUFFICIENT_EVIDENCE"
+ }
+}

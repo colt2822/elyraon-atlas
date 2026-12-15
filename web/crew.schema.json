@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlas.invalid/schemas/crew-v1.json",
+  "title": "ATLAS crew profile catalog",
+  "description": "JSON-only crew profile mod data. No executable hooks or remote references are resolved.",
+  "type": "object",
+  "minProperties": 1,
+  "maxProperties": 64,
+  "propertyNames": {
+    "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._-]{0,63}$"
+  },
+  "additionalProperties": {
+    "$ref": "#/$defs/profile"
+  },
+  "$defs": {
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unit", "support", "daily"],
+      "properties": {
+        "unit": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000000,
+          "description": "Mass per crew unit in kilograms."
+        },
+        "support": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000000,
+          "description": "Support equipment per crew unit in kilograms."
+        },
+        "daily": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000000,
+          "description": "Stores consumed per crew unit per day in kilograms."
+        }
+      }
+    }
+  }
+}

@@ -3,14 +3,24 @@
 import math
 from itertools import product
 from scipy.integrate import solve_ivp
-from .interstellar import C, GM, START, STARS, Flight, disk, mission, params
+from .interstellar import (
+    C,
+    GM,
+    START,
+    STARS,
+    LegacyFlight,
+    disk,
+    legacy_mission,
+    legacy_params,
+    mission,
+)
 
 BASE = dict(speed=2, offset=21.96825396825397, pitch=47.22222222222222)
 TARGET = 5.01
 
 
 def shoot(pitch, n):
-    f = Flight(params(BASE))
+    f = LegacyFlight(legacy_params(BASE))
 
     def rhs(_, z):
         x, y, u, v = z
@@ -38,7 +48,7 @@ def shoot(pitch, n):
         raise ArithmeticError()
     x, y, u, v = s.y[:, -1]
     speed = math.sqrt(u * u + v * v - 2 * f.g / START) * f.v * 100 / C
-    return params(
+    return legacy_params(
         dict(
             speed=speed,
             offset=float((y * u - x * v) / math.hypot(u, v)),
@@ -50,7 +60,7 @@ def shoot(pitch, n):
 
 def verify(p, e):
     """Independent SI polar RK45 inbound. Continue one period under gravity."""
-    f = Flight(p)
+    f = LegacyFlight(p)
     mu = GM * STARS[p["star"]][3]
 
     def rhs(_, z, lit=True):
@@ -124,6 +134,7 @@ def verify(p, e):
 
 
 def investigate():
+    """Frozen historical research campaign. Uses the legacy solver only."""
     rows = []
 
     def trial(pitch, n):
@@ -142,7 +153,7 @@ def investigate():
                 trial(pitch, n)
     trial(40, 10)
     for p in sorted(rows, key=lambda p: -p["speed"])[:4]:
-        r = mission(p)
+        r = legacy_mission(p)
         e = r["encounter"]
         if e["status"] != "bound energy":
             continue
@@ -155,7 +166,7 @@ def investigate():
                 q = p | {key: p[key] + step * sign}
                 if q["pitch"] > 75:
                     continue
-                test = mission(q)["encounter"]
+                test = legacy_mission(q)["encounter"]
                 perturb.append(
                     dict(
                         field=key,
@@ -174,7 +185,7 @@ def investigate():
                     speed=q["speed"] + ds * 0.001,
                     pitch=pitch + dt * 0.1,
                 )
-                flight = mission(z)
+                flight = legacy_mission(z)
                 en = flight["encounter"]
                 proof = (
                     verify(z, en)
@@ -194,7 +205,7 @@ def investigate():
                         captureYears=flight["years"] + en["path"][150][0] / 31557600,
                     )
                 )
-            selected = mission(q)
+            selected = legacy_mission(q)
             selected["research"] = dict(
                 fastest=fastest,
                 check=cases[13]["check"],
@@ -206,3 +217,27 @@ def investigate():
                 return selected
         raise ArithmeticError("Stress tests failed")
     raise ArithmeticError("No verified capture")
+
+
+legacy_investigate = investigate
+
+
+def current_investigation(legacy=None):
+    """Re-run the frozen capture reference inputs with the live relativistic model."""
+    if legacy is None:
+        legacy = investigate()
+    p = legacy["params"]
+    result = mission(p)
+    research = legacy.get("research", {})
+    result["historical"] = {
+        "model": legacy.get("model", "legacy-v4"),
+        "params": p,
+        "years": legacy["years"],
+        "status": legacy["encounter"]["status"],
+        "closest": legacy["encounter"]["closest"],
+        "peak": legacy["encounter"]["temperature"],
+        "cases": len(research.get("cases", [])),
+        "under100": research.get("under100"),
+        "fastestYears": research.get("fastest", {}).get("years"),
+    }
+    return result

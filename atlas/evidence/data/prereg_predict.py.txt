@@ -1,0 +1,28 @@
+import json
+import model as m
+KEYS = ["r_stow_R","v_t_kms","eps_J_per_kg","peak_T_K","min_future_r_R","sail_min_r_R","v_inf_kms","period_yr","t_off_s"]
+out, conv = {}, {}
+for tgt in (5.01, 5.20):
+    for case in m.CASES:
+        base = m.run(case, m.Cfg(target=tgt), 1e-12)
+        out[f"{case}@{tgt}"] = base
+        for label, cfg, tol in (("rtol1e-10", m.Cfg(target=tgt), 1e-10), ("rtol1e-13", m.Cfg(target=tgt), 1e-13),
+                                ("quad16x32", m.Cfg(target=tgt, nmu=16, nphi=32), 1e-12),
+                                ("tensor_rhs", m.Cfg(target=tgt, method="tensor"), 1e-13)):
+            alt = m.run(case, cfg, tol)
+            for d in base:
+                for k in KEYS:
+                    if k in base[d]:
+                        diff = abs(alt[d][k]-base[d][k])
+                        conv.setdefault(label, {})[k] = max(conv.get(label, {}).get(k, 0), diff)
+abl = {}
+for case in m.CASES:
+    for name, cfg in (("point", m.Cfg(source="point")), ("nonrel", m.Cfg(rel=False))):
+        abl[f"{case}:{name}"] = m.run(case, cfg)
+json.dump(dict(predictions=out, convergence_max_abs_change=conv, ablations_5p01=abl), open("predictions.json", "w"), indent=1)
+def row(n, d, o):
+    tail = f"vinf {o['v_inf_kms']:.6f} km/s" if "v_inf_kms" in o else f"P {o['period_yr']:.6f} yr"
+    print(f"{n:11s} +{d}s rstow {o['r_stow_R']:.8f} vt {o['v_t_kms']:.6f} eps {o['eps_J_per_kg']:.6e} T {o['peak_T_K']:.4f} rmin {o['min_future_r_R']:.6f} sailmin {o['sail_min_r_R']:.6f} {tail} t {o['t_stow_s']:.3f} <5R={o['flag_below_5R']} >450={o['flag_above_450K']}")
+for n, r in list(out.items()) + list(abl.items()):
+    for d, o in r.items(): row(n, d, o)
+print(json.dumps(conv, indent=1))

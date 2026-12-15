@@ -1,0 +1,3242 @@
+{
+  "caveats": [
+    "No stack in this file is a demonstrated free-flying sail; areal masses and thicknesses are material bounds.",
+    "The passive braking scaling is NOT simulated: it is an optimistic estimate, 1/sqrt(force per mass) for a fixed braking distance (work-energy speed ceiling), not a trajectory result; no measured capture time is claimed.",
+    "Aluminium optics are a Drude extrapolation, not a measured n,k dataset; the thin-Al entry is hypothetical.",
+    "Photonic, metasurface and intercalated-multilayer concepts are unscreened because no measured broadband dataset is catalogued.",
+    "Band-averaged optics are not a trajectory simulation; no capture or feasibility claim follows from them.",
+    "Doppler force transformation is exact for radial incidence and neglects a term of order beta^2 sin^2(theta) otherwise.",
+    "Projected normal-force efficiency uses cos^2(theta') in the sail frame; the band-averaged value is not a trajectory result.",
+    "Passivity is enforced numerically: any stack with R+T above unity by more than 1e-9 raises instead of being reported.",
+    "No blanket feasibility conclusion is drawn; these numbers are inputs to later phases, not a verdict."
+  ],
+  "checks": {
+    "graphene_layer_mass_mg_m2": 0.7605090754025233,
+    "graphene_pi_alpha_absorptance": 0.022925309222367483,
+    "ideal_reflector_ratio_at_beta_0p05": 0.9047619047619047,
+    "max_closure_error": 2.220446049250313e-16,
+    "max_r_plus_t_over_unity": 2.220446049250313e-16,
+    "passivity_tolerance": 1e-09
+  },
+  "grid": {
+    "angles_deg": [
+      0.0,
+      15.0,
+      30.0,
+      45.0
+    ],
+    "betas": [
+      -0.05,
+      -0.01,
+      0.0,
+      0.01,
+      0.05
+    ],
+    "lam_max_um": 2.5,
+    "lam_min_um": 0.3,
+    "n_lam": 241,
+    "scaling": "logarithmic"
+  },
+  "hypothetical_bounds": [
+    {
+      "areal_mass_mg_m2": {
+        "coating": 0.0,
+        "film": 9.51,
+        "film_only": 9.51,
+        "hardware": 0.09,
+        "payload": 0.01,
+        "total": 9.61
+      },
+      "band": {
+        "A": -2.833845841318212e-17,
+        "A_p": -2.833845841318212e-17,
+        "A_s": -2.833845841318212e-17,
+        "R": 0.002467491764697924,
+        "R_p": 0.002467491764697924,
+        "R_s": 0.002467491764697924,
+        "T": 0.9975325082353022,
+        "T_p": 0.9975325082353022,
+        "T_s": 0.9975325082353022,
+        "closure_error": 0.0
+      },
+      "braking_time_relative_to_nominal": {
+        "film_only": 66.94256042518238,
+        "status": "NOT simulated: optimistic estimate, t ~ 1 / sqrt(force per mass) for a fixed braking distance (work-energy speed ceiling, t = 2 d / v), not a trajectory simulation; no measured capture time is claimed",
+        "with_payload_and_hardware": 67.29359880704929
+      },
+      "doppler": {
+        "definition": "beta positive receding; lambda' = lambda/D, I'/I = D^2, D = gamma (1 - beta cos theta)",
+        "ratio_vs_beta0": {
+          "+0.00": 1.0,
+          "+0.01": 0.9566645336553644,
+          "+0.05": 0.8019713991776586,
+          "-0.01": 1.0454098224675021,
+          "-0.05": 1.2502639769913235
+        },
+        "runs": {
+          "+0.00": {
+            "A": -2.833845841318212e-17,
+            "R": 0.002467491764697924,
+            "T": 0.9975325082353022,
+            "beta": 0.0,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0,
+            "eta": 0.004934983529395819,
+            "p": {
+              "A": -2.833845841318212e-17,
+              "R": 0.002467491764697924,
+              "T": 0.9975325082353022,
+              "eta": 0.004934983529395819
+            },
+            "s": {
+              "A": -2.833845841318212e-17,
+              "R": 0.002467491764697924,
+              "T": 0.9975325082353022,
+              "eta": 0.004934983529395819
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "+0.01": {
+            "A": 1.7434820404948824e-17,
+            "R": 0.0024082499767241433,
+            "T": 0.9975917500232758,
+            "beta": 0.01,
+            "cos_sail": 1.0,
+            "doppler_D": 0.9900495037128094,
+            "eta": 0.004721123716746356,
+            "p": {
+              "A": 1.7434820404948824e-17,
+              "R": 0.0024082499767241433,
+              "T": 0.9975917500232758,
+              "eta": 0.004721123716746356
+            },
+            "s": {
+              "A": 1.7434820404948824e-17,
+              "R": 0.0024082499767241433,
+              "T": 0.9975917500232758,
+              "eta": 0.004721123716746356
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "+0.05": {
+            "A": 2.510463812198458e-17,
+            "R": 0.002187158646467189,
+            "T": 0.9978128413535328,
+            "beta": 0.05,
+            "cos_sail": 1.0,
+            "doppler_D": 0.9511897312113418,
+            "eta": 0.003957715645988265,
+            "p": {
+              "A": 2.510463812198458e-17,
+              "R": 0.002187158646467189,
+              "T": 0.9978128413535328,
+              "eta": 0.003957715645988265
+            },
+            "s": {
+              "A": 2.510463812198458e-17,
+              "R": 0.002187158646467189,
+              "T": 0.9978128413535328,
+              "eta": 0.003957715645988265
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "-0.01": {
+            "A": 5.182206786865573e-18,
+            "R": 0.0025284601251446847,
+            "T": 0.9974715398748554,
+            "beta": -0.01,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0100505037878158,
+            "eta": 0.005159080255345731,
+            "p": {
+              "A": 5.182206786865573e-18,
+              "R": 0.0025284601251446847,
+              "T": 0.9974715398748554,
+              "eta": 0.005159080255345731
+            },
+            "s": {
+              "A": 5.182206786865573e-18,
+              "R": 0.0025284601251446847,
+              "T": 0.9974715398748554,
+              "eta": 0.005159080255345731
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "-0.05": {
+            "A": 1.7056215929623727e-17,
+            "R": 0.0027912050129317283,
+            "T": 0.9972087949870683,
+            "beta": -0.05,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0513149660756935,
+            "eta": 0.006170032133849095,
+            "p": {
+              "A": 1.7056215929623727e-17,
+              "R": 0.0027912050129317283,
+              "T": 0.9972087949870683,
+              "eta": 0.006170032133849095
+            },
+            "s": {
+              "A": 1.7056215929623727e-17,
+              "R": 0.0027912050129317283,
+              "T": 0.9972087949870683,
+              "eta": 0.006170032133849095
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          }
+        }
+      },
+      "force_per_mass_relative_to_nominal": {
+        "film_only": 0.00022314921399489558,
+        "nominal_areal_mass_mg_m2": 0.86,
+        "nominal_force_efficiency": 1.9999,
+        "with_payload_and_hardware": 0.0002208271618201308
+      },
+      "incidence": {
+        "0": {
+          "A": -2.833845841318212e-17,
+          "R": 0.002467491764697924,
+          "T": 0.9975325082353022,
+          "beta": 0.0,
+          "cos_sail": 1.0,
+          "doppler_D": 1.0,
+          "eta": 0.004934983529395819,
+          "p": {
+            "A": -2.833845841318212e-17,
+            "R": 0.002467491764697924,
+            "T": 0.9975325082353022,
+            "eta": 0.004934983529395819
+          },
+          "s": {
+            "A": -2.833845841318212e-17,
+            "R": 0.002467491764697924,
+            "T": 0.9975325082353022,
+            "eta": 0.004934983529395819
+          },
+          "theta_deg": 0.0,
+          "theta_sail_deg": 0.0
+        },
+        "15": {
+          "A": 1.5823989307163423e-17,
+          "R": 0.0024346928679256086,
+          "T": 0.9975653071320745,
+          "beta": 0.0,
+          "cos_sail": 0.9659258262890683,
+          "doppler_D": 1.0,
+          "eta": 0.004543198741961992,
+          "p": {
+            "A": 7.171820175401277e-17,
+            "R": 0.002225570993390364,
+            "T": 0.9977744290066096,
+            "eta": 0.004152972011592255
+          },
+          "s": {
+            "A": -4.007022313968593e-17,
+            "R": 0.0026438147424608528,
+            "T": 0.9973561852575393,
+            "eta": 0.004933425472331728
+          },
+          "theta_deg": 15.0,
+          "theta_sail_deg": 14.999999999999996
+        },
+        "30": {
+          "A": -2.7521848513035868e-17,
+          "R": 0.002428753570986785,
+          "T": 0.9975712464290134,
+          "beta": 0.0,
+          "cos_sail": 0.8660254037844387,
+          "doppler_D": 1.0,
+          "eta": 0.003643130356480155,
+          "p": {
+            "A": -6.248925005986623e-17,
+            "R": 0.001572451317426845,
+            "T": 0.9984275486825734,
+            "eta": 0.0023586769761402187
+          },
+          "s": {
+            "A": 7.445553033794496e-18,
+            "R": 0.0032850558245467246,
+            "T": 0.9967149441754534,
+            "eta": 0.004927583736820091
+          },
+          "theta_deg": 30.0,
+          "theta_sail_deg": 29.999999999999993
+        },
+        "45": {
+          "A": -2.6020252470233418e-17,
+          "R": 0.0028163333475928845,
+          "T": 0.9971836666524072,
+          "beta": 0.0,
+          "cos_sail": 0.7071067811865476,
+          "doppler_D": 1.0,
+          "eta": 0.002816333347592872,
+          "p": {
+            "A": 3.823886529096454e-17,
+            "R": 0.0007205102912035314,
+            "T": 0.9992794897087964,
+            "eta": 0.0007205102912035511
+          },
+          "s": {
+            "A": -9.027937023143138e-17,
+            "R": 0.004912156403982237,
+            "T": 0.995087843596018,
+            "eta": 0.004912156403982192
+          },
+          "theta_deg": 45.0,
+          "theta_sail_deg": 45.0
+        }
+      },
+      "layers": [
+        {
+          "kind": "film",
+          "material": "sin",
+          "thickness_nm": 3.0
+        }
+      ],
+      "name": "sin_3nm_hypothetical",
+      "normal_force_efficiency": {
+        "definition": "cos_sail^2 (1 + R - T), band-averaged, in units of I/c; dispersive n evaluated at lambda' = lambda/D",
+        "p": 0.004934983529395819,
+        "s": 0.004934983529395819,
+        "unpolarised": 0.004934983529395819
+      },
+      "provenance": "hypothetical",
+      "temperature_K_at_5R": {
+        "basis": "two-sided grey-body, band-averaged absorptance, flux at 5 R_star",
+        "eps_0.8": 0.0,
+        "eps_1.0": 0.0,
+        "flux_W_m2": 2558410.9867483396
+      }
+    },
+    {
+      "areal_mass_mg_m2": {
+        "coating": 0.0,
+        "film": 22.01,
+        "film_only": 22.01,
+        "hardware": 0.09,
+        "payload": 0.01,
+        "total": 22.110000000000003
+      },
+      "band": {
+        "A": -2.91496965736364e-17,
+        "A_p": -2.91496965736364e-17,
+        "A_s": -2.91496965736364e-17,
+        "R": 0.0034579278766903635,
+        "R_p": 0.0034579278766903635,
+        "R_s": 0.0034579278766903635,
+        "T": 0.9965420721233098,
+        "T_p": 0.9965420721233098,
+        "T_s": 0.9965420721233098,
+        "closure_error": 2.220446049250313e-16
+      },
+      "braking_time_relative_to_nominal": {
+        "film_only": 86.02842513367061,
+        "status": "NOT simulated: optimistic estimate, t ~ 1 / sqrt(force per mass) for a fixed braking distance (work-energy speed ceiling, t = 2 d / v), not a trajectory simulation; no measured capture time is claimed",
+        "with_payload_and_hardware": 86.22363397357589
+      },
+      "doppler": {
+        "definition": "beta positive receding; lambda' = lambda/D, I'/I = D^2, D = gamma (1 - beta cos theta)",
+        "ratio_vs_beta0": {
+          "+0.00": 1.0,
+          "+0.01": 0.9594820607294402,
+          "+0.05": 0.8132351348193294,
+          "-0.01": 1.0422553277704785,
+          "-0.05": 1.2304367571073838
+        },
+        "runs": {
+          "+0.00": {
+            "A": -2.91496965736364e-17,
+            "R": 0.0034579278766903635,
+            "T": 0.9965420721233098,
+            "beta": 0.0,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0,
+            "eta": 0.0069158557533806975,
+            "p": {
+              "A": -2.91496965736364e-17,
+              "R": 0.0034579278766903635,
+              "T": 0.9965420721233098,
+              "eta": 0.0069158557533806975
+            },
+            "s": {
+              "A": -2.91496965736364e-17,
+              "R": 0.0034579278766903635,
+              "T": 0.9965420721233098,
+              "eta": 0.0069158557533806975
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "+0.01": {
+            "A": -2.0417388545335433e-17,
+            "R": 0.003384846426899448,
+            "T": 0.9966151535731006,
+            "beta": 0.01,
+            "cos_sail": 1.0,
+            "doppler_D": 0.9900495037128094,
+            "eta": 0.006635639529961267,
+            "p": {
+              "A": -2.0417388545335433e-17,
+              "R": 0.003384846426899448,
+              "T": 0.9966151535731006,
+              "eta": 0.006635639529961267
+            },
+            "s": {
+              "A": -2.0417388545335433e-17,
+              "R": 0.003384846426899448,
+              "T": 0.9966151535731006,
+              "eta": 0.006635639529961267
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "+0.05": {
+            "A": -6.263854665904601e-18,
+            "R": 0.003108119858047985,
+            "T": 0.9968918801419521,
+            "beta": 0.05,
+            "cos_sail": 1.0,
+            "doppler_D": 0.9511897312113418,
+            "eta": 0.005624216885991586,
+            "p": {
+              "A": -6.263854665904601e-18,
+              "R": 0.003108119858047985,
+              "T": 0.9968918801419521,
+              "eta": 0.005624216885991586
+            },
+            "s": {
+              "A": -6.263854665904601e-18,
+              "R": 0.003108119858047985,
+              "T": 0.9968918801419521,
+              "eta": 0.005624216885991586
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "-0.01": {
+            "A": 1.13087225108204e-17,
+            "R": 0.0035326765495062367,
+            "T": 0.9964673234504937,
+            "beta": -0.01,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0100505037878158,
+            "eta": 0.007208087505053149,
+            "p": {
+              "A": 1.13087225108204e-17,
+              "R": 0.0035326765495062367,
+              "T": 0.9964673234504937,
+              "eta": 0.007208087505053149
+            },
+            "s": {
+              "A": 1.13087225108204e-17,
+              "R": 0.0035326765495062367,
+              "T": 0.9964673234504937,
+              "eta": 0.007208087505053149
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "-0.05": {
+            "A": 1.509425473483505e-17,
+            "R": 0.003849546175962648,
+            "T": 0.9961504538240374,
+            "beta": -0.05,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0513149660756935,
+            "eta": 0.008509523125812189,
+            "p": {
+              "A": 1.509425473483505e-17,
+              "R": 0.003849546175962648,
+              "T": 0.9961504538240374,
+              "eta": 0.008509523125812189
+            },
+            "s": {
+              "A": 1.509425473483505e-17,
+              "R": 0.003849546175962648,
+              "T": 0.9961504538240374,
+              "eta": 0.008509523125812189
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          }
+        }
+      },
+      "force_per_mass_relative_to_nominal": {
+        "film_only": 0.0001351188856105095,
+        "nominal_areal_mass_mg_m2": 0.86,
+        "nominal_force_efficiency": 1.9999,
+        "with_payload_and_hardware": 0.00013450776446346965
+      },
+      "incidence": {
+        "0": {
+          "A": -2.91496965736364e-17,
+          "R": 0.0034579278766903635,
+          "T": 0.9965420721233098,
+          "beta": 0.0,
+          "cos_sail": 1.0,
+          "doppler_D": 1.0,
+          "eta": 0.0069158557533806975,
+          "p": {
+            "A": -2.91496965736364e-17,
+            "R": 0.0034579278766903635,
+            "T": 0.9965420721233098,
+            "eta": 0.0069158557533806975
+          },
+          "s": {
+            "A": -2.91496965736364e-17,
+            "R": 0.0034579278766903635,
+            "T": 0.9965420721233098,
+            "eta": 0.0069158557533806975
+          },
+          "theta_deg": 0.0,
+          "theta_sail_deg": 0.0
+        },
+        "15": {
+          "A": 1.6060967137300104e-17,
+          "R": 0.0033619071691768625,
+          "T": 0.9966380928308233,
+          "beta": 0.0,
+          "cos_sail": 0.9659258262890683,
+          "doppler_D": 1.0,
+          "eta": 0.0062734041828490655,
+          "p": {
+            "A": 7.665426068035392e-17,
+            "R": 0.0030177198815534278,
+            "T": 0.9969822801184467,
+            "eta": 0.00563114196048413
+          },
+          "s": {
+            "A": -4.4532326405753714e-17,
+            "R": 0.0037060944568002973,
+            "T": 0.9962939055431999,
+            "eta": 0.006915666405214001
+          },
+          "theta_deg": 15.0,
+          "theta_sail_deg": 14.999999999999996
+        },
+        "30": {
+          "A": -2.8962264229350546e-17,
+          "R": 0.0032334536535658506,
+          "T": 0.9967665463464342,
+          "beta": 0.0,
+          "cos_sail": 0.8660254037844387,
+          "doppler_D": 1.0,
+          "eta": 0.004850180480348757,
+          "p": {
+            "A": -4.807662283302541e-17,
+            "R": 0.001858707597682247,
+            "T": 0.9981412924023179,
+            "eta": 0.0027880613965233373
+          },
+          "s": {
+            "A": -9.847905625675675e-18,
+            "R": 0.004608199709449454,
+            "T": 0.9953918002905506,
+            "eta": 0.006912299564174177
+          },
+          "theta_deg": 30.0,
+          "theta_sail_deg": 29.999999999999993
+        },
+        "45": {
+          "A": -1.56873006253098e-17,
+          "R": 0.003695854789572121,
+          "T": 0.996304145210428,
+          "beta": 0.0,
+          "cos_sail": 0.7071067811865476,
+          "doppler_D": 1.0,
+          "eta": 0.0036958547895721157,
+          "p": {
+            "A": 4.6954393264174855e-17,
+            "R": 0.0004973932180404379,
+            "T": 0.9995026067819595,
+            "eta": 0.0004973932180404628
+          },
+          "s": {
+            "A": -7.832899451479445e-17,
+            "R": 0.006894316361103804,
+            "T": 0.9931056836388964,
+            "eta": 0.006894316361103769
+          },
+          "theta_deg": 45.0,
+          "theta_sail_deg": 45.0
+        }
+      },
+      "layers": [
+        {
+          "kind": "film",
+          "material": "silica",
+          "thickness_nm": 10.0
+        }
+      ],
+      "name": "silica_10nm_hypothetical",
+      "normal_force_efficiency": {
+        "definition": "cos_sail^2 (1 + R - T), band-averaged, in units of I/c; dispersive n evaluated at lambda' = lambda/D",
+        "p": 0.0069158557533806975,
+        "s": 0.0069158557533806975,
+        "unpolarised": 0.0069158557533806975
+      },
+      "provenance": "hypothetical",
+      "temperature_K_at_5R": {
+        "basis": "two-sided grey-body, band-averaged absorptance, flux at 5 R_star",
+        "eps_0.8": 0.0,
+        "eps_1.0": 0.0,
+        "flux_W_m2": 2558410.9867483396
+      }
+    },
+    {
+      "areal_mass_mg_m2": {
+        "coating": 0.0,
+        "film": 13.500000000000002,
+        "film_only": 13.500000000000002,
+        "hardware": 0.09,
+        "payload": 0.01,
+        "total": 13.600000000000001
+      },
+      "band": {
+        "A": 0.04352200229821971,
+        "A_p": 0.04352200229821971,
+        "A_s": 0.04352200229821971,
+        "R": 0.7163729717362255,
+        "R_p": 0.7163729717362255,
+        "R_s": 0.7163729717362255,
+        "T": 0.24010502596555489,
+        "T_p": 0.24010502596555489,
+        "T_s": 0.24010502596555489,
+        "closure_error": 0.0
+      },
+      "braking_time_relative_to_nominal": {
+        "film_only": 4.6114680477738785,
+        "status": "NOT simulated: optimistic estimate, t ~ 1 / sqrt(force per mass) for a fixed braking distance (work-energy speed ceiling, t = 2 d / v), not a trajectory simulation; no measured capture time is claimed",
+        "with_payload_and_hardware": 4.628516046941214
+      },
+      "doppler": {
+        "definition": "beta positive receding; lambda' = lambda/D, I'/I = D^2, D = gamma (1 - beta cos theta)",
+        "ratio_vs_beta0": {
+          "+0.00": 1.0,
+          "+0.01": 0.9843186515060727,
+          "+0.05": 0.923483486425492,
+          "-0.01": 1.015878646239114,
+          "-0.05": 1.0814555603624891
+        },
+        "runs": {
+          "+0.00": {
+            "A": 0.04352200229821971,
+            "R": 0.7163729717362255,
+            "T": 0.24010502596555489,
+            "beta": 0.0,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0,
+            "eta": 1.4762679457706707,
+            "p": {
+              "A": 0.04352200229821971,
+              "R": 0.7163729717362255,
+              "T": 0.24010502596555489,
+              "eta": 1.4762679457706707
+            },
+            "s": {
+              "A": 0.04352200229821971,
+              "R": 0.7163729717362255,
+              "T": 0.24010502596555489,
+              "eta": 1.4762679457706707
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "+0.01": {
+            "A": 0.04370442708167356,
+            "R": 0.7193847836203011,
+            "T": 0.23691078929802545,
+            "beta": 0.01,
+            "cos_sail": 1.0,
+            "doppler_D": 0.9900495037128094,
+            "eta": 1.4531180736426266,
+            "p": {
+              "A": 0.04370442708167356,
+              "R": 0.7193847836203011,
+              "T": 0.23691078929802545,
+              "eta": 1.4531180736426266
+            },
+            "s": {
+              "A": 0.04370442708167356,
+              "R": 0.7193847836203011,
+              "T": 0.23691078929802545,
+              "eta": 1.4531180736426266
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "+0.05": {
+            "A": 0.04441993041140477,
+            "R": 0.7311976784424152,
+            "T": 0.22438239114618008,
+            "beta": 0.05,
+            "cos_sail": 1.0,
+            "doppler_D": 0.9511897312113418,
+            "eta": 1.3633090694584982,
+            "p": {
+              "A": 0.04441993041140477,
+              "R": 0.7311976784424152,
+              "T": 0.22438239114618008,
+              "eta": 1.3633090694584982
+            },
+            "s": {
+              "A": 0.04441993041140477,
+              "R": 0.7311976784424152,
+              "T": 0.22438239114618008,
+              "eta": 1.3633090694584982
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "-0.01": {
+            "A": 0.04333810695431854,
+            "R": 0.7133368828660829,
+            "T": 0.24332501017959868,
+            "beta": -0.01,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0100505037878158,
+            "eta": 1.4997090822357066,
+            "p": {
+              "A": 0.04333810695431854,
+              "R": 0.7133368828660829,
+              "T": 0.24332501017959868,
+              "eta": 1.4997090822357066
+            },
+            "s": {
+              "A": 0.04333810695431854,
+              "R": 0.7133368828660829,
+              "T": 0.24332501017959868,
+              "eta": 1.4997090822357066
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "-0.05": {
+            "A": 0.042587275990400256,
+            "R": 0.7009407761055957,
+            "T": 0.256471947904004,
+            "beta": -0.05,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0513149660756935,
+            "eta": 1.5965181785386013,
+            "p": {
+              "A": 0.042587275990400256,
+              "R": 0.7009407761055957,
+              "T": 0.256471947904004,
+              "eta": 1.5965181785386013
+            },
+            "s": {
+              "A": 0.042587275990400256,
+              "R": 0.7009407761055957,
+              "T": 0.256471947904004,
+              "eta": 1.5965181785386013
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          }
+        }
+      },
+      "force_per_mass_relative_to_nominal": {
+        "film_only": 0.047024219113280724,
+        "nominal_areal_mass_mg_m2": 0.86,
+        "nominal_force_efficiency": 1.9999,
+        "with_payload_and_hardware": 0.0466784527962713
+      },
+      "incidence": {
+        "0": {
+          "A": 0.04352200229821971,
+          "R": 0.7163729717362255,
+          "T": 0.24010502596555489,
+          "beta": 0.0,
+          "cos_sail": 1.0,
+          "doppler_D": 1.0,
+          "eta": 1.4762679457706707,
+          "p": {
+            "A": 0.04352200229821971,
+            "R": 0.7163729717362255,
+            "T": 0.24010502596555489,
+            "eta": 1.4762679457706707
+          },
+          "s": {
+            "A": 0.04352200229821971,
+            "R": 0.7163729717362255,
+            "T": 0.24010502596555489,
+            "eta": 1.4762679457706707
+          },
+          "theta_deg": 0.0,
+          "theta_sail_deg": 0.0
+        },
+        "15": {
+          "A": 0.04349009169190494,
+          "R": 0.7165280024967366,
+          "T": 0.23998190581135848,
+          "beta": 0.0,
+          "cos_sail": 0.9659258262890683,
+          "doppler_D": 1.0,
+          "eta": 1.377636263136835,
+          "p": {
+            "A": 0.04426807526768456,
+            "R": 0.7051805103570418,
+            "T": 0.25055141437527373,
+            "eta": 1.3571874230929861
+          },
+          "s": {
+            "A": 0.042712108116125316,
+            "R": 0.7278754946364315,
+            "T": 0.2294123972474432,
+            "eta": 1.398085103180684
+          },
+          "theta_deg": 15.0,
+          "theta_sail_deg": 14.999999999999996
+        },
+        "30": {
+          "A": 0.04329764373315318,
+          "R": 0.7154289730734686,
+          "T": 0.2412733831933781,
+          "beta": 0.0,
+          "cos_sail": 0.8660254037844387,
+          "doppler_D": 1.0,
+          "eta": 1.1056166924100683,
+          "p": {
+            "A": 0.04649767622651579,
+            "R": 0.668616589291591,
+            "T": 0.2848857344818932,
+            "eta": 1.0377981411072736
+          },
+          "s": {
+            "A": 0.040097611239790575,
+            "R": 0.7622413568553464,
+            "T": 0.19766103190486303,
+            "eta": 1.1734352437128628
+          },
+          "theta_deg": 30.0,
+          "theta_sail_deg": 29.999999999999993
+        },
+        "45": {
+          "A": 0.042570140461525185,
+          "R": 0.707374943686042,
+          "T": 0.2500549158524329,
+          "beta": 0.0,
+          "cos_sail": 0.7071067811865476,
+          "doppler_D": 1.0,
+          "eta": 0.7286600139168048,
+          "p": {
+            "A": 0.050008060354059594,
+            "R": 0.596654300324576,
+            "T": 0.3533376393213645,
+            "eta": 0.6216583305016059
+          },
+          "s": {
+            "A": 0.03513222056899078,
+            "R": 0.8180955870475081,
+            "T": 0.14677219238350123,
+            "eta": 0.8356616973320037
+          },
+          "theta_deg": 45.0,
+          "theta_sail_deg": 45.0
+        }
+      },
+      "layers": [
+        {
+          "kind": "film",
+          "material": "aluminium",
+          "thickness_nm": 5.0
+        }
+      ],
+      "name": "al_5nm_hypothetical",
+      "normal_force_efficiency": {
+        "definition": "cos_sail^2 (1 + R - T), band-averaged, in units of I/c; dispersive n evaluated at lambda' = lambda/D",
+        "p": 1.4762679457706707,
+        "s": 1.4762679457706707,
+        "unpolarised": 1.4762679457706707
+      },
+      "provenance": "hypothetical/extrapolated",
+      "temperature_K_at_5R": {
+        "basis": "two-sided grey-body, band-averaged absorptance, flux at 5 R_star",
+        "eps_0.8": 1052.5357720456655,
+        "eps_1.0": 995.4268745878676,
+        "flux_W_m2": 2558410.9867483396
+      }
+    }
+  ],
+  "materials": {
+    "aluminium": {
+      "assumptions": "The Drude model omits aluminium's interband transitions near 0.8 um, so it underestimates n and overestimates reflectance there. Values are extrapolations and are used only for a hypothetical thin-Al bound.",
+      "dc_conductivity_S_m": 35000000.0,
+      "density_kg_m3": 2700.0,
+      "electrons_per_atom": 3.0,
+      "measured_range_um": [
+        0.3,
+        2.5
+      ],
+      "model": "drude",
+      "molar_mass_kg_mol": 0.0269815,
+      "provenance": "extrapolated",
+      "source": "Free-electron Drude model whose only inputs are measured aluminium quantities: density 2700 kg/m3, 3 conduction electrons per atom, DC conductivity 3.5e7 S/m (CRC Handbook of Chemistry and Physics; Ashcroft & Mermin). NOT a measured n,k dataset."
+    },
+    "graphene": {
+      "assumptions": "Sheet treated as a pure real shunt admittance y = pi*alpha. Substrate, contamination, wrinkles, doping and the small measured reflectance are not modelled beyond the exact sheet result.",
+      "interlayer_spacing_nm": 0.335,
+      "layer_areal_mass_mg_m2": 0.7605,
+      "measured_range_um": [
+        0.3,
+        2.5
+      ],
+      "model": "sheet",
+      "provenance": "measured",
+      "source": "Nair et al. 2008, Science 320, 1308 (arXiv:0803.3718): suspended monolayer absorbance A = pi*alpha = 2.3%, the measured universal sheet conductance sigma = e^2/(4 hbar). Areal density from 2 C atoms per sqrt(3)/2 * (2.461 A)^2 hexagonal cell (2.461 A is the measured graphene lattice constant). Interlayer spacing 0.335 nm (measured graphite c/2)."
+    },
+    "silica": {
+      "B": [
+        0.6961663,
+        0.4079426,
+        0.8974794
+      ],
+      "C_um2": [
+        0.00467914825849,
+        0.013512063073959999,
+        97.93400253792099
+      ],
+      "assumptions": "Fused silica absorption is below the reported detection limits through 0.3-2.5 um, so k = 0 is used; this is an upper bound on transmission (a lower bound on absorptance).",
+      "density_g_cm3": 2.201,
+      "k": 0.0,
+      "measured_range_um": [
+        0.21,
+        3.7
+      ],
+      "model": "sellmeier",
+      "provenance": "measured",
+      "source": "Malitson 1965, J. Opt. Soc. Am. 55, 1205: Sellmeier fit to measured fused-silica n over 0.21-3.7 um (the coefficients above are Malitson's). Density: 2.201 g/cm3, Malitson 1965 / Palik, Handbook of Optical Constants of Solids."
+    },
+    "sin": {
+      "A": 2.8939,
+      "C_um2": 0.0195077,
+      "assumptions": "Stoichiometric Si3N4 is assumed; real low-stress SiNx has n ~ 1.9-2.0 and a small, process-dependent k. k = 0 is an upper bound on transmission.",
+      "density_g_cm3": 3.17,
+      "k": 0.0,
+      "measured_range_um": [
+        0.3,
+        2.5
+      ],
+      "model": "sellmeier_single",
+      "provenance": "measured",
+      "source": "Philipp 1973, J. Electrochem. Soc. 120, 295: single-oscillator Sellmeier fit to measured Si3N4, n = 2.01 at 633 nm. Thin-film SiNx extinction is below 1e-4 over the visible/near-IR (Palik, Handbook of Optical Constants of Solids, Si3N4 entry). Density 3.17 g/cm3 for stoichiometric Si3N4 (Palik)."
+    }
+  },
+  "module": "atlas.evidence.astra003.optics",
+  "module_version": "1.1.0",
+  "nominal_atlas": {
+    "areal_mass_mg_m2": 0.86,
+    "force_efficiency": 1.9999,
+    "source": "ATLAS Params nominal. Assume 0.09 mg/m2 hardware separately, no extra coating beyond modeled films. Hardware mass is hypothetical."
+  },
+  "not_a_verdict": true,
+  "notes": [
+    "No blanket feasibility conclusion is drawn from this catalogue or from optics.json. The output reports achievable force per mass, temperature and an optimistic braking-time scaling against the ATLAS nominal, with all labels attached.",
+    "Every areal mass is a material/geometry bound, not a manufactured sail mass.",
+    "Round-tripping through optics.py is deterministic: fixed grid, fixed spectrum, no random numbers, sorted JSON keys."
+  ],
+  "phase": "1",
+  "schema": "atlas.astra003.optics/1",
+  "scope": "Real broadband thin-film materials screening. Measured optical constants where a measured dataset exists; every extrapolation, hypothetical bound and unscreened concept is labelled. This catalogue is not a feasibility verdict.",
+  "stacks": [
+    {
+      "areal_mass_mg_m2": {
+        "coating": 0.0,
+        "film": 0.7605,
+        "film_only": 0.7605,
+        "hardware": 0.09,
+        "payload": 0.01,
+        "total": 0.8604999999999999
+      },
+      "band": {
+        "A": 0.02240863989735442,
+        "A_p": 0.02240863989735442,
+        "A_s": 0.02240863989735442,
+        "R": 0.00012843124972488251,
+        "R_p": 0.00012843124972488251,
+        "R_s": 0.00012843124972488251,
+        "T": 0.9774629288529207,
+        "T_p": 0.9774629288529207,
+        "T_s": 0.9774629288529207,
+        "closure_error": 0.0
+      },
+      "braking_time_relative_to_nominal": {
+        "film_only": 8.833276984592327,
+        "status": "NOT simulated: optimistic estimate, t ~ 1 / sqrt(force per mass) for a fixed braking distance (work-energy speed ceiling, t = 2 d / v), not a trajectory simulation; no measured capture time is claimed",
+        "with_payload_and_hardware": 9.396101011117397
+      },
+      "doppler": {
+        "definition": "beta positive receding; lambda' = lambda/D, I'/I = D^2, D = gamma (1 - beta cos theta)",
+        "ratio_vs_beta0": {
+          "+0.00": 1.0,
+          "+0.01": 0.9801980198019802,
+          "+0.05": 0.9047619047619044,
+          "-0.01": 1.0202020202020206,
+          "-0.05": 1.1052631578947367
+        },
+        "runs": {
+          "+0.00": {
+            "A": 0.02240863989735442,
+            "R": 0.00012843124972488251,
+            "T": 0.9774629288529207,
+            "beta": 0.0,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0,
+            "eta": 0.022665502396804208,
+            "p": {
+              "A": 0.02240863989735442,
+              "R": 0.00012843124972488251,
+              "T": 0.9774629288529207,
+              "eta": 0.022665502396804208
+            },
+            "s": {
+              "A": 0.02240863989735442,
+              "R": 0.00012843124972488251,
+              "T": 0.9774629288529207,
+              "eta": 0.022665502396804208
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "+0.01": {
+            "A": 0.02240863989735442,
+            "R": 0.00012843124972488251,
+            "T": 0.9774629288529207,
+            "beta": 0.01,
+            "cos_sail": 1.0,
+            "doppler_D": 0.9900495037128094,
+            "eta": 0.02221668056716452,
+            "p": {
+              "A": 0.02240863989735442,
+              "R": 0.00012843124972488251,
+              "T": 0.9774629288529207,
+              "eta": 0.02221668056716452
+            },
+            "s": {
+              "A": 0.02240863989735442,
+              "R": 0.00012843124972488251,
+              "T": 0.9774629288529207,
+              "eta": 0.02221668056716452
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "+0.05": {
+            "A": 0.02240863989735442,
+            "R": 0.00012843124972488251,
+            "T": 0.9774629288529207,
+            "beta": 0.05,
+            "cos_sail": 1.0,
+            "doppler_D": 0.9511897312113418,
+            "eta": 0.020506883120918085,
+            "p": {
+              "A": 0.02240863989735442,
+              "R": 0.00012843124972488251,
+              "T": 0.9774629288529207,
+              "eta": 0.020506883120918085
+            },
+            "s": {
+              "A": 0.02240863989735442,
+              "R": 0.00012843124972488251,
+              "T": 0.9774629288529207,
+              "eta": 0.020506883120918085
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "-0.01": {
+            "A": 0.02240863989735442,
+            "R": 0.00012843124972488251,
+            "T": 0.9774629288529207,
+            "beta": -0.01,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0100505037878158,
+            "eta": 0.02312339133411339,
+            "p": {
+              "A": 0.02240863989735442,
+              "R": 0.00012843124972488251,
+              "T": 0.9774629288529207,
+              "eta": 0.02312339133411339
+            },
+            "s": {
+              "A": 0.02240863989735442,
+              "R": 0.00012843124972488251,
+              "T": 0.9774629288529207,
+              "eta": 0.02312339133411339
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "-0.05": {
+            "A": 0.02240863989735442,
+            "R": 0.00012843124972488251,
+            "T": 0.9774629288529207,
+            "beta": -0.05,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0513149660756935,
+            "eta": 0.02505134475436254,
+            "p": {
+              "A": 0.02240863989735442,
+              "R": 0.00012843124972488251,
+              "T": 0.9774629288529207,
+              "eta": 0.02505134475436254
+            },
+            "s": {
+              "A": 0.02240863989735442,
+              "R": 0.00012843124972488251,
+              "T": 0.9774629288529207,
+              "eta": 0.02505134475436254
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          }
+        }
+      },
+      "force_per_mass_relative_to_nominal": {
+        "film_only": 0.012816112246277416,
+        "nominal_areal_mass_mg_m2": 0.86,
+        "nominal_force_efficiency": 1.9999,
+        "with_payload_and_hardware": 0.011326732554670512
+      },
+      "incidence": {
+        "0": {
+          "A": 0.02240863989735442,
+          "R": 0.00012843124972488251,
+          "T": 0.9774629288529207,
+          "beta": 0.0,
+          "cos_sail": 1.0,
+          "doppler_D": 1.0,
+          "eta": 0.022665502396804208,
+          "p": {
+            "A": 0.02240863989735442,
+            "R": 0.00012843124972488251,
+            "T": 0.9774629288529207,
+            "eta": 0.022665502396804208
+          },
+          "s": {
+            "A": 0.02240863989735442,
+            "R": 0.00012843124972488251,
+            "T": 0.9774629288529207,
+            "eta": 0.022665502396804208
+          },
+          "theta_deg": 0.0,
+          "theta_sail_deg": 0.0
+        },
+        "15": {
+          "A": 0.022421201846221872,
+          "R": 0.0001287313947510276,
+          "T": 0.9774500667590272,
+          "beta": 0.0,
+          "cos_sail": 0.9659258262890683,
+          "doppler_D": 1.0,
+          "eta": 0.02115948216708426,
+          "p": {
+            "A": 0.021661810373971524,
+            "R": 0.00011992058509036582,
+            "T": 0.9782182690409382,
+            "eta": 0.020434519083111384
+          },
+          "s": {
+            "A": 0.02318059331847222,
+            "R": 0.00013754220441168942,
+            "T": 0.9766818644771162,
+            "eta": 0.021884445251057136
+          },
+          "theta_deg": 15.0,
+          "theta_sail_deg": 14.999999999999996
+        },
+        "30": {
+          "A": 0.022625147000973678,
+          "R": 0.00013362970322842302,
+          "T": 0.9772412232957979,
+          "beta": 0.0,
+          "cos_sail": 0.8660254037844387,
+          "doppler_D": 1.0,
+          "eta": 0.017169304805572886,
+          "p": {
+            "A": 0.019465515557089974,
+            "R": 9.66166006871062e-05,
+            "T": 0.9804378678422229,
+            "eta": 0.014744061568848141
+          },
+          "s": {
+            "A": 0.025784778444857385,
+            "R": 0.00017064280576973984,
+            "T": 0.9740445787493729,
+            "eta": 0.01959454804229763
+          },
+          "theta_deg": 30.0,
+          "theta_sail_deg": 29.999999999999993
+        },
+        "45": {
+          "A": 0.023673089542725234,
+          "R": 0.00015955595678266048,
+          "T": 0.9761673545004923,
+          "beta": 0.0,
+          "cos_sail": 0.7071067811865476,
+          "doppler_D": 1.0,
+          "eta": 0.011996100728145252,
+          "p": {
+            "A": 0.01595101746286043,
+            "R": 6.464405685903504e-05,
+            "T": 0.9839843384802807,
+            "eta": 0.008040152788289236
+          },
+          "s": {
+            "A": 0.03139516162259004,
+            "R": 0.0002544678567062859,
+            "T": 0.9683503705207038,
+            "eta": 0.015952048668001265
+          },
+          "theta_deg": 45.0,
+          "theta_sail_deg": 45.0
+        }
+      },
+      "layers": [
+        {
+          "count": 1,
+          "kind": "sheet",
+          "material": "graphene",
+          "spacing_nm": 0.335
+        }
+      ],
+      "name": "graphene_1L",
+      "normal_force_efficiency": {
+        "definition": "cos_sail^2 (1 + R - T), band-averaged, in units of I/c; dispersive n evaluated at lambda' = lambda/D",
+        "p": 0.022665502396804208,
+        "s": 0.022665502396804208,
+        "unpolarised": 0.022665502396804208
+      },
+      "provenance": "measured sheet optics; 1 layer is a design choice",
+      "temperature_K_at_5R": {
+        "basis": "two-sided grey-body, band-averaged absorptance, flux at 5 R_star",
+        "eps_0.8": 891.5865789919471,
+        "eps_1.0": 843.2105257814812,
+        "flux_W_m2": 2558410.9867483396
+      }
+    },
+    {
+      "areal_mass_mg_m2": {
+        "coating": 0.0,
+        "film": 1.521,
+        "film_only": 1.521,
+        "hardware": 0.09,
+        "payload": 0.01,
+        "total": 1.621
+      },
+      "band": {
+        "A": 0.043818496167298965,
+        "A_p": 0.043818496167298965,
+        "A_s": 0.043818496167298965,
+        "R": 0.0005022700842799573,
+        "R_p": 0.0005022700842799573,
+        "R_s": 0.0005022700842799573,
+        "T": 0.955679233748421,
+        "T_p": 0.955679233748421,
+        "T_s": 0.955679233748421,
+        "closure_error": -1.1102230246251565e-16
+      },
+      "braking_time_relative_to_nominal": {
+        "film_only": 8.883188652671873,
+        "status": "NOT simulated: optimistic estimate, t ~ 1 / sqrt(force per mass) for a fixed braking distance (work-energy speed ceiling, t = 2 d / v), not a trajectory simulation; no measured capture time is claimed",
+        "with_payload_and_hardware": 9.170558502352513
+      },
+      "doppler": {
+        "definition": "beta positive receding; lambda' = lambda/D, I'/I = D^2, D = gamma (1 - beta cos theta)",
+        "ratio_vs_beta0": {
+          "+0.00": 1.0,
+          "+0.01": 0.9801980198614964,
+          "+0.05": 0.9047619050261183,
+          "-0.01": 1.020202020138825,
+          "-0.05": 1.1052631575379972
+        },
+        "runs": {
+          "+0.00": {
+            "A": 0.043818496167298965,
+            "R": 0.0005022700842799573,
+            "T": 0.955679233748421,
+            "beta": 0.0,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0,
+            "eta": 0.04482303633585888,
+            "p": {
+              "A": 0.043818496167298965,
+              "R": 0.0005022700842799573,
+              "T": 0.955679233748421,
+              "eta": 0.04482303633585888
+            },
+            "s": {
+              "A": 0.043818496167298965,
+              "R": 0.0005022700842799573,
+              "T": 0.955679233748421,
+              "eta": 0.04482303633585888
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "+0.01": {
+            "A": 0.043818495929808673,
+            "R": 0.0005022702043859015,
+            "T": 0.9556792338658054,
+            "beta": 0.01,
+            "cos_sail": 1.0,
+            "doppler_D": 0.9900495037128094,
+            "eta": 0.043935451460588776,
+            "p": {
+              "A": 0.043818495929808673,
+              "R": 0.0005022702043859015,
+              "T": 0.9556792338658054,
+              "eta": 0.043935451460588776
+            },
+            "s": {
+              "A": 0.043818495929808673,
+              "R": 0.0005022702043859015,
+              "T": 0.9556792338658054,
+              "eta": 0.043935451460588776
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "+0.05": {
+            "A": 0.043818495025083046,
+            "R": 0.0005022706619326599,
+            "T": 0.9556792343129843,
+            "beta": 0.05,
+            "cos_sail": 1.0,
+            "doppler_D": 0.9511897312113418,
+            "eta": 0.0405541757442866,
+            "p": {
+              "A": 0.043818495025083046,
+              "R": 0.0005022706619326599,
+              "T": 0.9556792343129843,
+              "eta": 0.0405541757442866
+            },
+            "s": {
+              "A": 0.043818495025083046,
+              "R": 0.0005022706619326599,
+              "T": 0.9556792343129843,
+              "eta": 0.0405541757442866
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "-0.01": {
+            "A": 0.04381849640958703,
+            "R": 0.0005022699617476648,
+            "T": 0.9556792336286654,
+            "beta": -0.01,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0100505037878158,
+            "eta": 0.045728552218599186,
+            "p": {
+              "A": 0.04381849640958703,
+              "R": 0.0005022699617476648,
+              "T": 0.9556792336286654,
+              "eta": 0.045728552218599186
+            },
+            "s": {
+              "A": 0.04381849640958703,
+              "R": 0.0005022699617476648,
+              "T": 0.9556792336286654,
+              "eta": 0.045728552218599186
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "-0.05": {
+            "A": 0.0438184974297464,
+            "R": 0.0005022694458226014,
+            "T": 0.955679233124431,
+            "beta": -0.05,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0513149660756935,
+            "eta": 0.04954125067101177,
+            "p": {
+              "A": 0.0438184974297464,
+              "R": 0.0005022694458226014,
+              "T": 0.955679233124431,
+              "eta": 0.04954125067101177
+            },
+            "s": {
+              "A": 0.0438184974297464,
+              "R": 0.0005022694458226014,
+              "T": 0.955679233124431,
+              "eta": 0.04954125067101177
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          }
+        }
+      },
+      "force_per_mass_relative_to_nominal": {
+        "film_only": 0.012672497940754578,
+        "nominal_areal_mass_mg_m2": 0.86,
+        "nominal_force_efficiency": 1.9999,
+        "with_payload_and_hardware": 0.011890727555760464
+      },
+      "incidence": {
+        "0": {
+          "A": 0.043818496167298965,
+          "R": 0.0005022700842799573,
+          "T": 0.955679233748421,
+          "beta": 0.0,
+          "cos_sail": 1.0,
+          "doppler_D": 1.0,
+          "eta": 0.04482303633585888,
+          "p": {
+            "A": 0.043818496167298965,
+            "R": 0.0005022700842799573,
+            "T": 0.955679233748421,
+            "eta": 0.04482303633585888
+          },
+          "s": {
+            "A": 0.043818496167298965,
+            "R": 0.0005022700842799573,
+            "T": 0.955679233748421,
+            "eta": 0.04482303633585888
+          },
+          "theta_deg": 0.0,
+          "theta_sail_deg": 0.0
+        },
+        "15": {
+          "A": 0.04384136732299658,
+          "R": 0.0005034114987851477,
+          "T": 0.9556552211782183,
+          "beta": 0.0,
+          "cos_sail": 0.9659258262890683,
+          "doppler_D": 1.0,
+          "eta": 0.04184393122596858,
+          "p": {
+            "A": 0.04239013404397166,
+            "R": 0.00046934130262081607,
+            "T": 0.9571405246534076,
+            "eta": 0.04042633629167508
+          },
+          "s": {
+            "A": 0.04529260060202149,
+            "R": 0.0005374816949494793,
+            "T": 0.9541699177030291,
+            "eta": 0.043261526160262076
+          },
+          "theta_deg": 15.0,
+          "theta_sail_deg": 14.999999999999996
+        },
+        "30": {
+          "A": 0.04421252367075995,
+          "R": 0.000522025915175768,
+          "T": 0.9552654504140643,
+          "beta": 0.0,
+          "cos_sail": 0.8660254037844387,
+          "doppler_D": 1.0,
+          "eta": 0.03394243162583362,
+          "p": {
+            "A": 0.038176840610564776,
+            "R": 0.00037897609174664,
+            "T": 0.9614441832976887,
+            "eta": 0.02920109459554355
+          },
+          "s": {
+            "A": 0.05024820673095513,
+            "R": 0.000665075738604896,
+            "T": 0.94908671753044,
+            "eta": 0.0386837686561237
+          },
+          "theta_deg": 30.0,
+          "theta_sail_deg": 29.999999999999993
+        },
+        "45": {
+          "A": 0.046114582911790394,
+          "R": 0.0006203091822226516,
+          "T": 0.9532651079059871,
+          "beta": 0.0,
+          "cos_sail": 0.7071067811865476,
+          "doppler_D": 1.0,
+          "eta": 0.023677600638117857,
+          "p": {
+            "A": 0.03139516467022564,
+            "R": 0.00025446632053920343,
+            "T": 0.9683503690092352,
+            "eta": 0.01595204865565203
+          },
+          "s": {
+            "A": 0.06083400115335515,
+            "R": 0.0009861520439060998,
+            "T": 0.9381798468027388,
+            "eta": 0.031403152620583685
+          },
+          "theta_deg": 45.0,
+          "theta_sail_deg": 45.0
+        }
+      },
+      "layers": [
+        {
+          "count": 2,
+          "kind": "sheet",
+          "material": "graphene",
+          "spacing_nm": 0.335
+        }
+      ],
+      "name": "graphene_2L",
+      "normal_force_efficiency": {
+        "definition": "cos_sail^2 (1 + R - T), band-averaged, in units of I/c; dispersive n evaluated at lambda' = lambda/D",
+        "p": 0.04482303633585888,
+        "s": 0.04482303633585888,
+        "unpolarised": 0.04482303633585888
+      },
+      "provenance": "measured sheet optics; 2 layers is a design choice",
+      "temperature_K_at_5R": {
+        "basis": "two-sided grey-body, band-averaged absorptance, flux at 5 R_star",
+        "eps_0.8": 1054.3238119877499,
+        "eps_1.0": 997.1178983596565,
+        "flux_W_m2": 2558410.9867483396
+      }
+    },
+    {
+      "areal_mass_mg_m2": {
+        "coating": 0.0,
+        "film": 3.042,
+        "film_only": 3.042,
+        "hardware": 0.09,
+        "payload": 0.01,
+        "total": 3.1419999999999995
+      },
+      "band": {
+        "A": 0.0838372552206109,
+        "A_p": 0.0838372552206109,
+        "A_s": 0.0838372552206109,
+        "R": 0.0019218736179645477,
+        "R_p": 0.0019218736179645477,
+        "R_s": 0.0019218736179645477,
+        "T": 0.9142408711614246,
+        "T_p": 0.9142408711614246,
+        "T_s": 0.9142408711614246,
+        "closure_error": 0.0
+      },
+      "braking_time_relative_to_nominal": {
+        "film_only": 8.982180253804826,
+        "status": "NOT simulated: optimistic estimate, t ~ 1 / sqrt(force per mass) for a fixed braking distance (work-energy speed ceiling, t = 2 d / v), not a trajectory simulation; no measured capture time is claimed",
+        "with_payload_and_hardware": 9.128622580403471
+      },
+      "doppler": {
+        "definition": "beta positive receding; lambda' = lambda/D, I'/I = D^2, D = gamma (1 - beta cos theta)",
+        "ratio_vs_beta0": {
+          "+0.00": 1.0,
+          "+0.01": 0.9801980211236443,
+          "+0.05": 0.9047619106292969,
+          "-0.01": 1.0202020187986296,
+          "-0.05": 1.1052631499726777
+        },
+        "runs": {
+          "+0.00": {
+            "A": 0.0838372552206109,
+            "R": 0.0019218736179645477,
+            "T": 0.9142408711614246,
+            "beta": 0.0,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0,
+            "eta": 0.08768100245654,
+            "p": {
+              "A": 0.0838372552206109,
+              "R": 0.0019218736179645477,
+              "T": 0.9142408711614246,
+              "eta": 0.08768100245654
+            },
+            "s": {
+              "A": 0.0838372552206109,
+              "R": 0.0019218736179645477,
+              "T": 0.9142408711614246,
+              "eta": 0.08768100245654
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "+0.01": {
+            "A": 0.08383725073736722,
+            "R": 0.0019218759186993522,
+            "T": 0.9142408733439336,
+            "beta": 0.01,
+            "cos_sail": 1.0,
+            "doppler_D": 0.9900495037128094,
+            "eta": 0.0859447450980379,
+            "p": {
+              "A": 0.08383725073736722,
+              "R": 0.0019218759186993522,
+              "T": 0.9142408733439336,
+              "eta": 0.0859447450980379
+            },
+            "s": {
+              "A": 0.08383725073736722,
+              "R": 0.0019218759186993522,
+              "T": 0.9142408733439336,
+              "eta": 0.0859447450980379
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "+0.05": {
+            "A": 0.08383723365827778,
+            "R": 0.0019218846834373146,
+            "T": 0.914240881658285,
+            "beta": 0.05,
+            "cos_sail": 1.0,
+            "doppler_D": 0.9511897312113418,
+            "eta": 0.0793304313084712,
+            "p": {
+              "A": 0.08383723365827778,
+              "R": 0.0019218846834373146,
+              "T": 0.914240881658285,
+              "eta": 0.0793304313084712
+            },
+            "s": {
+              "A": 0.08383723365827778,
+              "R": 0.0019218846834373146,
+              "T": 0.914240881658285,
+              "eta": 0.0793304313084712
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "-0.01": {
+            "A": 0.08383725979441778,
+            "R": 0.0019218712707540703,
+            "T": 0.9142408689348283,
+            "beta": -0.01,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0100505037878158,
+            "eta": 0.0894523357164497,
+            "p": {
+              "A": 0.08383725979441778,
+              "R": 0.0019218712707540703,
+              "T": 0.9142408689348283,
+              "eta": 0.0894523357164497
+            },
+            "s": {
+              "A": 0.08383725979441778,
+              "R": 0.0019218712707540703,
+              "T": 0.9142408689348283,
+              "eta": 0.0894523357164497
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "-0.05": {
+            "A": 0.08383727905246985,
+            "R": 0.0019218613878048952,
+            "T": 0.9142408595597254,
+            "beta": -0.05,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0513149660756935,
+            "eta": 0.09691058096787748,
+            "p": {
+              "A": 0.08383727905246985,
+              "R": 0.0019218613878048952,
+              "T": 0.9142408595597254,
+              "eta": 0.09691058096787748
+            },
+            "s": {
+              "A": 0.08383727905246985,
+              "R": 0.0019218613878048952,
+              "T": 0.9142408595597254,
+              "eta": 0.09691058096787748
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          }
+        }
+      },
+      "force_per_mass_relative_to_nominal": {
+        "film_only": 0.012394712785051547,
+        "nominal_areal_mass_mg_m2": 0.86,
+        "nominal_force_efficiency": 1.9999,
+        "with_payload_and_hardware": 0.012000227973305796
+      },
+      "incidence": {
+        "0": {
+          "A": 0.0838372552206109,
+          "R": 0.0019218736179645477,
+          "T": 0.9142408711614246,
+          "beta": 0.0,
+          "cos_sail": 1.0,
+          "doppler_D": 1.0,
+          "eta": 0.08768100245654,
+          "p": {
+            "A": 0.0838372552206109,
+            "R": 0.0019218736179645477,
+            "T": 0.9142408711614246,
+            "eta": 0.08768100245654
+          },
+          "s": {
+            "A": 0.0838372552206109,
+            "R": 0.0019218736179645477,
+            "T": 0.9142408711614246,
+            "eta": 0.08768100245654
+          },
+          "theta_deg": 0.0,
+          "theta_sail_deg": 0.0
+        },
+        "15": {
+          "A": 0.08387495009510343,
+          "R": 0.001926009414082309,
+          "T": 0.9141990404908142,
+          "beta": 0.0,
+          "cos_sail": 0.9659258262890683,
+          "doppler_D": 1.0,
+          "eta": 0.08185037630391309,
+          "p": {
+            "A": 0.08122303396074669,
+            "R": 0.0017985090860658873,
+            "T": 0.9169784569531874,
+            "eta": 0.07913818601513584
+          },
+          "s": {
+            "A": 0.08652686622946018,
+            "R": 0.002053509742098731,
+            "T": 0.9114196240284411,
+            "eta": 0.08456256659269035
+          },
+          "theta_deg": 15.0,
+          "theta_sail_deg": 14.999999999999996
+        },
+        "30": {
+          "A": 0.08448630079725104,
+          "R": 0.001993319057134015,
+          "T": 0.913520380145615,
+          "beta": 0.0,
+          "cos_sail": 0.8660254037844387,
+          "doppler_D": 1.0,
+          "eta": 0.06635470418363931,
+          "p": {
+            "A": 0.07346559239265757,
+            "R": 0.0014585098649872166,
+            "T": 0.9250758977423552,
+            "eta": 0.05728695909197401
+          },
+          "s": {
+            "A": 0.09550700920184452,
+            "R": 0.002528128249280813,
+            "T": 0.9019648625488748,
+            "eta": 0.07542244927530461
+          },
+          "theta_deg": 30.0,
+          "theta_sail_deg": 29.999999999999993
+        },
+        "45": {
+          "A": 0.08760308858110928,
+          "R": 0.0023470500652488777,
+          "T": 0.9100498613536419,
+          "beta": 0.0,
+          "cos_sail": 0.7071067811865476,
+          "doppler_D": 1.0,
+          "eta": 0.046148594355803534,
+          "p": {
+            "A": 0.06083404790940577,
+            "R": 0.0009861282155326015,
+            "T": 0.9381798238750616,
+            "eta": 0.031403152170235496
+          },
+          "s": {
+            "A": 0.1143721292528128,
+            "R": 0.003707971914965154,
+            "T": 0.8819198988322221,
+            "eta": 0.06089403654137157
+          },
+          "theta_deg": 45.0,
+          "theta_sail_deg": 45.0
+        }
+      },
+      "layers": [
+        {
+          "count": 4,
+          "kind": "sheet",
+          "material": "graphene",
+          "spacing_nm": 0.335
+        }
+      ],
+      "name": "graphene_4L",
+      "normal_force_efficiency": {
+        "definition": "cos_sail^2 (1 + R - T), band-averaged, in units of I/c; dispersive n evaluated at lambda' = lambda/D",
+        "p": 0.08768100245654,
+        "s": 0.08768100245654,
+        "unpolarised": 0.08768100245654
+      },
+      "provenance": "measured sheet optics; 4 layers is a design choice",
+      "temperature_K_at_5R": {
+        "basis": "two-sided grey-body, band-averaged absorptance, flux at 5 R_star",
+        "eps_0.8": 1239.9920788556774,
+        "eps_1.0": 1172.7121038081614,
+        "flux_W_m2": 2558410.9867483396
+      }
+    },
+    {
+      "areal_mass_mg_m2": {
+        "coating": 0.0,
+        "film": 7.6049999999999995,
+        "film_only": 7.6049999999999995,
+        "hardware": 0.09,
+        "payload": 0.01,
+        "total": 7.704999999999999
+      },
+      "band": {
+        "A": 0.18453348303792508,
+        "A_p": 0.18453348303792508,
+        "A_s": 0.18453348303792508,
+        "R": 0.010571508721905811,
+        "R_p": 0.010571508721905811,
+        "R_s": 0.010571508721905811,
+        "T": 0.8048950082401692,
+        "T_p": 0.8048950082401692,
+        "T_s": 0.8048950082401692,
+        "closure_error": 2.220446049250313e-16
+      },
+      "braking_time_relative_to_nominal": {
+        "film_only": 9.27282762428281,
+        "status": "NOT simulated: optimistic estimate, t ~ 1 / sqrt(force per mass) for a fixed braking distance (work-energy speed ceiling, t = 2 d / v), not a trajectory simulation; no measured capture time is claimed",
+        "with_payload_and_hardware": 9.333593855290113
+      },
+      "doppler": {
+        "definition": "beta positive receding; lambda' = lambda/D, I'/I = D^2, D = gamma (1 - beta cos theta)",
+        "ratio_vs_beta0": {
+          "+0.00": 1.0,
+          "+0.01": 0.9801980709977778,
+          "+0.05": 0.9047621320452683,
+          "-0.01": 1.0202019658410582,
+          "-0.05": 1.1052628510376887
+        },
+        "runs": {
+          "+0.00": {
+            "A": 0.18453348303792508,
+            "R": 0.010571508721905811,
+            "T": 0.8048950082401692,
+            "beta": 0.0,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0,
+            "eta": 0.20567650048173672,
+            "p": {
+              "A": 0.18453348303792508,
+              "R": 0.010571508721905811,
+              "T": 0.8048950082401692,
+              "eta": 0.20567650048173672
+            },
+            "s": {
+              "A": 0.18453348303792508,
+              "R": 0.010571508721905811,
+              "T": 0.8048950082401692,
+              "eta": 0.20567650048173672
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "+0.01": {
+            "A": 0.18453332539944264,
+            "R": 0.01057159291239463,
+            "T": 0.8048950816881628,
+            "beta": 0.01,
+            "cos_sail": 1.0,
+            "doppler_D": 0.9900495037128094,
+            "eta": 0.20160370902177185,
+            "p": {
+              "A": 0.18453332539944264,
+              "R": 0.01057159291239463,
+              "T": 0.8048950816881628,
+              "eta": 0.20160370902177185
+            },
+            "s": {
+              "A": 0.18453332539944264,
+              "R": 0.01057159291239463,
+              "T": 0.8048950816881628,
+              "eta": 0.20160370902177185
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "+0.05": {
+            "A": 0.1845327248559006,
+            "R": 0.010571913646701847,
+            "T": 0.8048953614973977,
+            "beta": 0.05,
+            "cos_sail": 1.0,
+            "doppler_D": 0.9511897312113418,
+            "eta": 0.18608830908746576,
+            "p": {
+              "A": 0.1845327248559006,
+              "R": 0.010571913646701847,
+              "T": 0.8048953614973977,
+              "eta": 0.18608830908746576
+            },
+            "s": {
+              "A": 0.1845327248559006,
+              "R": 0.010571913646701847,
+              "T": 0.8048953614973977,
+              "eta": 0.18608830908746576
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "-0.01": {
+            "A": 0.18453364385922483,
+            "R": 0.01057142283157041,
+            "T": 0.8048949333092048,
+            "beta": -0.01,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0100505037878158,
+            "eta": 0.20983157011877715,
+            "p": {
+              "A": 0.18453364385922483,
+              "R": 0.01057142283157041,
+              "T": 0.8048949333092048,
+              "eta": 0.20983157011877715
+            },
+            "s": {
+              "A": 0.18453364385922483,
+              "R": 0.01057142283157041,
+              "T": 0.8048949333092048,
+              "eta": 0.20983157011877715
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "-0.05": {
+            "A": 0.1845343209816125,
+            "R": 0.010571061198814714,
+            "T": 0.8048946178195729,
+            "beta": -0.05,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0513149660756935,
+            "eta": 0.2273265953138989,
+            "p": {
+              "A": 0.1845343209816125,
+              "R": 0.010571061198814714,
+              "T": 0.8048946178195729,
+              "eta": 0.2273265953138989
+            },
+            "s": {
+              "A": 0.1845343209816125,
+              "R": 0.010571061198814714,
+              "T": 0.8048946178195729,
+              "eta": 0.2273265953138989
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          }
+        }
+      },
+      "force_per_mass_relative_to_nominal": {
+        "film_only": 0.01162989052899677,
+        "nominal_areal_mass_mg_m2": 0.86,
+        "nominal_force_efficiency": 1.9999,
+        "with_payload_and_hardware": 0.011478951002338799
+      },
+      "incidence": {
+        "0": {
+          "A": 0.18453348303792508,
+          "R": 0.010571508721905811,
+          "T": 0.8048950082401692,
+          "beta": 0.0,
+          "cos_sail": 1.0,
+          "doppler_D": 1.0,
+          "eta": 0.20567650048173672,
+          "p": {
+            "A": 0.18453348303792508,
+            "R": 0.010571508721905811,
+            "T": 0.8048950082401692,
+            "eta": 0.20567650048173672
+          },
+          "s": {
+            "A": 0.18453348303792508,
+            "R": 0.010571508721905811,
+            "T": 0.8048950082401692,
+            "eta": 0.20567650048173672
+          },
+          "theta_deg": 0.0,
+          "theta_sail_deg": 0.0
+        },
+        "15": {
+          "A": 0.1845824578003008,
+          "R": 0.010591078908077282,
+          "T": 0.804826463291622,
+          "beta": 0.0,
+          "cos_sail": 0.9659258262890683,
+          "doppler_D": 1.0,
+          "eta": 0.19198099997012297,
+          "p": {
+            "A": 0.17950069441998623,
+            "R": 0.009933111895828666,
+            "T": 0.8105661936841853,
+            "eta": 0.1860118670285707
+          },
+          "s": {
+            "A": 0.18966422118061538,
+            "R": 0.011249045920325898,
+            "T": 0.7990867328990587,
+            "eta": 0.19795013291167526
+          },
+          "theta_deg": 15.0,
+          "theta_sail_deg": 14.999999999999996
+        },
+        "30": {
+          "A": 0.18538140709263679,
+          "R": 0.010905614663800767,
+          "T": 0.8037129782435625,
+          "beta": 0.0,
+          "cos_sail": 0.8660254037844387,
+          "doppler_D": 1.0,
+          "eta": 0.15539447731517875,
+          "p": {
+            "A": 0.16430460148261578,
+            "R": 0.008152533789322212,
+            "T": 0.827542864728062,
+            "eta": 0.13545725179594517
+          },
+          "s": {
+            "A": 0.20645821270265777,
+            "R": 0.013658695538279322,
+            "T": 0.7798830917590629,
+            "eta": 0.1753317028344123
+          },
+          "theta_deg": 30.0,
+          "theta_sail_deg": 29.999999999999993
+        },
+        "45": {
+          "A": 0.1893945427370161,
+          "R": 0.012537408924505923,
+          "T": 0.798068048338478,
+          "beta": 0.0,
+          "cos_sail": 0.7071067811865476,
+          "doppler_D": 1.0,
+          "eta": 0.107234680293014,
+          "p": {
+            "A": 0.13871160148334782,
+            "R": 0.005620297955451197,
+            "T": 0.855668100561201,
+            "eta": 0.07497609869712511
+          },
+          "s": {
+            "A": 0.2400774839906844,
+            "R": 0.01945451989356065,
+            "T": 0.740467996115755,
+            "eta": 0.13949326188890288
+          },
+          "theta_deg": 45.0,
+          "theta_sail_deg": 45.0
+        }
+      },
+      "layers": [
+        {
+          "count": 10,
+          "kind": "sheet",
+          "material": "graphene",
+          "spacing_nm": 0.335
+        }
+      ],
+      "name": "graphene_10L",
+      "normal_force_efficiency": {
+        "definition": "cos_sail^2 (1 + R - T), band-averaged, in units of I/c; dispersive n evaluated at lambda' = lambda/D",
+        "p": 0.20567650048173672,
+        "s": 0.20567650048173672,
+        "unpolarised": 0.20567650048173672
+      },
+      "provenance": "measured sheet optics; 10 layers is a design choice",
+      "temperature_K_at_5R": {
+        "basis": "two-sided grey-body, band-averaged absorptance, flux at 5 R_star",
+        "eps_0.8": 1510.3529313202316,
+        "eps_1.0": 1428.403611429459,
+        "flux_W_m2": 2558410.9867483396
+      }
+    },
+    {
+      "areal_mass_mg_m2": {
+        "coating": 0.0,
+        "film": 158.5,
+        "film_only": 158.5,
+        "hardware": 0.09,
+        "payload": 0.01,
+        "total": 158.6
+      },
+      "band": {
+        "A": 1.3586792335493912e-17,
+        "A_p": 1.3586792335493912e-17,
+        "A_s": 1.3586792335493912e-17,
+        "R": 0.24261990800609384,
+        "R_p": 0.24261990800609384,
+        "R_s": 0.24261990800609384,
+        "T": 0.7573800919939062,
+        "T_p": 0.7573800919939062,
+        "T_s": 0.7573800919939062,
+        "closure_error": 0.0
+      },
+      "braking_time_relative_to_nominal": {
+        "film_only": 27.560769132049035,
+        "status": "NOT simulated: optimistic estimate, t ~ 1 / sqrt(force per mass) for a fixed braking distance (work-energy speed ceiling, t = 2 d / v), not a trajectory simulation; no measured capture time is claimed",
+        "with_payload_and_hardware": 27.56946201008638
+      },
+      "doppler": {
+        "definition": "beta positive receding; lambda' = lambda/D, I'/I = D^2, D = gamma (1 - beta cos theta)",
+        "ratio_vs_beta0": {
+          "+0.00": 1.0,
+          "+0.01": 0.9727474951411194,
+          "+0.05": 0.8692600536328309,
+          "-0.01": 1.027815605507395,
+          "-0.05": 1.1447864130108307
+        },
+        "runs": {
+          "+0.00": {
+            "A": 1.3586792335493912e-17,
+            "R": 0.24261990800609384,
+            "T": 0.7573800919939062,
+            "beta": 0.0,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0,
+            "eta": 0.4852398160121877,
+            "p": {
+              "A": 1.3586792335493912e-17,
+              "R": 0.24261990800609384,
+              "T": 0.7573800919939062,
+              "eta": 0.4852398160121877
+            },
+            "s": {
+              "A": 1.3586792335493912e-17,
+              "R": 0.24261990800609384,
+              "T": 0.7573800919939062,
+              "eta": 0.4852398160121877
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "+0.01": {
+            "A": 1.508555815669186e-17,
+            "R": 0.24077574430519147,
+            "T": 0.7592242556948086,
+            "beta": 0.01,
+            "cos_sail": 1.0,
+            "doppler_D": 0.9900495037128094,
+            "eta": 0.4720158155685932,
+            "p": {
+              "A": 1.508555815669186e-17,
+              "R": 0.24077574430519147,
+              "T": 0.7592242556948086,
+              "eta": 0.4720158155685932
+            },
+            "s": {
+              "A": 1.508555815669186e-17,
+              "R": 0.24077574430519147,
+              "T": 0.7592242556948086,
+              "eta": 0.4720158155685932
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "+0.05": {
+            "A": 5.000797085187581e-19,
+            "R": 0.23309977258742964,
+            "T": 0.7669002274125705,
+            "beta": 0.05,
+            "cos_sail": 1.0,
+            "doppler_D": 0.9511897312113418,
+            "eta": 0.42179958849153926,
+            "p": {
+              "A": 5.000797085187581e-19,
+              "R": 0.23309977258742964,
+              "T": 0.7669002274125705,
+              "eta": 0.42179958849153926
+            },
+            "s": {
+              "A": 5.000797085187581e-19,
+              "R": 0.23309977258742964,
+              "T": 0.7669002274125705,
+              "eta": 0.42179958849153926
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "-0.01": {
+            "A": -3.582966791169391e-18,
+            "R": 0.24443053700878956,
+            "T": 0.7555694629912104,
+            "beta": -0.01,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0100505037878158,
+            "eta": 0.49873705531086365,
+            "p": {
+              "A": -3.582966791169391e-18,
+              "R": 0.24443053700878956,
+              "T": 0.7555694629912104,
+              "eta": 0.49873705531086365
+            },
+            "s": {
+              "A": -3.582966791169391e-18,
+              "R": 0.24443053700878956,
+              "T": 0.7555694629912104,
+              "eta": 0.49873705531086365
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "-0.05": {
+            "A": 4.698674673167972e-19,
+            "R": 0.2512957861911888,
+            "T": 0.7487042138088111,
+            "beta": -0.05,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0513149660756935,
+            "eta": 0.5554959484226278,
+            "p": {
+              "A": 4.698674673167972e-19,
+              "R": 0.2512957861911888,
+              "T": 0.7487042138088111,
+              "eta": 0.5554959484226278
+            },
+            "s": {
+              "A": 4.698674673167972e-19,
+              "R": 0.2512957861911888,
+              "T": 0.7487042138088111,
+              "eta": 0.5554959484226278
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          }
+        }
+      },
+      "force_per_mass_relative_to_nominal": {
+        "film_only": 0.0013164893000816647,
+        "nominal_areal_mass_mg_m2": 0.86,
+        "nominal_force_efficiency": 1.9999,
+        "with_payload_and_hardware": 0.0013156592311661024
+      },
+      "incidence": {
+        "0": {
+          "A": 1.3586792335493912e-17,
+          "R": 0.24261990800609384,
+          "T": 0.7573800919939062,
+          "beta": 0.0,
+          "cos_sail": 1.0,
+          "doppler_D": 1.0,
+          "eta": 0.4852398160121877,
+          "p": {
+            "A": 1.3586792335493912e-17,
+            "R": 0.24261990800609384,
+            "T": 0.7573800919939062,
+            "eta": 0.4852398160121877
+          },
+          "s": {
+            "A": 1.3586792335493912e-17,
+            "R": 0.24261990800609384,
+            "T": 0.7573800919939062,
+            "eta": 0.4852398160121877
+          },
+          "theta_deg": 0.0,
+          "theta_sail_deg": 0.0
+        },
+        "15": {
+          "A": 2.3814335191318184e-18,
+          "R": 0.2413940637462283,
+          "T": 0.7586059362537718,
+          "beta": 0.0,
+          "cos_sail": 0.9659258262890683,
+          "doppler_D": 1.0,
+          "eta": 0.45044745527322216,
+          "p": {
+            "A": 4.9382051916803904e-17,
+            "R": 0.2264778257676713,
+            "T": 0.7735221742323287,
+            "eta": 0.4226133762763407
+          },
+          "s": {
+            "A": -4.4619184878540267e-17,
+            "R": 0.25631030172478525,
+            "T": 0.7436896982752148,
+            "eta": 0.47828153427010367
+          },
+          "theta_deg": 15.0,
+          "theta_sail_deg": 14.999999999999996
+        },
+        "30": {
+          "A": -2.3733993953606332e-17,
+          "R": 0.23910345297839958,
+          "T": 0.7608965470216007,
+          "beta": 0.0,
+          "cos_sail": 0.8660254037844387,
+          "doppler_D": 1.0,
+          "eta": 0.3586551794675994,
+          "p": {
+            "A": -4.523943315854185e-17,
+            "R": 0.17685197741211592,
+            "T": 0.8231480225878843,
+            "eta": 0.26527796611817395
+          },
+          "s": {
+            "A": -2.2285547486708144e-18,
+            "R": 0.3013549285446832,
+            "T": 0.698645071455317,
+            "eta": 0.4520323928170248
+          },
+          "theta_deg": 30.0,
+          "theta_sail_deg": 29.999999999999993
+        },
+        "45": {
+          "A": -4.2887871284881205e-18,
+          "R": 0.2424442727462383,
+          "T": 0.7575557272537619,
+          "beta": 0.0,
+          "cos_sail": 0.7071067811865476,
+          "doppler_D": 1.0,
+          "eta": 0.24244427274623834,
+          "p": {
+            "A": 4.7557184759677696e-17,
+            "R": 0.09411102248483301,
+            "T": 0.9058889775151671,
+            "eta": 0.09411102248483305
+          },
+          "s": {
+            "A": -5.613475901665394e-17,
+            "R": 0.3907775230076436,
+            "T": 0.6092224769923565,
+            "eta": 0.3907775230076436
+          },
+          "theta_deg": 45.0,
+          "theta_sail_deg": 45.0
+        }
+      },
+      "layers": [
+        {
+          "kind": "film",
+          "material": "sin",
+          "thickness_nm": 50.0
+        }
+      ],
+      "name": "sin_50nm",
+      "normal_force_efficiency": {
+        "definition": "cos_sail^2 (1 + R - T), band-averaged, in units of I/c; dispersive n evaluated at lambda' = lambda/D",
+        "p": 0.4852398160121877,
+        "s": 0.4852398160121877,
+        "unpolarised": 0.4852398160121877
+      },
+      "provenance": "measured n; 50 nm thickness is an assumption",
+      "temperature_K_at_5R": {
+        "basis": "two-sided grey-body, band-averaged absorptance, flux at 5 R_star",
+        "eps_0.8": 0.13990681902865354,
+        "eps_1.0": 0.13231570013867494,
+        "flux_W_m2": 2558410.9867483396
+      }
+    },
+    {
+      "areal_mass_mg_m2": {
+        "coating": 0.0,
+        "film": 220.10000000000002,
+        "film_only": 220.10000000000002,
+        "hardware": 0.09,
+        "payload": 0.01,
+        "total": 220.20000000000002
+      },
+      "band": {
+        "A": -8.15697873581491e-18,
+        "A_p": -8.15697873581491e-18,
+        "A_s": -8.15697873581491e-18,
+        "R": 0.09042177179799714,
+        "R_p": 0.09042177179799714,
+        "R_s": 0.09042177179799714,
+        "T": 0.909578228202003,
+        "T_p": 0.909578228202003,
+        "T_s": 0.909578228202003,
+        "closure_error": 0.0
+      },
+      "braking_time_relative_to_nominal": {
+        "film_only": 53.20022041947538,
+        "status": "NOT simulated: optimistic estimate, t ~ 1 / sqrt(force per mass) for a fixed braking distance (work-energy speed ceiling, t = 2 d / v), not a trajectory simulation; no measured capture time is claimed",
+        "with_payload_and_hardware": 53.21230451285542
+      },
+      "doppler": {
+        "definition": "beta positive receding; lambda' = lambda/D, I'/I = D^2, D = gamma (1 - beta cos theta)",
+        "ratio_vs_beta0": {
+          "+0.00": 1.0,
+          "+0.01": 0.9805313689661361,
+          "+0.05": 0.9041763998777355,
+          "-0.01": 1.019628749314367,
+          "-0.05": 1.0998875857404697
+        },
+        "runs": {
+          "+0.00": {
+            "A": -8.15697873581491e-18,
+            "R": 0.09042177179799714,
+            "T": 0.909578228202003,
+            "beta": 0.0,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0,
+            "eta": 0.18084354359599428,
+            "p": {
+              "A": -8.15697873581491e-18,
+              "R": 0.09042177179799714,
+              "T": 0.909578228202003,
+              "eta": 0.18084354359599428
+            },
+            "s": {
+              "A": -8.15697873581491e-18,
+              "R": 0.09042177179799714,
+              "T": 0.909578228202003,
+              "eta": 0.18084354359599428
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "+0.01": {
+            "A": -5.207071414165989e-18,
+            "R": 0.0904525227497859,
+            "T": 0.9095474772502142,
+            "beta": 0.01,
+            "cos_sail": 1.0,
+            "doppler_D": 0.9900495037128094,
+            "eta": 0.17732276737086738,
+            "p": {
+              "A": -5.207071414165989e-18,
+              "R": 0.0904525227497859,
+              "T": 0.9095474772502142,
+              "eta": 0.17732276737086738
+            },
+            "s": {
+              "A": -5.207071414165989e-18,
+              "R": 0.0904525227497859,
+              "T": 0.9095474772502142,
+              "eta": 0.17732276737086738
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "+0.05": {
+            "A": -1.6198290768998617e-17,
+            "R": 0.09036325652591914,
+            "T": 0.9096367434740809,
+            "beta": 0.05,
+            "cos_sail": 1.0,
+            "doppler_D": 0.9511897312113418,
+            "eta": 0.1635144641897584,
+            "p": {
+              "A": -1.6198290768998617e-17,
+              "R": 0.09036325652591914,
+              "T": 0.9096367434740809,
+              "eta": 0.1635144641897584
+            },
+            "s": {
+              "A": -1.6198290768998617e-17,
+              "R": 0.09036325652591914,
+              "T": 0.9096367434740809,
+              "eta": 0.1635144641897584
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "-0.01": {
+            "A": -7.55300662291227e-18,
+            "R": 0.09037096208741494,
+            "T": 0.9096290379125852,
+            "beta": -0.01,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0100505037878158,
+            "eta": 0.18439327617836185,
+            "p": {
+              "A": -7.55300662291227e-18,
+              "R": 0.09037096208741494,
+              "T": 0.9096290379125852,
+              "eta": 0.18439327617836185
+            },
+            "s": {
+              "A": -7.55300662291227e-18,
+              "R": 0.09037096208741494,
+              "T": 0.9096290379125852,
+              "eta": 0.18439327617836185
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "-0.05": {
+            "A": 5.692357011341703e-18,
+            "R": 0.08998199530210577,
+            "T": 0.9100180046978943,
+            "beta": -0.05,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0513149660756935,
+            "eta": 0.19890756856254954,
+            "p": {
+              "A": 5.692357011341703e-18,
+              "R": 0.08998199530210577,
+              "T": 0.9100180046978943,
+              "eta": 0.19890756856254954
+            },
+            "s": {
+              "A": 5.692357011341703e-18,
+              "R": 0.08998199530210577,
+              "T": 0.9100180046978943,
+              "eta": 0.19890756856254954
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          }
+        }
+      },
+      "force_per_mass_relative_to_nominal": {
+        "film_only": 0.00035332399853194626,
+        "nominal_areal_mass_mg_m2": 0.86,
+        "nominal_force_efficiency": 1.9999,
+        "with_payload_and_hardware": 0.00035316354258347585
+      },
+      "incidence": {
+        "0": {
+          "A": -8.15697873581491e-18,
+          "R": 0.09042177179799714,
+          "T": 0.909578228202003,
+          "beta": 0.0,
+          "cos_sail": 1.0,
+          "doppler_D": 1.0,
+          "eta": 0.18084354359599428,
+          "p": {
+            "A": -8.15697873581491e-18,
+            "R": 0.09042177179799714,
+            "T": 0.909578228202003,
+            "eta": 0.18084354359599428
+          },
+          "s": {
+            "A": -8.15697873581491e-18,
+            "R": 0.09042177179799714,
+            "T": 0.909578228202003,
+            "eta": 0.18084354359599428
+          },
+          "theta_deg": 0.0,
+          "theta_sail_deg": 0.0
+        },
+        "15": {
+          "A": -2.3535218885824666e-18,
+          "R": 0.0906790145616342,
+          "T": 0.9093209854383659,
+          "beta": 0.0,
+          "cos_sail": 0.9659258262890683,
+          "doppler_D": 1.0,
+          "eta": 0.1692093447621485,
+          "p": {
+            "A": 3.620587307717829e-17,
+            "R": 0.08227594474292327,
+            "T": 0.9177240552570768,
+            "eta": 0.1535290030106596
+          },
+          "s": {
+            "A": -4.091291685434322e-17,
+            "R": 0.09908208438034513,
+            "T": 0.900917915619655,
+            "eta": 0.18488968651363735
+          },
+          "theta_deg": 15.0,
+          "theta_sail_deg": 14.999999999999996
+        },
+        "30": {
+          "A": -2.6975467787342578e-17,
+          "R": 0.09347875263897001,
+          "T": 0.90652124736103,
+          "beta": 0.0,
+          "cos_sail": 0.8660254037844387,
+          "doppler_D": 1.0,
+          "eta": 0.14021812895845503,
+          "p": {
+            "A": -6.341218353786998e-17,
+            "R": 0.05704788481731419,
+            "T": 0.9429521151826858,
+            "eta": 0.08557182722597126
+          },
+          "s": {
+            "A": 9.461247963184827e-18,
+            "R": 0.12990962046062585,
+            "T": 0.8700903795393742,
+            "eta": 0.1948644306909388
+          },
+          "theta_deg": 30.0,
+          "theta_sail_deg": 29.999999999999993
+        },
+        "45": {
+          "A": 5.937221753750407e-19,
+          "R": 0.10954104491137938,
+          "T": 0.8904589550886206,
+          "beta": 0.0,
+          "cos_sail": 0.7071067811865476,
+          "doppler_D": 1.0,
+          "eta": 0.10954104491137939,
+          "p": {
+            "A": 4.571010622615273e-17,
+            "R": 0.01797467914680131,
+            "T": 0.9820253208531986,
+            "eta": 0.01797467914680134
+          },
+          "s": {
+            "A": -4.452266187540265e-17,
+            "R": 0.20110741067595744,
+            "T": 0.7988925893240426,
+            "eta": 0.20110741067595744
+          },
+          "theta_deg": 45.0,
+          "theta_sail_deg": 45.0
+        }
+      },
+      "layers": [
+        {
+          "kind": "film",
+          "material": "silica",
+          "thickness_nm": 100.0
+        }
+      ],
+      "name": "silica_100nm",
+      "normal_force_efficiency": {
+        "definition": "cos_sail^2 (1 + R - T), band-averaged, in units of I/c; dispersive n evaluated at lambda' = lambda/D",
+        "p": 0.18084354359599428,
+        "s": 0.18084354359599428,
+        "unpolarised": 0.18084354359599428
+      },
+      "provenance": "measured n; 100 nm thickness is an assumption",
+      "temperature_K_at_5R": {
+        "basis": "two-sided grey-body, band-averaged absorptance, flux at 5 R_star",
+        "eps_0.8": 0.0,
+        "eps_1.0": 0.0,
+        "flux_W_m2": 2558410.9867483396
+      }
+    },
+    {
+      "areal_mass_mg_m2": {
+        "coating": 0.0,
+        "film": 64.921,
+        "film_only": 64.921,
+        "hardware": 0.09,
+        "payload": 0.01,
+        "total": 65.02100000000002
+      },
+      "band": {
+        "A": 0.03805933598596237,
+        "A_p": 0.03805933598596237,
+        "A_s": 0.03805933598596237,
+        "R": 0.08158336570037084,
+        "R_p": 0.08158336570037084,
+        "R_s": 0.08158336570037084,
+        "T": 0.8803572983136669,
+        "T_p": 0.8803572983136669,
+        "T_s": 0.8803572983136669,
+        "closure_error": 2.220446049250313e-16
+      },
+      "braking_time_relative_to_nominal": {
+        "film_only": 27.390842778183373,
+        "status": "NOT simulated: optimistic estimate, t ~ 1 / sqrt(force per mass) for a fixed braking distance (work-energy speed ceiling, t = 2 d / v), not a trajectory simulation; no measured capture time is claimed",
+        "with_payload_and_hardware": 27.41193017912821
+      },
+      "doppler": {
+        "definition": "beta positive receding; lambda' = lambda/D, I'/I = D^2, D = gamma (1 - beta cos theta)",
+        "ratio_vs_beta0": {
+          "+0.00": 1.0,
+          "+0.01": 0.9659916028539091,
+          "+0.05": 0.8413912022687273,
+          "-0.01": 1.0352484582156762,
+          "-0.05": 1.1897370504293803
+        },
+        "runs": {
+          "+0.00": {
+            "A": 0.03805933598596237,
+            "R": 0.08158336570037084,
+            "T": 0.8803572983136669,
+            "beta": 0.0,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0,
+            "eta": 0.20122606738670407,
+            "p": {
+              "A": 0.03805933598596237,
+              "R": 0.08158336570037084,
+              "T": 0.8803572983136669,
+              "eta": 0.20122606738670407
+            },
+            "s": {
+              "A": 0.03805933598596237,
+              "R": 0.08158336570037084,
+              "T": 0.8803572983136669,
+              "eta": 0.20122606738670407
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "+0.01": {
+            "A": 0.03816247445100638,
+            "R": 0.08007356998893099,
+            "T": 0.8817639555600627,
+            "beta": 0.01,
+            "cos_sail": 1.0,
+            "doppler_D": 0.9900495037128094,
+            "eta": 0.19438269137087097,
+            "p": {
+              "A": 0.03816247445100638,
+              "R": 0.08007356998893099,
+              "T": 0.8817639555600627,
+              "eta": 0.19438269137087097
+            },
+            "s": {
+              "A": 0.03816247445100638,
+              "R": 0.08007356998893099,
+              "T": 0.8817639555600627,
+              "eta": 0.19438269137087097
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "+0.05": {
+            "A": 0.03855931926149614,
+            "R": 0.0742863061085268,
+            "T": 0.887154374629977,
+            "beta": 0.05,
+            "cos_sail": 1.0,
+            "doppler_D": 0.9511897312113418,
+            "eta": 0.16930984276630687,
+            "p": {
+              "A": 0.03855931926149614,
+              "R": 0.0742863061085268,
+              "T": 0.887154374629977,
+              "eta": 0.16930984276630687
+            },
+            "s": {
+              "A": 0.03855931926149614,
+              "R": 0.0742863061085268,
+              "T": 0.887154374629977,
+              "eta": 0.16930984276630687
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "-0.01": {
+            "A": 0.03795455537317853,
+            "R": 0.08311964620189598,
+            "T": 0.8789257984249256,
+            "beta": -0.01,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0100505037878158,
+            "eta": 0.20831897601488916,
+            "p": {
+              "A": 0.03795455537317853,
+              "R": 0.08311964620189598,
+              "T": 0.8789257984249256,
+              "eta": 0.20831897601488916
+            },
+            "s": {
+              "A": 0.03795455537317853,
+              "R": 0.08311964620189598,
+              "T": 0.8789257984249256,
+              "eta": 0.20831897601488916
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "-0.05": {
+            "A": 0.03751824909385686,
+            "R": 0.08954363854262058,
+            "T": 0.8729381123635227,
+            "beta": -0.05,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0513149660756935,
+            "eta": 0.239406107882161,
+            "p": {
+              "A": 0.03751824909385686,
+              "R": 0.08954363854262058,
+              "T": 0.8729381123635227,
+              "eta": 0.239406107882161
+            },
+            "s": {
+              "A": 0.03751824909385686,
+              "R": 0.08954363854262058,
+              "T": 0.8729381123635227,
+              "eta": 0.239406107882161
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          }
+        }
+      },
+      "force_per_mass_relative_to_nominal": {
+        "film_only": 0.0013328743481009287,
+        "nominal_areal_mass_mg_m2": 0.86,
+        "nominal_force_efficiency": 1.9999,
+        "with_payload_and_hardware": 0.0013308244344605647
+      },
+      "incidence": {
+        "0": {
+          "A": 0.03805933598596237,
+          "R": 0.08158336570037084,
+          "T": 0.8803572983136669,
+          "beta": 0.0,
+          "cos_sail": 1.0,
+          "doppler_D": 1.0,
+          "eta": 0.20122606738670407,
+          "p": {
+            "A": 0.03805933598596237,
+            "R": 0.08158336570037084,
+            "T": 0.8803572983136669,
+            "eta": 0.20122606738670407
+          },
+          "s": {
+            "A": 0.03805933598596237,
+            "R": 0.08158336570037084,
+            "T": 0.8803572983136669,
+            "eta": 0.20122606738670407
+          },
+          "theta_deg": 0.0,
+          "theta_sail_deg": 0.0
+        },
+        "15": {
+          "A": 0.03814042147776202,
+          "R": 0.08066709076156589,
+          "T": 0.8811924877606723,
+          "beta": 0.0,
+          "cos_sail": 0.9659258262890683,
+          "doppler_D": 1.0,
+          "eta": 0.18611233830474175,
+          "p": {
+            "A": 0.037148078337440556,
+            "R": 0.07471671585403326,
+            "T": 0.8881352058085263,
+            "eta": 0.17408291881068882
+          },
+          "s": {
+            "A": 0.03913276461808348,
+            "R": 0.08661746566909853,
+            "T": 0.8742497697128181,
+            "eta": 0.19814175779879467
+          },
+          "theta_deg": 15.0,
+          "theta_sail_deg": 14.999999999999996
+        },
+        "30": {
+          "A": 0.038473006232330936,
+          "R": 0.07963020469821427,
+          "T": 0.8818967890694549,
+          "beta": 0.0,
+          "cos_sail": 0.8660254037844387,
+          "doppler_D": 1.0,
+          "eta": 0.14830006172156962,
+          "p": {
+            "A": 0.03432722043872623,
+            "R": 0.05513960860176465,
+            "T": 0.9105331709595091,
+            "eta": 0.10845482823169166
+          },
+          "s": {
+            "A": 0.042618792025935645,
+            "R": 0.1041208007946639,
+            "T": 0.8532604071794005,
+            "eta": 0.1881452952114476
+          },
+          "theta_deg": 30.0,
+          "theta_sail_deg": 29.999999999999993
+        },
+        "45": {
+          "A": 0.03939737308757758,
+          "R": 0.08534746014149892,
+          "T": 0.8752551667709235,
+          "beta": 0.0,
+          "cos_sail": 0.7071067811865476,
+          "doppler_D": 1.0,
+          "eta": 0.10504614668528772,
+          "p": {
+            "A": 0.029372593680747905,
+            "R": 0.026933569904366843,
+            "T": 0.9436938364148852,
+            "eta": 0.04161986674474081
+          },
+          "s": {
+            "A": 0.04942215249440725,
+            "R": 0.143761350378631,
+            "T": 0.8068164971269618,
+            "eta": 0.16847242662583464
+          },
+          "theta_deg": 45.0,
+          "theta_sail_deg": 45.0
+        }
+      },
+      "layers": [
+        {
+          "count": 1,
+          "kind": "sheet",
+          "material": "graphene",
+          "spacing_nm": 0.335
+        },
+        {
+          "kind": "film",
+          "material": "sin",
+          "thickness_nm": 20.0
+        },
+        {
+          "count": 1,
+          "kind": "sheet",
+          "material": "graphene",
+          "spacing_nm": 0.335
+        }
+      ],
+      "name": "graphene_sin20_graphene",
+      "normal_force_efficiency": {
+        "definition": "cos_sail^2 (1 + R - T), band-averaged, in units of I/c; dispersive n evaluated at lambda' = lambda/D",
+        "p": 0.20122606738670407,
+        "s": 0.20122606738670407,
+        "unpolarised": 0.20122606738670407
+      },
+      "provenance": "measured constituents; stack geometry assumed",
+      "temperature_K_at_5R": {
+        "basis": "two-sided grey-body, band-averaged absorptance, flux at 5 R_star",
+        "eps_0.8": 1017.8293026531709,
+        "eps_1.0": 962.6035223817903,
+        "flux_W_m2": 2558410.9867483396
+      }
+    },
+    {
+      "areal_mass_mg_m2": {
+        "coating": 0.0,
+        "film": 3221.9079999999994,
+        "film_only": 3221.9079999999994,
+        "hardware": 0.09,
+        "payload": 0.01,
+        "total": 3222.008
+      },
+      "band": {
+        "A": -3.8533140538878227e-17,
+        "A_p": -3.8533140538878227e-17,
+        "A_s": -3.8533140538878227e-17,
+        "R": 0.29613724131823277,
+        "R_p": 0.29613724131823277,
+        "R_s": 0.29613724131823277,
+        "T": 0.7038627586817673,
+        "T_p": 0.7038627586817673,
+        "T_s": 0.7038627586817673,
+        "closure_error": 0.0
+      },
+      "braking_time_relative_to_nominal": {
+        "film_only": 112.47343816476135,
+        "status": "NOT simulated: optimistic estimate, t ~ 1 / sqrt(force per mass) for a fixed braking distance (work-energy speed ceiling, t = 2 d / v), not a trajectory simulation; no measured capture time is claimed",
+        "with_payload_and_hardware": 112.475183598918
+      },
+      "doppler": {
+        "definition": "beta positive receding; lambda' = lambda/D, I'/I = D^2, D = gamma (1 - beta cos theta)",
+        "ratio_vs_beta0": {
+          "+0.00": 1.0,
+          "+0.01": 0.9784960984182541,
+          "+0.05": 0.9071387610869767,
+          "-0.01": 1.0222049036863377,
+          "-0.05": 1.1077260558679742
+        },
+        "runs": {
+          "+0.00": {
+            "A": -3.8533140538878227e-17,
+            "R": 0.29613724131823277,
+            "T": 0.7038627586817673,
+            "beta": 0.0,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0,
+            "eta": 0.5922744826364656,
+            "p": {
+              "A": -3.8533140538878227e-17,
+              "R": 0.29613724131823277,
+              "T": 0.7038627586817673,
+              "eta": 0.5922744826364656
+            },
+            "s": {
+              "A": -3.8533140538878227e-17,
+              "R": 0.29613724131823277,
+              "T": 0.7038627586817673,
+              "eta": 0.5922744826364656
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "+0.01": {
+            "A": -4.09293867667504e-18,
+            "R": 0.29562305714999815,
+            "T": 0.7043769428500019,
+            "beta": 0.01,
+            "cos_sail": 1.0,
+            "doppler_D": 0.9900495037128094,
+            "eta": 0.5795382704524716,
+            "p": {
+              "A": -4.09293867667504e-18,
+              "R": 0.29562305714999815,
+              "T": 0.7043769428500019,
+              "eta": 0.5795382704524716
+            },
+            "s": {
+              "A": -4.09293867667504e-18,
+              "R": 0.29562305714999815,
+              "T": 0.7043769428500019,
+              "eta": 0.5795382704524716
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "+0.05": {
+            "A": 5.576671453321326e-17,
+            "R": 0.29691520916967745,
+            "T": 0.7030847908303226,
+            "beta": 0.05,
+            "cos_sail": 1.0,
+            "doppler_D": 0.9511897312113418,
+            "eta": 0.5372751404022735,
+            "p": {
+              "A": 5.576671453321326e-17,
+              "R": 0.29691520916967745,
+              "T": 0.7030847908303226,
+              "eta": 0.5372751404022735
+            },
+            "s": {
+              "A": 5.576671453321326e-17,
+              "R": 0.29691520916967745,
+              "T": 0.7030847908303226,
+              "eta": 0.5372751404022735
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "-0.01": {
+            "A": 4.020524277224795e-17,
+            "R": 0.2967186245913321,
+            "T": 0.703281375408668,
+            "beta": -0.01,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0100505037878158,
+            "eta": 0.6054258804792838,
+            "p": {
+              "A": 4.020524277224795e-17,
+              "R": 0.2967186245913321,
+              "T": 0.703281375408668,
+              "eta": 0.6054258804792838
+            },
+            "s": {
+              "A": 4.020524277224795e-17,
+              "R": 0.2967186245913321,
+              "T": 0.703281375408668,
+              "eta": 0.6054258804792838
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          },
+          "-0.05": {
+            "A": 7.825873218025925e-17,
+            "R": 0.296797134671443,
+            "T": 0.7032028653285569,
+            "beta": -0.05,
+            "cos_sail": 1.0,
+            "doppler_D": 1.0513149660756935,
+            "eta": 0.6560778766421371,
+            "p": {
+              "A": 7.825873218025925e-17,
+              "R": 0.296797134671443,
+              "T": 0.7032028653285569,
+              "eta": 0.6560778766421371
+            },
+            "s": {
+              "A": 7.825873218025925e-17,
+              "R": 0.296797134671443,
+              "T": 0.7032028653285569,
+              "eta": 0.6560778766421371
+            },
+            "theta_deg": 0.0,
+            "theta_sail_deg": 0.0
+          }
+        }
+      },
+      "force_per_mass_relative_to_nominal": {
+        "film_only": 7.904966934865423e-05,
+        "nominal_areal_mass_mg_m2": 0.86,
+        "nominal_force_efficiency": 1.9999,
+        "with_payload_and_hardware": 7.904721591994303e-05
+      },
+      "incidence": {
+        "0": {
+          "A": -3.8533140538878227e-17,
+          "R": 0.29613724131823277,
+          "T": 0.7038627586817673,
+          "beta": 0.0,
+          "cos_sail": 1.0,
+          "doppler_D": 1.0,
+          "eta": 0.5922744826364656,
+          "p": {
+            "A": -3.8533140538878227e-17,
+            "R": 0.29613724131823277,
+            "T": 0.7038627586817673,
+            "eta": 0.5922744826364656
+          },
+          "s": {
+            "A": -3.8533140538878227e-17,
+            "R": 0.29613724131823277,
+            "T": 0.7038627586817673,
+            "eta": 0.5922744826364656
+          },
+          "theta_deg": 0.0,
+          "theta_sail_deg": 0.0
+        },
+        "15": {
+          "A": -2.796206026916461e-17,
+          "R": 0.29612459335745356,
+          "T": 0.7038754066425466,
+          "beta": 0.0,
+          "cos_sail": 0.9659258262890683,
+          "doppler_D": 1.0,
+          "eta": 0.5525760138903449,
+          "p": {
+            "A": 2.650031385426821e-17,
+            "R": 0.2839813660914848,
+            "T": 0.7160186339085153,
+            "eta": 0.5299164433281194
+          },
+          "s": {
+            "A": -8.242443439259743e-17,
+            "R": 0.3082678206234223,
+            "T": 0.6917321793765778,
+            "eta": 0.5752355844525705
+          },
+          "theta_deg": 15.0,
+          "theta_sail_deg": 14.999999999999996
+        },
+        "30": {
+          "A": -3.6387068961819306e-17,
+          "R": 0.2978045431039137,
+          "T": 0.7021954568960864,
+          "beta": 0.0,
+          "cos_sail": 0.8660254037844387,
+          "doppler_D": 1.0,
+          "eta": 0.4467068146558706,
+          "p": {
+            "A": -7.81524978792254e-17,
+            "R": 0.2473749295940042,
+            "T": 0.752625070405996,
+            "eta": 0.3710623943910063
+          },
+          "s": {
+            "A": 5.378359955586792e-18,
+            "R": 0.3482341566138232,
+            "T": 0.6517658433861768,
+            "eta": 0.5223512349207349
+          },
+          "theta_deg": 30.0,
+          "theta_sail_deg": 29.999999999999993
+        },
+        "45": {
+          "A": -1.9052416610988157e-17,
+          "R": 0.30381301971373187,
+          "T": 0.6961869802862682,
+          "beta": 0.0,
+          "cos_sail": 0.7071067811865476,
+          "doppler_D": 1.0,
+          "eta": 0.30381301971373187,
+          "p": {
+            "A": 9.883170616942121e-18,
+            "R": 0.18420248950623544,
+            "T": 0.8157975104937646,
+            "eta": 0.18420248950623547
+          },
+          "s": {
+            "A": -4.7988003838918435e-17,
+            "R": 0.4234235499212283,
+            "T": 0.5765764500787719,
+            "eta": 0.42342354992122827
+          },
+          "theta_deg": 45.0,
+          "theta_sail_deg": 45.0
+        }
+      },
+      "layers": [
+        {
+          "kind": "film",
+          "material": "sin",
+          "thickness_nm": 124.4
+        },
+        {
+          "kind": "film",
+          "material": "silica",
+          "thickness_nm": 113.6
+        },
+        {
+          "kind": "film",
+          "material": "sin",
+          "thickness_nm": 124.4
+        },
+        {
+          "kind": "film",
+          "material": "silica",
+          "thickness_nm": 113.6
+        },
+        {
+          "kind": "film",
+          "material": "sin",
+          "thickness_nm": 124.4
+        },
+        {
+          "kind": "film",
+          "material": "silica",
+          "thickness_nm": 113.6
+        },
+        {
+          "kind": "film",
+          "material": "sin",
+          "thickness_nm": 124.4
+        },
+        {
+          "kind": "film",
+          "material": "silica",
+          "thickness_nm": 113.6
+        },
+        {
+          "kind": "film",
+          "material": "sin",
+          "thickness_nm": 124.4
+        },
+        {
+          "kind": "film",
+          "material": "silica",
+          "thickness_nm": 113.6
+        }
+      ],
+      "name": "sin_silica_dbr_5pair",
+      "normal_force_efficiency": {
+        "definition": "cos_sail^2 (1 + R - T), band-averaged, in units of I/c; dispersive n evaluated at lambda' = lambda/D",
+        "p": 0.5922744826364656,
+        "s": 0.5922744826364656,
+        "unpolarised": 0.5922744826364656
+      },
+      "provenance": "measured constituents; quarter-wave DBR design at 1.0 um assumed",
+      "temperature_K_at_5R": {
+        "basis": "two-sided grey-body, band-averaged absorptance, flux at 5 R_star",
+        "eps_0.8": 0.0,
+        "eps_1.0": 0.0,
+        "flux_W_m2": 2558410.9867483396
+      }
+    }
+  ],
+  "star": {
+    "T_eff_K": 5792.0,
+    "T_eff_sigma_K": 16.0,
+    "band_um": [
+      0.3,
+      2.5
+    ],
+    "name": "alpha Centauri A",
+    "source": "Kervella et al. 2017 arXiv:1610.06185 p.9 quotes 5792 +/-16 K from the literature. Blackbody is a proxy."
+  },
+  "unscreened_concepts": [
+    {
+      "concept": "photonic crystal / patterned dielectric membrane",
+      "reason": "No measured broadband (0.3-2.5 um) n,k dataset for a patterned free-standing membrane is included in phase 1; a design would be a model, not a measurement."
+    },
+    {
+      "concept": "metasurface / Mie-resonant coating",
+      "reason": "Resonant structures are narrow-band by construction and no measured broadband complex response is catalogued here."
+    },
+    {
+      "concept": "multilayer graphene with intercalation or doping",
+      "reason": "Measured broadband optical constants for doped/intercalated multilayers are not in the catalogue; only pristine sheet conductance is screened."
+    },
+    {
+      "concept": "carbon nanotube, MoS2 and other 2D membranes",
+      "reason": "No measured broadband n,k dataset is included in phase 1."
+    },
+    {
+      "concept": "active or switchable optical coating",
+      "reason": "No measured broadband dataset; also a mechanism question outside this optics screen."
+    }
+  ]
+}

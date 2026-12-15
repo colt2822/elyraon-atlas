@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.set_default_timeout(4500)
-        page.goto(url)
+        page.goto(url + "orbit")
         page.wait_for_selector("#fit:not(:empty)")
         page.screenshot(path=".git/snap.png", full_page=True)
         page.click("#play")
@@ -99,20 +99,47 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         page.screenshot(path=".git/flight-mobile.png", full_page=True)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.click("#investigate")
-        expect(page.locator("#pass")).to_contain_text("27 / 27", timeout=20000)
-        expect(page.locator("#verdict")).to_have_text("Verified in model")
+        expect(page.locator("#evidenceTitle")).to_contain_text(
+            "Mission 13 re-evaluation", timeout=30000
+        )
+        expect(page.locator("#verdict")).to_have_text("flyby")
+        expect(page.locator("#arrival")).to_contain_text("relativistic-v1")
+        expect(page.locator("#arrival")).to_contain_text("1303.607")
+        for axis in ("Numerical", "Model validity", "Engineering", "Claim"):
+            expect(page.locator("#margin")).to_contain_text(axis + ": UNTESTED")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        current = page.locator("#archive").input_value()
+        with page.expect_download() as export:
+            page.click("#download")
+        flight = json.loads(export.value.path().read_text())
+        assert flight["model"] == "relativistic-v1"
+        assert flight["encounter"]["status"] == "flyby"
+        assert abs(flight["encounter"]["exit"] - 1303.607) < 1e-3
+        path = flight["encounter"]["path"]
+        assert len(path) > 300
+        assert min((x * x + y * y) ** 0.5 for _, x, y, *_ in path) < 5.5
+        assert max((x * x + y * y) ** 0.5 for _, x, y, *_ in path) > 50
+        assert current == str(flight["id"])
         page.set_viewport_size(dict(width=1380, height=940))
         page.reload()
-        expect(page.locator("#pass")).to_contain_text("27 / 27")
+        expect(page.locator("#verdict")).to_have_text("flyby")
+        expect(page.locator("#arrival")).to_contain_text("1303.607")
+        expect(page.locator("#archive")).to_have_value(current)
         page.screenshot(path=".git/capture.png", full_page=True)
         page.click(".primary")
-        expect(page.locator("#verdict")).to_have_text("bound energy")
-        expect(page.locator("#arrival")).to_contain_text("5.01")
+        expect(page.locator("#archive")).to_have_value("6")
+        expect(page.locator("#verdict")).to_have_text("flyby")
+        expect(page.locator("#arrival")).to_contain_text("1303.607")
+        expect(page.locator("#evidenceTitle")).to_contain_text("Mission 13 re-evaluation")
         page.click(".researchLink")
         page.click("#run")
-        expect(page.locator("#count")).to_have_text("27 / 27", timeout=25000)
+        expect(page.locator("#count")).to_have_text("27 / 27", timeout=60000)
         expect(page.locator("#original")).to_have_text("Flyby")
+        expect(page.locator("#axes [data-axis]")).to_have_count(4)
+        for axis in ("numerical", "model_validity", "engineering", "claim"):
+            expect(page.locator('#axes [data-axis="' + axis + '"]')).to_be_visible()
+        expect(page.locator("#window")).to_contain_text("Capture window:")
+        expect(page.locator("#evidenceState")).to_contain_text("separate axes")
         page.screenshot(path=".git/research.png", full_page=True)
         page.select_option("#metric", "4")
         page.locator("#sweep button").nth(4).click()

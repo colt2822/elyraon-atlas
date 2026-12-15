@@ -1,0 +1,248 @@
+{
+ "claim": "Behaviour outside the reports' own assumptions",
+ "code_sha256": {
+  "__init__.py": "820add022a40db328f840362bceb5cd114e186257cde7ba1aebc94838b7f31cc",
+  "__main__.py": "989e0ed13e51712b64f71ea29da1ecbc3fa61bd7a5d2be277d7dc8f271a78f77",
+  "adversarial.py": "38d483791a0f206fbc3a66a164ab86c1b71751657065d65f40a34db0c9937fc8",
+  "api.py": "3ba16b66b25b809d0e6fdc8d1bcbaf6cc5eda6b220eccf29c39f3d42b49d674c",
+  "constants.py": "fd06446521365ae3c1acf56e09893adfd163c285718d8041c90388c35c6723d1",
+  "data/PREREG.txt": "cc0f27f77a01081741af6789599f849a3295a8a3a2080c4988836c46d1181bb9",
+  "data/atlas_reports.json": "4ebe991da9f0d26fee2edafaf04aa7d1284f7b5713bddb4934f4c98dcace8ef6",
+  "data/prereg_checks.py.txt": "86a60fcdf4226d2004f1de0ef00645db5879a1c15861a7a256713454dc464f0a",
+  "data/prereg_model.py.txt": "c7c52f535a4a11eea0931be5099a5d610fcdd32db2bbae2330c0d8f86da51f8e",
+  "data/prereg_predict.py.txt": "6d878326a2932e9d46b71e9c8683b22b607cff76724794511e2b1db34ac1a18e",
+  "data/prereg_predictions.json": "0a42ed4a1520c3d5b86b03a0ab97bcff97b97615efdcc4ad5f9408458655ca8f",
+  "data/seal.json": "f615b97be4923c542b9468b20fe52d3999077918b689df5b1b2833dfbc290779",
+  "kernel.py": "15f964aaa6cc80ea7c2d5776fda52803a44f2562ee3d8e97aa2086838dfda66f",
+  "legacy.py": "4b7d4d4c2269d5863df8266bbbdf3b8381610ac94d8404a5472aa31ff6ed929e",
+  "report.py": "b776530614a09c62cab02d90c10fd5dd3d87b9d3527d43eac57132831a4064cd",
+  "trajectory.py": "289c8a2558baabded6cc2a4c4085aa5c6437faa8d730a0d24236f1992c429a84",
+  "uncertainty.py": "868f47afb5cbd3ecdf7294895b0967f2fe31d265ef7f10b7c1be3ed2e7fe1894",
+  "units.py": "422ae6516328f2461ad46751d4cacba1a8bdbc9ed418912cb54f0d268ad8f8bc",
+  "verdict.py": "dd37a0f2bc11fe4f33d11138d7902d0786c0c3877c1129caf4ad005fbe191f37"
+ },
+ "created_utc": "2026-12-13T22:20:26+00:00",
+ "dependencies": {
+  "numpy": "2.5.5",
+  "python": "3.12.3",
+  "scipy": "1.18.1"
+ },
+ "equations": {
+  "aberration": "n' = [n + (gamma-1)(n.bhat)bhat - gamma beta] / D",
+  "disk": "B = L / (4 pi^2 R^2); half-angle asin(R/r)",
+  "doppler": "D = gamma (1 - beta.n); I' dOmega' = D^2 I dOmega",
+  "force_rest": "F' = (A/c) int I' |n'.N| [alpha n' + 2(1-alpha)(n'.N)N] dOmega'",
+  "motion": "a = F'_par/(m gamma^3) + F'_perp/(m gamma^2) - mu r / |r|^3",
+  "thermal": "2 eps sigma A T^4 = alpha int I' |n'.N| A dOmega'"
+ },
+ "evidence_version": "0.1.0",
+ "input_sha256": "cd764b5ba953efc4ecd8b010a6f306377382cf25bedbecc95766f2ae23537594",
+ "inputs": {
+  "A_5.01": {
+   "L_sun": 1.56,
+   "M_sun": 1.1,
+   "R_ref_sun": 1.224,
+   "R_sun": 1.224,
+   "absorption": 9.999999999999999e-05,
+   "area": 100000,
+   "density_mg_m2": 0.85,
+   "emissivity": 0.8,
+   "exponent": 10,
+   "light_scale": 1.0,
+   "limit_K": 450,
+   "offset": 0.994629022507108,
+   "payload_g": 1,
+   "pitch_deg": 40,
+   "speed_pct": 4.493810435422738,
+   "start_R": 500.0,
+   "steer_R": 5.01
+  },
+  "B_5.20": {
+   "L_sun": 1.56,
+   "M_sun": 1.1,
+   "R_ref_sun": 1.224,
+   "R_sun": 1.224,
+   "absorption": 9.999999999999999e-05,
+   "area": 100000,
+   "density_mg_m2": 0.85,
+   "emissivity": 0.8,
+   "exponent": 10,
+   "light_scale": 1.0,
+   "limit_K": 450,
+   "offset": 0.7613581886464827,
+   "payload_g": 1,
+   "pitch_deg": 40,
+   "speed_pct": 4.406149543804927,
+   "start_R": 500.0,
+   "steer_R": 5.01
+  },
+  "mission13": {
+   "L_sun": 1.56,
+   "M_sun": 1.1,
+   "R_ref_sun": 1.224,
+   "R_sun": 1.224,
+   "absorption": 9.999999999999999e-05,
+   "area": 100000,
+   "density_mg_m2": 0.85,
+   "emissivity": 0.8,
+   "exponent": 10,
+   "light_scale": 1.0,
+   "limit_K": 450,
+   "offset": 1.0129121632256204,
+   "payload_g": 1,
+   "pitch_deg": 40,
+   "speed_pct": 4.365173083222335,
+   "start_R": 500.0,
+   "steer_R": 5.01
+  }
+ },
+ "model_version": "sr-disk-mirror/newtonian-gravity 1",
+ "replay": "OMP_NUM_THREADS=1 nice -n 19 .venv/bin/python -m atlas.evidence external",
+ "results": {
+  "heller_radial_benchmark": {
+   "HH2017 1g 10m2": {
+    "eq4_speed_difference_km_s": 941.486960917551,
+    "photon_only_km_s": 1203.3537630170963,
+    "published_km_s": 1200,
+    "with_gravity_km_s": 1174.515243377268
+   },
+   "HHK2017 Table 2": {
+    "eq4_speed_difference_km_s": 12875.219946974365,
+    "photon_only_km_s": 13137.08674907391,
+    "published_km_s": 12919,
+    "with_gravity_km_s": 13134.476541935406
+   }
+  },
+  "mission13_two_models": {
+   "atlas.interstellar (served by /interstellar)": {
+    "closest": 5.010000000053191,
+    "exit": null,
+    "periodDays": 4.002152631745451,
+    "status": "bound energy",
+    "stow": 5.010000000053193,
+    "temperature": 220.740792787151
+   },
+   "evidence kernel": {
+    "status": "flyby",
+    "turn_R": 5.416233857620603,
+    "v_inf_kms": 1303.6065216526627
+   }
+  },
+  "neighbours": {
+   "A_5.01": {
+    "energy_J_kg": 2265513912.5711937,
+    "energy_gravity_only_J_kg": 1751728.408203125,
+    "energy_light_only_J_kg": 2266004462.935005,
+    "status_0": "bound",
+    "status_180": "bound",
+    "status_270": "bound",
+    "status_90": "bound",
+    "turn_R": 0.002684347424556144
+   },
+   "A_reflex_speed_km_s_mean": 3.9790791032804886,
+   "B_5.20": {
+    "energy_J_kg": 1237047604.570446,
+    "energy_gravity_only_J_kg": 1076838.138809204,
+    "energy_light_only_J_kg": 1237332856.2413788,
+    "status_0": "bound",
+    "status_180": "bound",
+    "status_270": "bound",
+    "status_90": "bound",
+    "turn_R": 0.0019313297181868805
+   },
+   "periastron_au": 11.195790266512168,
+   "pm_error_position_at_arrival_km": 8117389.555703841,
+   "semimajor_axis_au": 23.298837255763775
+  },
+  "retuned_by_stellar_set": {
+   "akeson2021/5.01R": {
+    "distance_ly": 4.344060117739509,
+    "energy_J_kg": -9446738729.32391,
+    "offset": 0.9902166103673327,
+    "speed_pct": 4.425282401147525,
+    "status": "bound",
+    "under_100_years": true,
+    "years": 98.16562632991472
+   },
+   "akeson2021/5.1R": {
+    "distance_ly": 4.344060117739509,
+    "energy_J_kg": -9280031575.709293,
+    "offset": 0.8727701831331652,
+    "speed_pct": 4.383797597290116,
+    "status": "bound",
+    "under_100_years": true,
+    "years": 99.09458769721255
+   },
+   "akeson2021/5.2R": {
+    "distance_ly": 4.344060117739509,
+    "energy_J_kg": -9101569429.500023,
+    "offset": 0.7581743787915696,
+    "speed_pct": 4.338966683625826,
+    "status": "bound",
+    "under_100_years": false,
+    "years": 100.1184487919286
+   },
+   "atlas/5.01R": {
+    "distance_ly": 4.36,
+    "energy_J_kg": -9581228630.767628,
+    "offset": 0.9946290225080984,
+    "speed_pct": 4.493810435420775,
+    "status": "bound",
+    "under_100_years": true,
+    "years": 97.02336437973094
+   },
+   "atlas/5.1R": {
+    "distance_ly": 4.36,
+    "energy_J_kg": -9412148126.232231,
+    "offset": 0.8765595842247892,
+    "speed_pct": 4.451679960745671,
+    "status": "bound",
+    "under_100_years": true,
+    "years": 97.94158789701406
+   },
+   "atlas/5.2R": {
+    "distance_ly": 4.36,
+    "energy_J_kg": -9231145276.422691,
+    "offset": 0.7613581886468934,
+    "speed_pct": 4.40614954380412,
+    "status": "bound",
+    "under_100_years": true,
+    "years": 98.95365513365383
+   },
+   "kervella2017/5.01R": {
+    "distance_ly": 4.3652231446658725,
+    "energy_J_kg": -9633857252.656208,
+    "offset": 0.99555494495649,
+    "speed_pct": 4.436976749397684,
+    "status": "bound",
+    "under_100_years": true,
+    "years": 98.38386503902616
+   },
+   "kervella2017/5.1R": {
+    "distance_ly": 4.3652231446658725,
+    "energy_J_kg": -9463848007.961262,
+    "offset": 0.8775649298701312,
+    "speed_pct": 4.39536617318423,
+    "status": "bound",
+    "under_100_years": true,
+    "years": 99.31525641631893
+   },
+   "kervella2017/5.2R": {
+    "distance_ly": 4.3652231446658725,
+    "energy_J_kg": -9281850929.08649,
+    "offset": 0.7624376898797134,
+    "speed_pct": 4.3504003058131175,
+    "status": "bound",
+    "under_100_years": false,
+    "years": 100.34178147075895
+   }
+  }
+ },
+ "seeds": [],
+ "tolerances": {},
+ "verdicts": {
+  "engineering": "UNTESTED",
+  "model_validity": "UNTESTED",
+  "numerical": "INSUFFICIENT_EVIDENCE"
+ }
+}

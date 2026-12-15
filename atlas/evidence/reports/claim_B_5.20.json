@@ -1,0 +1,320 @@
+{
+ "claim": "B_5.20: ATLAS reports 'bound'",
+ "code_sha256": {
+  "__init__.py": "820add022a40db328f840362bceb5cd114e186257cde7ba1aebc94838b7f31cc",
+  "__main__.py": "989e0ed13e51712b64f71ea29da1ecbc3fa61bd7a5d2be277d7dc8f271a78f77",
+  "adversarial.py": "38d483791a0f206fbc3a66a164ab86c1b71751657065d65f40a34db0c9937fc8",
+  "api.py": "3ba16b66b25b809d0e6fdc8d1bcbaf6cc5eda6b220eccf29c39f3d42b49d674c",
+  "constants.py": "fd06446521365ae3c1acf56e09893adfd163c285718d8041c90388c35c6723d1",
+  "data/PREREG.txt": "cc0f27f77a01081741af6789599f849a3295a8a3a2080c4988836c46d1181bb9",
+  "data/atlas_reports.json": "4ebe991da9f0d26fee2edafaf04aa7d1284f7b5713bddb4934f4c98dcace8ef6",
+  "data/prereg_checks.py.txt": "86a60fcdf4226d2004f1de0ef00645db5879a1c15861a7a256713454dc464f0a",
+  "data/prereg_model.py.txt": "c7c52f535a4a11eea0931be5099a5d610fcdd32db2bbae2330c0d8f86da51f8e",
+  "data/prereg_predict.py.txt": "6d878326a2932e9d46b71e9c8683b22b607cff76724794511e2b1db34ac1a18e",
+  "data/prereg_predictions.json": "0a42ed4a1520c3d5b86b03a0ab97bcff97b97615efdcc4ad5f9408458655ca8f",
+  "data/seal.json": "f615b97be4923c542b9468b20fe52d3999077918b689df5b1b2833dfbc290779",
+  "kernel.py": "15f964aaa6cc80ea7c2d5776fda52803a44f2562ee3d8e97aa2086838dfda66f",
+  "legacy.py": "4b7d4d4c2269d5863df8266bbbdf3b8381610ac94d8404a5472aa31ff6ed929e",
+  "report.py": "b776530614a09c62cab02d90c10fd5dd3d87b9d3527d43eac57132831a4064cd",
+  "trajectory.py": "289c8a2558baabded6cc2a4c4085aa5c6437faa8d730a0d24236f1992c429a84",
+  "uncertainty.py": "868f47afb5cbd3ecdf7294895b0967f2fe31d265ef7f10b7c1be3ed2e7fe1894",
+  "units.py": "422ae6516328f2461ad46751d4cacba1a8bdbc9ed418912cb54f0d268ad8f8bc",
+  "verdict.py": "dd37a0f2bc11fe4f33d11138d7902d0786c0c3877c1129caf4ad005fbe191f37"
+ },
+ "created_utc": "2026-12-13T22:16:26+00:00",
+ "dependencies": {
+  "numpy": "2.5.5",
+  "python": "3.12.3",
+  "scipy": "1.18.1"
+ },
+ "equations": {
+  "aberration": "n' = [n + (gamma-1)(n.bhat)bhat - gamma beta] / D",
+  "disk": "B = L / (4 pi^2 R^2); half-angle asin(R/r)",
+  "doppler": "D = gamma (1 - beta.n); I' dOmega' = D^2 I dOmega",
+  "force_rest": "F' = (A/c) int I' |n'.N| [alpha n' + 2(1-alpha)(n'.N)N] dOmega'",
+  "motion": "a = F'_par/(m gamma^3) + F'_perp/(m gamma^2) - mu r / |r|^3",
+  "thermal": "2 eps sigma A T^4 = alpha int I' |n'.N| A dOmega'"
+ },
+ "evidence_version": "0.1.0",
+ "input_sha256": "87ba3ddd1898f44adc56f6b4bc218cb33a7845491933b200541cc17f582b7f48",
+ "inputs": {
+  "L_sun": 1.56,
+  "M_sun": 1.1,
+  "R_ref_sun": 1.224,
+  "R_sun": 1.224,
+  "absorption": 9.999999999999999e-05,
+  "area": 100000,
+  "density_mg_m2": 0.85,
+  "emissivity": 0.8,
+  "exponent": 10,
+  "light_scale": 1.0,
+  "limit_K": 450,
+  "offset": 0.7613581886464827,
+  "payload_g": 1,
+  "pitch_deg": 40,
+  "speed_pct": 4.406149543804927,
+  "start_R": 500.0,
+  "steer_R": 5.01
+ },
+ "model_version": "sr-disk-mirror/newtonian-gravity 1",
+ "replay": "OMP_NUM_THREADS=1 nice -n 19 .venv/bin/python -m atlas.evidence claims",
+ "results": {
+  "artifacts": {
+   "converged": true,
+   "outcome_flips": false,
+   "rk4": [
+    {
+     "energy_J_kg": -9232183549.91988,
+     "eta": 0.04,
+     "turn_R": 5.19999913874377,
+     "work_residual": 1.1735996197081988e-07
+    },
+    {
+     "energy_J_kg": -9231210881.490768,
+     "eta": 0.02,
+     "turn_R": 5.199999945997396,
+     "work_residual": 7.156616188552789e-09
+    },
+    {
+     "energy_J_kg": -9231149399.957783,
+     "eta": 0.01,
+     "turn_R": 5.199999996616757,
+     "work_residual": 4.41653380534035e-10
+    }
+   ],
+   "rk4_observed_order": 3.9952608107936407,
+   "rk4_relative_error": 6.495672888462423e-10,
+   "runs": {
+    "balance": {
+     "energy_J_kg": -9231145278.317661,
+     "future_min_R": 5.199999999994889,
+     "period_d": 4.231965053433419,
+     "sail_min_R": 5.199999999994889,
+     "status": "bound",
+     "turn_R": 5.199999999994889
+    },
+    "quad 16x32": {
+     "energy_J_kg": -9231145278.323292,
+     "future_min_R": 5.199999999994885,
+     "period_d": 4.231965053429547,
+     "sail_min_R": 5.199999999994883,
+     "status": "bound",
+     "turn_R": 5.199999999994883
+    },
+    "quad 8x16": {
+     "energy_J_kg": -9231145278.314842,
+     "future_min_R": 5.199999999994892,
+     "period_d": 4.231965053435357,
+     "sail_min_R": 5.19999999999489,
+     "status": "bound",
+     "turn_R": 5.19999999999489
+    },
+    "rtol=1e-09": {
+     "energy_J_kg": -9231145204.608223,
+     "future_min_R": 5.200000000164664,
+     "period_d": 4.231965104120916,
+     "sail_min_R": 5.200000000164664,
+     "status": "bound",
+     "turn_R": 5.200000000164664
+    },
+    "rtol=1e-11": {
+     "energy_J_kg": -9231145276.639545,
+     "future_min_R": 5.199999999997665,
+     "period_d": 4.231965054587403,
+     "sail_min_R": 5.1999999999976625,
+     "status": "bound",
+     "turn_R": 5.1999999999976625
+    },
+    "rtol=1e-13": {
+     "energy_J_kg": -9231145278.537975,
+     "future_min_R": 5.199999999994509,
+     "period_d": 4.2319650532819155,
+     "sail_min_R": 5.199999999994507,
+     "status": "bound",
+     "turn_R": 5.199999999994507
+    }
+   },
+   "turn_R_relative_spread": 3.272249138319694e-11
+  },
+  "baseline": {
+   "energy_J_kg": -9231145264.348072,
+   "future_min_R": 5.200000000019207,
+   "period_d": 4.231965063039834,
+   "sail_min_R": 5.200000000019208,
+   "status": "bound",
+   "turn_R": 5.200000000019208
+  },
+  "extrapolations": [
+   "sail optics at this areal density have no demonstrated material",
+   "no free-flying sail of this size exists; shape is assumed rigid and flat",
+   "instant, total stow has no mechanism model",
+   "steering assumes exact onboard knowledge of the radial direction and distance"
+  ],
+  "material": {
+   "aluminium_thickness_for_budget_nm": 0.03333333333333333,
+   "assumed_absorption": 9.999999999999999e-05,
+   "assumed_reflectance": 0.9999,
+   "coating_budget_mg_m2": 0.09,
+   "contradicts": true,
+   "graphene_absorption": 0.04547100000000004,
+   "graphene_layer_mg_m2": 0.7605090769596868,
+   "graphene_reflectance_upper": 0.002,
+   "judged": true,
+   "layers_at_this_density": 1.1176723930739578,
+   "light_force_fraction_of_assumed": 0.024736736836841862,
+   "source": "Nair et al. 2008, arXiv:0803.3718",
+   "temperature_at_5R_K_if_emissivity_0p8": 1070.6207335047054,
+   "temperature_at_5R_K_if_grey": 2192.676287727721
+  },
+  "variants": {
+   "areal density +1%": {
+    "energy_J_kg": -33419427078.944004,
+    "future_min_R": 0.0035538190237652282,
+    "period_d": 0.614365685794872,
+    "sail_min_R": 5.126263478551022,
+    "status": "impact",
+    "turn_R": 5.126263478551022
+   },
+   "areal density -1%": {
+    "energy_J_kg": 46319766950.07419,
+    "future_min_R": 5.26827488529706,
+    "sail_min_R": 5.26827488529706,
+    "status": "flyby",
+    "turn_R": 5.26827488529706,
+    "v_inf_kms": 304.3674323907674
+   },
+   "baseline": {
+    "energy_J_kg": -9231145264.348072,
+    "future_min_R": 5.200000000019207,
+    "period_d": 4.231965063039834,
+    "sail_min_R": 5.200000000019208,
+    "status": "bound",
+    "turn_R": 5.200000000019208
+   },
+   "law:first_order": {
+    "energy_J_kg": -7136910803.204006,
+    "future_min_R": 5.203487223873994,
+    "period_d": 6.225296601994806,
+    "sail_min_R": 5.203487223873993,
+    "status": "bound",
+    "turn_R": 5.203487223873993
+   },
+   "law:limb": {
+    "energy_J_kg": -8042749569.403969,
+    "future_min_R": 5.202025186296843,
+    "period_d": 5.203776462725592,
+    "sail_min_R": 5.20202518629684,
+    "status": "bound",
+    "turn_R": 5.20202518629684
+   },
+   "law:point": {
+    "energy_J_kg": 3421306779.317711,
+    "future_min_R": 5.219912621214031,
+    "sail_min_R": 5.219912621214031,
+    "status": "flyby",
+    "turn_R": 5.219912621214031,
+    "v_inf_kms": 82.72009162613048
+   },
+   "law:static": {
+    "energy_J_kg": 789931352846.3351,
+    "future_min_R": 4.662821329461827,
+    "sail_min_R": 4.662821329461827,
+    "status": "clearance",
+    "turn_R": 4.662821329461827,
+    "v_inf_kms": 1256.9258950680703
+   },
+   "light force +0.1%": {
+    "energy_J_kg": -4658913531.548855,
+    "future_min_R": 5.207098705588811,
+    "period_d": 11.803164948257052,
+    "sail_min_R": 5.207098705588811,
+    "status": "bound",
+    "turn_R": 5.207098705588811
+   },
+   "light force +1.0%": {
+    "energy_J_kg": 46432869482.72366,
+    "future_min_R": 5.268390927200025,
+    "sail_min_R": 5.268390927200025,
+    "status": "flyby",
+    "turn_R": 5.268390927200025,
+    "v_inf_kms": 304.7388044956653
+   },
+   "light force -0.1%": {
+    "energy_J_kg": -13506787174.14627,
+    "future_min_R": 5.192832936861328,
+    "period_d": 2.3910979461966146,
+    "sail_min_R": 5.19283293686133,
+    "status": "bound",
+    "turn_R": 5.19283293686133
+   },
+   "light force -1.0%": {
+    "energy_J_kg": -33376476000.197662,
+    "future_min_R": 0.011866100937741082,
+    "period_d": 0.6155519774430671,
+    "sail_min_R": 5.124552588189023,
+    "status": "impact",
+    "turn_R": 5.124552588189023
+   },
+   "lit from 5000 R": {
+    "energy_J_kg": 47775571651.01438,
+    "future_min_R": 5.266676765643222,
+    "sail_min_R": 5.266676765643222,
+    "status": "flyby",
+    "turn_R": 5.266676765643222,
+    "v_inf_kms": 309.11347965112867
+   },
+   "star:akeson2021": {
+    "energy_J_kg": 167051760738.77847,
+    "future_min_R": 4.938811197524626,
+    "sail_min_R": 4.938811197524626,
+    "status": "clearance",
+    "turn_R": 4.938811197524626,
+    "v_inf_kms": 578.0168868446293
+   },
+   "star:kervella2017": {
+    "energy_J_kg": 92628411310.37268,
+    "future_min_R": 4.989128146083485,
+    "sail_min_R": 4.989128146083485,
+    "status": "clearance",
+    "turn_R": 4.989128146083485,
+    "v_inf_kms": 430.4147100422398
+   },
+   "stow over 1.5 s": {
+    "energy_J_kg": -10280977660.277584,
+    "future_min_R": 5.180081212646958,
+    "period_d": 3.600591304851828,
+    "sail_min_R": 5.200000000019208,
+    "status": "bound",
+    "turn_R": 5.200000000019208
+   },
+   "stow over 5 s": {
+    "energy_J_kg": -12258436778.259209,
+    "future_min_R": 4.899343385385842,
+    "period_d": 2.765494596346479,
+    "sail_min_R": 5.200000000019208,
+    "status": "clearance",
+    "turn_R": 5.200000000019208
+   }
+  },
+  "violations": []
+ },
+ "seeds": [],
+ "tolerances": {
+  "rk4_eta": [
+   0.04,
+   0.02,
+   0.01
+  ],
+  "rtol": [
+   1e-09,
+   1e-11,
+   1e-13
+  ]
+ },
+ "verdicts": {
+  "claim": "REJECTED",
+  "engineering": "REJECTED",
+  "model_validity": "SENSITIVE_TO_ASSUMPTIONS",
+  "numerical": "NUMERICALLY_CONSISTENT"
+ }
+}

@@ -1,0 +1,121 @@
+{
+ "claim": "Sealed predictions match ATLAS v5 (three cases and their 1 s and 2 s delays)",
+ "code_sha256": {
+  "__init__.py": "820add022a40db328f840362bceb5cd114e186257cde7ba1aebc94838b7f31cc",
+  "__main__.py": "989e0ed13e51712b64f71ea29da1ecbc3fa61bd7a5d2be277d7dc8f271a78f77",
+  "adversarial.py": "38d483791a0f206fbc3a66a164ab86c1b71751657065d65f40a34db0c9937fc8",
+  "api.py": "3ba16b66b25b809d0e6fdc8d1bcbaf6cc5eda6b220eccf29c39f3d42b49d674c",
+  "constants.py": "fd06446521365ae3c1acf56e09893adfd163c285718d8041c90388c35c6723d1",
+  "data/PREREG.txt": "cc0f27f77a01081741af6789599f849a3295a8a3a2080c4988836c46d1181bb9",
+  "data/atlas_reports.json": "4ebe991da9f0d26fee2edafaf04aa7d1284f7b5713bddb4934f4c98dcace8ef6",
+  "data/prereg_checks.py.txt": "86a60fcdf4226d2004f1de0ef00645db5879a1c15861a7a256713454dc464f0a",
+  "data/prereg_model.py.txt": "c7c52f535a4a11eea0931be5099a5d610fcdd32db2bbae2330c0d8f86da51f8e",
+  "data/prereg_predict.py.txt": "6d878326a2932e9d46b71e9c8683b22b607cff76724794511e2b1db34ac1a18e",
+  "data/prereg_predictions.json": "0a42ed4a1520c3d5b86b03a0ab97bcff97b97615efdcc4ad5f9408458655ca8f",
+  "data/seal.json": "f615b97be4923c542b9468b20fe52d3999077918b689df5b1b2833dfbc290779",
+  "kernel.py": "15f964aaa6cc80ea7c2d5776fda52803a44f2562ee3d8e97aa2086838dfda66f",
+  "legacy.py": "4b7d4d4c2269d5863df8266bbbdf3b8381610ac94d8404a5472aa31ff6ed929e",
+  "report.py": "b776530614a09c62cab02d90c10fd5dd3d87b9d3527d43eac57132831a4064cd",
+  "trajectory.py": "289c8a2558baabded6cc2a4c4085aa5c6437faa8d730a0d24236f1992c429a84",
+  "uncertainty.py": "868f47afb5cbd3ecdf7294895b0967f2fe31d265ef7f10b7c1be3ed2e7fe1894",
+  "units.py": "422ae6516328f2461ad46751d4cacba1a8bdbc9ed418912cb54f0d268ad8f8bc",
+  "verdict.py": "dd37a0f2bc11fe4f33d11138d7902d0786c0c3877c1129caf4ad005fbe191f37"
+ },
+ "created_utc": "2026-12-13T22:15:40+00:00",
+ "dependencies": {
+  "numpy": "2.5.5",
+  "python": "3.12.3",
+  "scipy": "1.18.1"
+ },
+ "equations": {
+  "aberration": "n' = [n + (gamma-1)(n.bhat)bhat - gamma beta] / D",
+  "disk": "B = L / (4 pi^2 R^2); half-angle asin(R/r)",
+  "doppler": "D = gamma (1 - beta.n); I' dOmega' = D^2 I dOmega",
+  "force_rest": "F' = (A/c) int I' |n'.N| [alpha n' + 2(1-alpha)(n'.N)N] dOmega'",
+  "motion": "a = F'_par/(m gamma^3) + F'_perp/(m gamma^2) - mu r / |r|^3",
+  "thermal": "2 eps sigma A T^4 = alpha int I' |n'.N| A dOmega'"
+ },
+ "evidence_version": "0.1.0",
+ "input_sha256": "f9810493381192f74a6a63984845a9e21c795f893988da70bb647860644b7274",
+ "inputs": {
+  "seal": {
+   "attestation": "file modification times of the originals, recorded after the fact; self-attested, no external timestamp",
+   "first_fetch": "2026-12-13T20:58:18.272+00:00",
+   "sealed": "2026-12-13T20:58:18.258+00:00"
+  }
+ },
+ "model_version": "sr-disk-mirror/newtonian-gravity 1",
+ "replay": "OMP_NUM_THREADS=1 nice -n 19 .venv/bin/python -m atlas.evidence sealed",
+ "results": {
+  "convergence": {
+   "quad16x32": {
+    "eps_J_per_kg": 0.56951904296875,
+    "min_future_r_R": 4.298783551348606e-13,
+    "peak_T_K": 3.0252067517722026e-10,
+    "period_yr": 2.752312266984802e-14,
+    "r_stow_R": 3.1086244689504383e-13,
+    "sail_min_r_R": 3.099742684753437e-13,
+    "t_off_s": 8.731149137020111e-11,
+    "v_inf_kms": 6.191385182319209e-10,
+    "v_t_kms": 5.925357982050627e-10
+   },
+   "rtol1e-10": {
+    "eps_J_per_kg": 1048.5199584960938,
+    "min_future_r_R": 6.418252596063212e-10,
+    "peak_T_K": 3.051468411285896e-08,
+    "period_yr": 3.691759571655684e-11,
+    "r_stow_R": 6.418252596063212e-10,
+    "sail_min_r_R": 6.418252596063212e-10,
+    "t_off_s": 1.7738057067617774e-07,
+    "v_inf_kms": 1.522411594123696e-06,
+    "v_t_kms": 1.4252491382649168e-06
+   },
+   "rtol1e-13": {
+    "eps_J_per_kg": 1.29010009765625,
+    "min_future_r_R": 7.720046824033489e-12,
+    "peak_T_K": 1.218245415657293e-08,
+    "period_yr": 5.215376741585231e-13,
+    "r_stow_R": 7.558398351648066e-13,
+    "sail_min_r_R": 7.549516567451064e-13,
+    "t_off_s": 1.127773430198431e-10,
+    "v_inf_kms": 1.3983481039758772e-09,
+    "v_t_kms": 1.357534529233817e-09
+   },
+   "tensor_rhs": {
+    "eps_J_per_kg": 1.29168701171875,
+    "min_future_r_R": 8.091305403468141e-12,
+    "peak_T_K": 1.876995270322368e-08,
+    "period_yr": 5.257790730572864e-13,
+    "r_stow_R": 7.140954494389007e-13,
+    "sail_min_r_R": 7.132072710192006e-13,
+    "t_off_s": 1.2005330063402653e-10,
+    "v_inf_kms": 1.4000534065417014e-09,
+    "v_t_kms": 1.368647417621105e-09
+   }
+  },
+  "sealed_files_intact": {
+   "checks.py": true,
+   "model.py": true,
+   "predict.py": true,
+   "predictions.json": true
+  },
+  "values_compared": 23,
+  "worst_relative": {
+   "closest_R": 2.886801908630332e-12,
+   "delay_closest_R": 4.876909986961664e-11,
+   "delay_energy": 1.1200740335226556e-09,
+   "energy": 1.3561773926085152e-09,
+   "peak_T_K": 3.288606766904678e-07,
+   "period": 2.0342657558458654e-09,
+   "stow_R": 2.887245997840182e-12,
+   "v_inf": 7.213118990989642e-12
+  }
+ },
+ "seeds": [],
+ "tolerances": {},
+ "verdicts": {
+  "engineering": "UNTESTED",
+  "model_validity": "UNTESTED",
+  "numerical": "INDEPENDENTLY_REPRODUCED"
+ }
+}

@@ -1,0 +1,320 @@
+{
+ "claim": "mission13: ATLAS reports 'flyby'",
+ "code_sha256": {
+  "__init__.py": "820add022a40db328f840362bceb5cd114e186257cde7ba1aebc94838b7f31cc",
+  "__main__.py": "989e0ed13e51712b64f71ea29da1ecbc3fa61bd7a5d2be277d7dc8f271a78f77",
+  "adversarial.py": "38d483791a0f206fbc3a66a164ab86c1b71751657065d65f40a34db0c9937fc8",
+  "api.py": "3ba16b66b25b809d0e6fdc8d1bcbaf6cc5eda6b220eccf29c39f3d42b49d674c",
+  "constants.py": "fd06446521365ae3c1acf56e09893adfd163c285718d8041c90388c35c6723d1",
+  "data/PREREG.txt": "cc0f27f77a01081741af6789599f849a3295a8a3a2080c4988836c46d1181bb9",
+  "data/atlas_reports.json": "4ebe991da9f0d26fee2edafaf04aa7d1284f7b5713bddb4934f4c98dcace8ef6",
+  "data/prereg_checks.py.txt": "86a60fcdf4226d2004f1de0ef00645db5879a1c15861a7a256713454dc464f0a",
+  "data/prereg_model.py.txt": "c7c52f535a4a11eea0931be5099a5d610fcdd32db2bbae2330c0d8f86da51f8e",
+  "data/prereg_predict.py.txt": "6d878326a2932e9d46b71e9c8683b22b607cff76724794511e2b1db34ac1a18e",
+  "data/prereg_predictions.json": "0a42ed4a1520c3d5b86b03a0ab97bcff97b97615efdcc4ad5f9408458655ca8f",
+  "data/seal.json": "f615b97be4923c542b9468b20fe52d3999077918b689df5b1b2833dfbc290779",
+  "kernel.py": "15f964aaa6cc80ea7c2d5776fda52803a44f2562ee3d8e97aa2086838dfda66f",
+  "legacy.py": "4b7d4d4c2269d5863df8266bbbdf3b8381610ac94d8404a5472aa31ff6ed929e",
+  "report.py": "b776530614a09c62cab02d90c10fd5dd3d87b9d3527d43eac57132831a4064cd",
+  "trajectory.py": "289c8a2558baabded6cc2a4c4085aa5c6437faa8d730a0d24236f1992c429a84",
+  "uncertainty.py": "868f47afb5cbd3ecdf7294895b0967f2fe31d265ef7f10b7c1be3ed2e7fe1894",
+  "units.py": "422ae6516328f2461ad46751d4cacba1a8bdbc9ed418912cb54f0d268ad8f8bc",
+  "verdict.py": "dd37a0f2bc11fe4f33d11138d7902d0786c0c3877c1129caf4ad005fbe191f37"
+ },
+ "created_utc": "2026-12-13T22:16:18+00:00",
+ "dependencies": {
+  "numpy": "2.5.5",
+  "python": "3.12.3",
+  "scipy": "1.18.1"
+ },
+ "equations": {
+  "aberration": "n' = [n + (gamma-1)(n.bhat)bhat - gamma beta] / D",
+  "disk": "B = L / (4 pi^2 R^2); half-angle asin(R/r)",
+  "doppler": "D = gamma (1 - beta.n); I' dOmega' = D^2 I dOmega",
+  "force_rest": "F' = (A/c) int I' |n'.N| [alpha n' + 2(1-alpha)(n'.N)N] dOmega'",
+  "motion": "a = F'_par/(m gamma^3) + F'_perp/(m gamma^2) - mu r / |r|^3",
+  "thermal": "2 eps sigma A T^4 = alpha int I' |n'.N| A dOmega'"
+ },
+ "evidence_version": "0.1.0",
+ "input_sha256": "773b8ddd4bdf63f5c988a370a75d6bc7e72dcd423699ee20c6b7cf6827349011",
+ "inputs": {
+  "L_sun": 1.56,
+  "M_sun": 1.1,
+  "R_ref_sun": 1.224,
+  "R_sun": 1.224,
+  "absorption": 9.999999999999999e-05,
+  "area": 100000,
+  "density_mg_m2": 0.85,
+  "emissivity": 0.8,
+  "exponent": 10,
+  "light_scale": 1.0,
+  "limit_K": 450,
+  "offset": 1.0129121632256204,
+  "payload_g": 1,
+  "pitch_deg": 40,
+  "speed_pct": 4.365173083222335,
+  "start_R": 500.0,
+  "steer_R": 5.01
+ },
+ "model_version": "sr-disk-mirror/newtonian-gravity 1",
+ "replay": "OMP_NUM_THREADS=1 nice -n 19 .venv/bin/python -m atlas.evidence claims",
+ "results": {
+  "artifacts": {
+   "converged": true,
+   "outcome_flips": false,
+   "rk4": [
+    {
+     "energy_J_kg": 849691971504.3026,
+     "eta": 0.04,
+     "turn_R": 5.416233399438437,
+     "work_residual": 9.002773859734248e-08
+    },
+    {
+     "energy_J_kg": 849694791122.8312,
+     "eta": 0.02,
+     "turn_R": 5.416233829147596,
+     "work_residual": 5.480568665561236e-09
+    },
+    {
+     "energy_J_kg": 849694969700.2556,
+     "eta": 0.01,
+     "turn_R": 5.41623385584613,
+     "work_residual": 3.3825720002766957e-10
+    }
+   ],
+   "rk4_observed_order": 4.00852809295951,
+   "rk4_relative_error": 3.2761893198340886e-10,
+   "runs": {
+    "balance": {
+     "energy_J_kg": 849694981647.6886,
+     "future_min_R": 5.416233857620601,
+     "sail_min_R": 5.416233857620601,
+     "status": "flyby",
+     "turn_R": 5.416233857620601,
+     "v_inf_kms": 1303.6065216526715
+    },
+    "quad 16x32": {
+     "energy_J_kg": 849694981647.6587,
+     "future_min_R": 5.416233857620604,
+     "sail_min_R": 5.416233857620604,
+     "status": "flyby",
+     "turn_R": 5.416233857620604,
+     "v_inf_kms": 1303.6065216526488
+    },
+    "quad 8x16": {
+     "energy_J_kg": 849694981647.6997,
+     "future_min_R": 5.416233857620609,
+     "sail_min_R": 5.416233857620609,
+     "status": "flyby",
+     "turn_R": 5.416233857620609,
+     "v_inf_kms": 1303.6065216526802
+    },
+    "rtol=1e-09": {
+     "energy_J_kg": 849694981217.1288,
+     "future_min_R": 5.41623385807885,
+     "sail_min_R": 5.41623385807885,
+     "status": "flyby",
+     "turn_R": 5.41623385807885,
+     "v_inf_kms": 1303.606521322388
+    },
+    "rtol=1e-11": {
+     "energy_J_kg": 849694981650.2236,
+     "future_min_R": 5.416233857623599,
+     "sail_min_R": 5.416233857623599,
+     "status": "flyby",
+     "turn_R": 5.416233857623599,
+     "v_inf_kms": 1303.606521654616
+    },
+    "rtol=1e-13": {
+     "energy_J_kg": 849694981646.8967,
+     "future_min_R": 5.416233857620591,
+     "sail_min_R": 5.416233857620591,
+     "status": "flyby",
+     "turn_R": 5.416233857620591,
+     "v_inf_kms": 1303.606521652064
+    }
+   },
+   "turn_R_relative_spread": 8.46085423944487e-11
+  },
+  "baseline": {
+   "energy_J_kg": 849694981779.7925,
+   "future_min_R": 5.4162338575830535,
+   "sail_min_R": 5.4162338575830535,
+   "status": "flyby",
+   "turn_R": 5.4162338575830535,
+   "v_inf_kms": 1303.6065217540088
+  },
+  "extrapolations": [
+   "sail optics at this areal density have no demonstrated material",
+   "no free-flying sail of this size exists; shape is assumed rigid and flat",
+   "instant, total stow has no mechanism model",
+   "steering assumes exact onboard knowledge of the radial direction and distance"
+  ],
+  "material": {
+   "aluminium_thickness_for_budget_nm": 0.03333333333333333,
+   "assumed_absorption": 9.999999999999999e-05,
+   "assumed_reflectance": 0.9999,
+   "coating_budget_mg_m2": 0.09,
+   "contradicts": true,
+   "graphene_absorption": 0.04547100000000004,
+   "graphene_layer_mg_m2": 0.7605090769596868,
+   "graphene_reflectance_upper": 0.002,
+   "judged": true,
+   "layers_at_this_density": 1.1176723930739578,
+   "light_force_fraction_of_assumed": 0.024736736836841862,
+   "source": "Nair et al. 2008, arXiv:0803.3718",
+   "temperature_at_5R_K_if_emissivity_0p8": 1070.6207335047054,
+   "temperature_at_5R_K_if_grey": 2192.676287727721
+  },
+  "variants": {
+   "areal density +1%": {
+    "energy_J_kg": 720612043162.2699,
+    "future_min_R": 5.357191067995317,
+    "sail_min_R": 5.357191067995317,
+    "status": "flyby",
+    "turn_R": 5.357191067995317,
+    "v_inf_kms": 1200.5099276243157
+   },
+   "areal density -1%": {
+    "energy_J_kg": 968527745372.3109,
+    "future_min_R": 5.474558935179505,
+    "sail_min_R": 5.474558935179505,
+    "status": "flyby",
+    "turn_R": 5.474558935179505,
+    "v_inf_kms": 1391.7814091101454
+   },
+   "baseline": {
+    "energy_J_kg": 849694981779.7925,
+    "future_min_R": 5.4162338575830535,
+    "sail_min_R": 5.4162338575830535,
+    "status": "flyby",
+    "turn_R": 5.4162338575830535,
+    "v_inf_kms": 1303.6065217540088
+   },
+   "law:first_order": {
+    "energy_J_kg": 854559844565.8837,
+    "future_min_R": 5.419093501612202,
+    "sail_min_R": 5.419093501612202,
+    "status": "flyby",
+    "turn_R": 5.419093501612202,
+    "v_inf_kms": 1307.3330444579788
+   },
+   "law:limb": {
+    "energy_J_kg": 852742755875.5691,
+    "future_min_R": 5.417835866359663,
+    "sail_min_R": 5.417835866359663,
+    "status": "flyby",
+    "turn_R": 5.417835866359663,
+    "v_inf_kms": 1305.942384545022
+   },
+   "law:point": {
+    "energy_J_kg": 879614690610.3862,
+    "future_min_R": 5.432100087833473,
+    "sail_min_R": 5.432100087833473,
+    "status": "flyby",
+    "turn_R": 5.432100087833473,
+    "v_inf_kms": 1326.3594464626744
+   },
+   "law:static": {
+    "energy_J_kg": -8936356368.755547,
+    "future_min_R": 5.011344535522183,
+    "period_d": 4.443086131488449,
+    "sail_min_R": 5.011344535522183,
+    "status": "bound",
+    "turn_R": 5.011344535522183
+   },
+   "light force +0.1%": {
+    "energy_J_kg": 862176108679.6284,
+    "future_min_R": 5.4221537885734294,
+    "sail_min_R": 5.4221537885734294,
+    "status": "flyby",
+    "turn_R": 5.4221537885734294,
+    "v_inf_kms": 1313.145923863474
+   },
+   "light force +1.0%": {
+    "energy_J_kg": 968726295932.8735,
+    "future_min_R": 5.474660472595884,
+    "sail_min_R": 5.474660472595884,
+    "status": "flyby",
+    "turn_R": 5.474660472595884,
+    "v_inf_kms": 1391.9240610987895
+   },
+   "light force -0.1%": {
+    "energy_J_kg": 837083497896.7847,
+    "future_min_R": 5.410294854425995,
+    "sail_min_R": 5.410294854425995,
+    "status": "flyby",
+    "turn_R": 5.410294854425995,
+    "v_inf_kms": 1293.8960529322167
+   },
+   "light force -1.0%": {
+    "energy_J_kg": 717662011845.6903,
+    "future_min_R": 5.355881015043662,
+    "sail_min_R": 5.355881015043662,
+    "status": "flyby",
+    "turn_R": 5.355881015043662,
+    "v_inf_kms": 1198.0500923130805
+   },
+   "lit from 5000 R": {
+    "energy_J_kg": 977055667349.9463,
+    "future_min_R": 5.475039774612462,
+    "sail_min_R": 5.475039774612462,
+    "status": "flyby",
+    "turn_R": 5.475039774612462,
+    "v_inf_kms": 1397.8953232269907
+   },
+   "star:akeson2021": {
+    "energy_J_kg": 444524748626.56195,
+    "future_min_R": 5.23244464599066,
+    "sail_min_R": 5.23244464599066,
+    "status": "flyby",
+    "turn_R": 5.23244464599066,
+    "v_inf_kms": 942.8942131825414
+   },
+   "star:kervella2017": {
+    "energy_J_kg": 504516218588.3585,
+    "future_min_R": 5.263490574959571,
+    "sail_min_R": 5.263490574959571,
+    "status": "flyby",
+    "turn_R": 5.263490574959571,
+    "v_inf_kms": 1004.5060662717359
+   },
+   "stow over 1.5 s": {
+    "energy_J_kg": 844896026241.7633,
+    "future_min_R": 5.416247342760214,
+    "sail_min_R": 5.4162338575830535,
+    "status": "flyby",
+    "turn_R": 5.4162338575830535,
+    "v_inf_kms": 1299.920017725524
+   },
+   "stow over 5 s": {
+    "energy_J_kg": 834244934016.6747,
+    "future_min_R": 5.416383645900402,
+    "sail_min_R": 5.4162338575830535,
+    "status": "flyby",
+    "turn_R": 5.4162338575830535,
+    "v_inf_kms": 1291.7003785837292
+   }
+  },
+  "violations": []
+ },
+ "seeds": [],
+ "tolerances": {
+  "rk4_eta": [
+   0.04,
+   0.02,
+   0.01
+  ],
+  "rtol": [
+   1e-09,
+   1e-11,
+   1e-13
+  ]
+ },
+ "verdicts": {
+  "claim": "INSUFFICIENT_EVIDENCE",
+  "engineering": "REJECTED",
+  "model_validity": "INSUFFICIENT_EVIDENCE",
+  "numerical": "NUMERICALLY_CONSISTENT"
+ }
+}

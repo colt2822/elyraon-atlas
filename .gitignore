@@ -1,5 +1,42 @@
 __pycache__/
+*.py[cod]
 .venv/
+node_modules/
 *.sqlite*
 .env*
-node_modules/
+
+# Internal concurrent-work notes and scratch planning are never published.
+CLAUDE_*
+ATLAS_BACKLOG.csv
+ATLAS_ROADMAP.md
+OPUS_REVIEW.md
+
+# Competing/parallel project directories stay out of the release.
+mission003/
+**/mission003/
+mission003*
+
+# Local edge-runtime and scratch/build output.
+.wrangler/
+scratch/
+tmp/
+build/
+dist/
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.log
+
+# Test and tool caches.
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Preview screenshots and release archives.
+*-preview.png
+atlas-source.tar.gz
+SHA256SUMS
+release-manifest.json

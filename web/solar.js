@@ -292,7 +292,14 @@ function exportVectors() {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 5000);
 }
+let universe;
 function render() {
+  const bodies = info.map((_, i) => pos(i, day));
+  if (universe.active()) universe.draw(bodies);
+  else drawMap(bodies);
+  updateTelemetry(bodies);
+}
+function drawMap(bodies) {
   const [ctx, w, h] = plane("map");
   if (!sky || sky.width !== w || sky.height !== h) sky = background(w, h);
   ctx.drawImage(sky, 0, 0);
@@ -328,8 +335,7 @@ function render() {
     ctx.stroke();
     ctx.setLineDash([]);
   };
-  const orbits = info.slice(0, 8).map((_, i) => orbit(i, day)),
-    bodies = orbits.map((o) => o.pos).concat([pluto(day)]);
+  const orbits = info.slice(0, 8).map((_, i) => orbit(i, day));
   for (let i = 0; i < 9; i++) if (i !== selected) arc(i);
   arc(selected);
   const rnd = random(281);
@@ -410,6 +416,8 @@ function render() {
       break;
     }
   }
+}
+function updateTelemetry(bodies) {
   const p = bodies[selected];
   const speed = (length(velocity(selected, day)) * au) / 86400;
   const km = distance(p, bodies[source]) * au;
@@ -526,8 +534,9 @@ function readings() {
 function choose(i) {
   if (i === source) source = selected;
   selected = i;
+  if (universe.active()) universe.track(info[i][0]);
   if ($("scale").value === "inner" && i > 3) $("scale").value = "compressed";
-  zoom = 1;
+  if (!universe.active()) zoom = 1;
   readings();
 }
 function stop() {
@@ -543,6 +552,7 @@ function setDay(d) {
   chart();
 }
 function start(data) {
+  universe = createUniverse();
   db = data;
   const map = $("map");
   info.forEach(([name], i) => {
@@ -602,20 +612,24 @@ function start(data) {
     );
   };
   $("reset").onclick = () => {
+    universe.reset();
     zoom = 1;
     yaw = 0.5;
     tilt = 0.87;
     render();
   };
   $("plus").onclick = () => {
+    if (universe.active()) return universe.move(1);
     zoom = min(12, zoom * 1.35);
     render();
   };
   $("minus").onclick = () => {
+    if (universe.active()) return universe.move(-1);
     zoom = max(0.5, zoom / 1.35);
     render();
   };
   $("scale").onchange = () => {
+    universe.reset();
     if ($("scale").value === "inner" && selected > 3) choose(3);
     zoom = 1;
     render();
@@ -626,27 +640,47 @@ function start(data) {
   };
   map.onpointermove = (e) => {
     if (!drag) return;
+    if (hypot(e.clientX - drag[0], e.clientY - drag[1]) >= 5) drag.moved = true;
     yaw = drag[2] + (e.clientX - drag[0]) / 140;
-    tilt = clamp(drag[3] + (e.clientY - drag[1]) / 160, 0, 1.46);
+    tilt = clamp(
+      drag[3] + (e.clientY - drag[1]) / 160,
+      universe.active() ? -1.54 : 0,
+      universe.active() ? 1.54 : 1.46,
+    );
     render();
   };
   map.onpointerup = (e) => {
-    if (drag && hypot(e.clientX - drag[0], e.clientY - drag[1]) < 5) {
+    if (drag && !drag.moved && hypot(e.clientX - drag[0], e.clientY - drag[1]) < 5) {
       const rect = map.getBoundingClientRect(),
         d = (p) =>
           hypot(p.x + rect.left - e.clientX, p.y + rect.top - e.clientY);
+      if (universe.active()) {
+        drag = null;
+        return universe.pick(e, rect);
+      }
       const p = [...points].sort((a, b) => d(a) - d(b))[0];
-      if (d(p) < max(20, p.r * 1.8)) choose(p.i);
+      if (p && d(p) < max(20, p.r * 1.8)) {
+        window.dispatchEvent(
+          new CustomEvent("atlas:pick", {
+            detail: { body: info[p.i][0] },
+          }),
+        );
+        choose(p.i);
+      }
     }
     drag = null;
   };
-  map.onlostpointercapture = () => (drag = null);
+  map.onlostpointercapture = () => {
+    drag = null;
+    if (universe.active()) render();
+  };
   window.addEventListener("resize", readings);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stop();
   });
   day = clamp(dayOf(new Date().toISOString().slice(0, 10)), first, last);
   readings();
+  window.dispatchEvent(new CustomEvent("atlas:request-plan"));
   upgrade().catch(console.warn);
 }
 fetch("/planets.json")
@@ -656,3 +690,566 @@ fetch("/planets.json")
     put("status", "Orbital data unavailable");
     console.error(err);
   });
+;(() => {
+  "use strict";
+  const NM = typeof NetworkModel !== "undefined" ? NetworkModel : window.NetworkModel;
+  if (!NM) return;
+  const KEY = NM.storageKey;
+  const REV_KEY = KEY + ".rev";
+  const $ = (s, r = document) => r.querySelector(s);
+  const emptyPlan = () => ({ version: 1, sites: [], routes: [], chain: [], ships: [] });
+  let plan = emptyPlan();
+  let revision = 0, savedText;
+  let draft = null;
+  let activeSiteId = null;
+
+  const h = (tag, attrs, ...kids) => {
+    const n = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (k === "text") n.textContent = v;
+      else if (k === "value") n.value = v;
+      else if (k === "hidden") n.hidden = !!v;
+      else if (k === "readonly") n.readOnly = !!v;
+      else if (k === "className" || k === "class") n.className = v;
+      else if (k.startsWith("on") && typeof v === "function") n[k] = v;
+      else if (v !== undefined && v !== null) n.setAttribute(k, v);
+    }
+    for (const c of kids) if (c != null) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+    return n;
+  };
+  const newId = (p) => p + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const readRevision = () => {
+    try {
+      return NM.readRevision(localStorage);
+    } catch { return 0; }
+  };
+  const readStore = () => {
+    try {
+      const text = localStorage.getItem(KEY);
+      const o = JSON.parse(text ?? "{}");
+      if (text !== null && (o.version !== 1 || ![o.sites, o.routes, o.chain, o.ships ?? []].every(Array.isArray)))
+        throw new Error("Unsupported fleet plan");
+      savedText = text;
+      return {
+        version: 1,
+        sites: Array.isArray(o.sites) ? o.sites : [],
+        routes: Array.isArray(o.routes) ? o.routes : [],
+        chain: Array.isArray(o.chain) ? o.chain : [],
+        ships: Array.isArray(o.ships) ? o.ships : [],
+      };
+    } catch { savedText = undefined; return emptyPlan(); }
+  };
+  const emitPlan = () => window.dispatchEvent(new CustomEvent("atlas:plan", {
+    detail: { version: 1, sites: plan.sites, routes: plan.routes, chain: plan.chain, ships: plan.ships, revision },
+  }));
+  // The fleet API always stores the legacy v1 shape, even when a verified v2
+  // bundle was unpacked. A revision token lets the workbench refuse to write a
+  // stale snapshot over newer data from another tab.
+  const savePlan = (next, expectedRevision, bundle) => {
+    if (savedText === undefined) throw new Error("Cannot overwrite unreadable fleet data.");
+    const cur = plan;
+    const merged = {
+      version: 1,
+      sites: Array.isArray(next?.sites) ? next.sites : cur.sites,
+      routes: Array.isArray(next?.routes) ? next.routes : cur.routes,
+      chain: Array.isArray(next?.chain) ? next.chain : cur.chain,
+      ships: Array.isArray(next?.ships) ? next.ships : cur.ships,
+    };
+    const context = bundle === undefined
+      ? window.AtlasScenarios?.draftFor(window.AtlasFleetTools?.getSource(), merged)
+      : bundle;
+    revision = NM.commitPlan(localStorage, merged, expectedRevision ?? revision, savedText, context);
+    savedText = JSON.stringify(merged);
+    plan = merged;
+    emitPlan();
+    return plan;
+  };
+  const defaultSite = (over = {}) => {
+    const body = over.body || "Earth", p = NM.profiles.Human;
+    return {
+      id: over.id || newId("site"),
+      name: over.name || (body === "Custom" ? (over.custom || "Fixed Point") : body + " Station"),
+      kind: over.kind || "Station",
+      body,
+      custom: over.custom || "",
+      point: over.point ? over.point.slice() : undefined,
+      alt: over.alt ?? (body === "Custom" ? 1 : 200),
+      dry: over.dry ?? 1000,
+      days: over.days ?? 30,
+      profile: over.profile || "Human",
+      count: over.count ?? 1,
+      unit: over.unit ?? p.unit,
+      support: over.support ?? p.support,
+      daily: over.daily ?? p.daily,
+    };
+  };
+  const siteErr = (s) => {
+    if (!s || typeof s.name !== "string" || !s.name.trim()) return "Site name required.";
+    if (!["Station", "Base"].includes(s.kind)) return "Choose Station or Base.";
+    if (!NM.profiles[s.profile]) return "Choose a profile.";
+    if (!NM.manifest(s, s.days)) return "Check count, dry mass, days and mass fields.";
+    if (s.body === "Custom") {
+      if (!s.custom || !s.custom.trim()) return "Custom body name required.";
+      if (!Array.isArray(s.point) || s.point.length !== 3 || !s.point.every(Number.isFinite)) return "Point must be [x,y,z] AU.";
+      return "";
+    }
+    return NM.siteError(s);
+  };
+
+  function ensurePanel() {
+    let panel = document.getElementById("fleetPanel");
+    if (!panel) { panel = h("div", { id: "fleetPanel", hidden: true }); document.body.append(panel); }
+    panel.style.overflowY = "auto";
+    panel.style.webkitOverflowScrolling = "touch";
+    panel.style.maxHeight = "100vh";
+    if (!panel.childElementCount) {
+      panel.append(
+        h("div", { className: "fleet-head" },
+          h("strong", { id: "fleetTitle", text: "Fleet" }),
+          h("button", { type: "button", id: "fleetClose", text: "×" })
+        ),
+        h("label", { className: "fleet-field" }, h("span", { text: "Saved site" }), h("select", { id: "fleetSaved" })),
+        h("div", { id: "fleetForm" }),
+        h("div", { id: "fleetShips" }),
+        h("div", { id: "fleetTotal" }),
+        h("div", { id: "fleetRoutesWrap" })
+      );
+      $("#fleetSaved").addEventListener("change", (e) => { if (e.target.value) showSite(e.target.value); });
+    }
+    return panel;
+  }
+  let infoWasHidden = null;
+  const openPanel = () => {
+    const p = ensurePanel();
+    const info = document.getElementById("info");
+    if (info) {
+      if (infoWasHidden === null) infoWasHidden = !!info.hidden;
+      info.hidden = true;
+    }
+    p.hidden = false;
+  };
+  const closePanel = () => {
+    const p = document.getElementById("fleetPanel");
+    if (p) p.hidden = true;
+    const info = document.getElementById("info");
+    if (info) info.hidden = infoWasHidden === true;
+    infoWasHidden = null;
+  };
+
+  function renderForm(form) {
+    form.replaceChildren();
+    if (!draft) return;
+    const grid = h("div", { className: "fleet-grid" });
+    const add = (key, label, type, opts) => {
+      let inp;
+      if (type === "select") {
+        inp = h("select", { "data-name": key });
+        (opts || []).forEach(o => inp.append(h("option", { value: o, text: o })));
+        inp.value = draft[key] ?? "";
+      } else {
+        inp = h("input", { type, "data-name": key });
+        if (type === "number") inp.step = "any";
+        inp.value = draft[key] ?? "";
+      }
+      grid.append(h("label", { className: "fleet-field" }, h("span", { text: label }), inp));
+      return inp;
+    };
+    add("name", "Name", "text");
+    add("kind", "Kind", "select", ["Station", "Base"]);
+    if (draft.body === "Custom") {
+      add("custom", "Custom body", "text");
+      const pt = draft.point || [0, 0, 0];
+      ["x", "y", "z"].forEach((k, i) => {
+        const inp = h("input", { type: "number", step: "any", "data-name": "point." + k });
+        inp.value = pt[i];
+        grid.append(h("label", { className: "fleet-field" }, h("span", { text: k.toUpperCase() + " AU" }), inp));
+      });
+    } else {
+      grid.append(h("label", { className: "fleet-field" }, h("span", { text: "Body" }), h("input", { type: "text", readonly: true, value: draft.body })));
+    }
+    add("alt", "Altitude km", "number");
+    add("dry", "Dry mass kg", "number");
+    add("days", "Days", "number");
+    add("profile", "Profile", "select", Object.keys(NM.profiles));
+    add("count", "Count", "number");
+    add("unit", "Unit kg", "number");
+    add("support", "Support kg", "number");
+    add("daily", "Daily kg", "number");
+    const profileSel = form.querySelector('[data-name="profile"]');
+    if (profileSel) profileSel.addEventListener("change", () => {
+      const p = NM.profiles[profileSel.value];
+      if (!p) return;
+      ["unit", "support", "daily"].forEach((k) => {
+        const inp = form.querySelector(`[data-name="${k}"]`);
+        if (!inp) return;
+        const v = Number(p[k]);
+        inp.value = Number.isFinite(v) ? v : 0;
+        draft[k] = Number(inp.value);
+      });
+    });
+    const kindSel = form.querySelector('[data-name="kind"]');
+    const altInp = form.querySelector('[data-name="alt"]');
+    if (kindSel && altInp) kindSel.addEventListener("change", () => {
+      if (kindSel.value === "Base") altInp.value = 0;
+      else if (Number(altInp.value) === 0) altInp.value = 400;
+    });
+    form.append(grid, h("button", { type: "button", text: activeSiteId ? "Update site" : "Add site", onclick: saveDraft }));
+  }
+  function readSiteForm() {
+    const form = document.getElementById("fleetForm");
+    const val = (n) => form.querySelector(`[data-name="${n}"]`)?.value;
+    const num = (n) => parseFloat(val(n));
+    const s = {
+      ...draft,
+      name: (val("name") || "").trim(),
+      kind: val("kind"),
+      dry: num("dry"),
+      days: num("days"),
+      profile: val("profile"),
+      count: parseInt(val("count"), 10),
+      unit: num("unit"),
+      support: num("support"),
+      daily: num("daily"),
+    };
+    if (draft.body === "Custom") {
+      s.body = "Custom";
+      s.custom = (val("custom") || "").trim();
+      s.point = [num("point.x"), num("point.y"), num("point.z")];
+      s.alt = num("alt") || 1;
+    } else {
+      s.body = draft.body;
+      s.custom = "";
+      delete s.point;
+      s.alt = num("alt");
+    }
+    if (s.kind === "Base") s.alt = 0;
+    if (!s.id) s.id = newId("site");
+    return s;
+  }
+  // The tab can receive a newer plan while this editor is open.
+  let draftRevision;
+  function commitDraft(change) {
+    try {
+      savePlan({ ...plan, ...change }, draftRevision);
+      draftRevision = revision;
+      return true;
+    } catch (error) {
+      alert("Save failed. " + error.message);
+      return false;
+    }
+  }
+  function saveDraft() {
+    const s = readSiteForm();
+    const err = siteErr(s);
+    if (err) return alert(err);
+    const i = plan.sites.findIndex(x => x.id === s.id);
+    const sites = plan.sites.slice();
+    if (i >= 0) sites[i] = s; else sites.push(s);
+    if (!commitDraft({ sites })) return;
+    activeSiteId = s.id;
+    draft = { ...s };
+    renderPanel();
+  }
+
+  function renderShips(box) {
+    box.replaceChildren();
+    if (!activeSiteId) { box.append(h("div", { text: "Save the site before adding ships." })); return; }
+    const list = plan.ships.filter(s => s.siteId === activeSiteId);
+    if (list.length) {
+      box.append(h("strong", { text: "Ships" }));
+      list.forEach(sh => {
+        box.append(h("div", { className: "fleet-ship" },
+          h("span", { text: `${sh.name} × ${sh.count} (${sh.profile}) dry ${sh.dry} kg, crew ${sh.crew ?? 0}` }),
+          h("button", { type: "button", text: "Remove", onclick: () => {
+            if (!commitDraft({ ships: plan.ships.filter(x => x.id !== sh.id) })) return;
+            renderPanel();
+          } })
+        ));
+      });
+    }
+    const name = h("input", { type: "text", placeholder: "Ship group name" });
+    const count = h("input", { type: "number", min: "0", step: "1", value: "1" });
+    const dry = h("input", { type: "number", min: "0", step: "any", value: "1000" });
+    const crew = h("input", { type: "number", min: "0", step: "1", value: "1" });
+    const profile = h("select");
+    Object.keys(NM.profiles).forEach(p => profile.append(h("option", { value: p, text: p })));
+    box.append(h("div", { className: "fleet-ship-form" },
+      h("label", { text: "Name" }), name,
+      h("label", { text: "Qty" }), count,
+      h("label", { text: "Dry kg" }), dry,
+      h("label", { text: "Crew" }), crew,
+      h("label", { text: "Profile" }), profile,
+      h("button", { type: "button", text: "Add ship", onclick: () => {
+        const sh = {
+          id: newId("ship"), siteId: activeSiteId,
+          name: (name.value || "").trim() || "Ship",
+          count: parseInt(count.value, 10),
+          dry: parseFloat(dry.value),
+          profile: profile.value,
+          crew: parseInt(crew.value, 10),
+        };
+        if (!Number.isSafeInteger(sh.count) || sh.count < 0 || !Number.isFinite(sh.dry) || sh.dry < 0 || !Number.isSafeInteger(sh.crew) || sh.crew < 0) return alert("Check ship count, crew and dry mass.");
+        if (!commitDraft({ ships: [...plan.ships, sh] })) return;
+        renderPanel();
+      } })
+    ));
+  }
+
+  function renderTotal(box) {
+    if (!activeSiteId) { box.textContent = ""; return; }
+    const site = plan.sites.find(x => x.id === activeSiteId);
+    if (!site) { box.textContent = ""; return; }
+    const m = NM.manifest(site, site.days);
+    const shipMass = plan.ships.filter(s => s.siteId === site.id).reduce((a, s) => {
+      const prof = NM.profiles[s.profile] || {};
+      const count = Number(s.count);
+      const dry = Number(s.dry);
+      const crew = Number(s.crew ?? 0);
+      const unit = Number(prof.unit ?? 0);
+      const support = Number(prof.support ?? 0);
+      if (![count, dry, crew, unit, support].every(Number.isFinite) || count < 0 || dry < 0 || crew < 0 || unit < 0 || support < 0) return a;
+      return a + (dry + crew * (unit + support)) * count;
+    }, 0);
+    const base = m ? Number(m.total) : 0;
+    const total = (Number.isFinite(base) ? base : 0) + shipMass;
+    box.textContent = "Total mass at site: " + (Number.isFinite(total) ? total.toLocaleString() : "?") + " kg";
+  }
+
+  function renderPanel() {
+    const panel = ensurePanel();
+    if (!panel || !draft) return;
+    const saved = $("#fleetSaved");
+    saved.replaceChildren(h("option", { value: "", text: "New site..." }));
+    plan.sites.forEach(s => saved.append(h("option", { value: s.id, text: s.name + " (" + (s.body === "Custom" ? s.custom : s.body) + ")" })));
+    saved.value = activeSiteId || "";
+    $("#fleetTitle").textContent = (activeSiteId ? "Edit " : "New ") + draft.name;
+    renderForm($("#fleetForm"));
+    renderShips($("#fleetShips"));
+    renderTotal($("#fleetTotal"));
+    const wrap = $("#fleetRoutesWrap");
+    wrap.replaceChildren();
+    if (activeSiteId && plan.ships.some(s => s.siteId === activeSiteId)) {
+      wrap.append(h("div", { id: "fleetRoutes", className: "fleet-routes" }));
+      queueMicrotask(() => window.dispatchEvent(new CustomEvent("atlas:routes", { detail: { siteId: activeSiteId, revision: draftRevision } })));
+    }
+    openPanel();
+  }
+
+  function openForBody(body) {
+    activeSiteId = null;
+    draftRevision = revision;
+    draft = defaultSite({ body });
+    renderPanel();
+  }
+  function openForPoint(point) {
+    if (!Array.isArray(point) || point.length !== 3) return;
+    const pt = point.map(Number);
+    if (!pt.every(Number.isFinite)) return;
+    activeSiteId = null;
+    draftRevision = revision;
+    draft = defaultSite({ body: "Custom", kind: "Station", custom: "Waypoint", name: "Waypoint", point: pt, alt: 1 });
+    renderPanel();
+  }
+  function showSite(siteId) {
+    const s = plan.sites.find(x => x.id === siteId);
+    if (!s) return;
+    activeSiteId = s.id;
+    draftRevision = revision;
+    draft = { ...s };
+    renderPanel();
+  }
+
+  window.addEventListener("atlas:pick", (e) => {
+    const d = e.detail || {};
+    if (d.siteId) return showSite(d.siteId);
+    if (d.body) return openForBody(d.body);
+    if (Array.isArray(d.point) && d.point.length === 3) return openForPoint(d.point);
+  });
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#fleetOpen")) {
+      if (draft) return renderPanel();
+      const target = document.getElementById("target")?.value?.trim();
+      if (target) {
+        const site = plan.sites.find(s => s.name === target || s.id === target);
+        if (site) return showSite(site.id);
+        if (NM.bodies[target]) return openForBody(target);
+      }
+      return openForBody("Earth");
+    }
+    if (e.target.closest("#fleetClose")) closePanel();
+  });
+  window.addEventListener("atlas:request-plan", emitPlan);
+  const handleHash = () => {
+    if (location.hash !== "#fleet") return;
+    if (draft) return renderPanel();
+    const target = document.getElementById("target")?.value?.trim();
+    if (target && NM.bodies[target]) return openForBody(target);
+    if (plan.sites.length) return showSite(plan.sites[0].id);
+    openForBody("Earth");
+  };
+  window.addEventListener("hashchange", handleHash);
+  window.addEventListener("storage", (event) => {
+    if (event.key !== null && event.key !== KEY && event.key !== REV_KEY) return;
+    plan = readStore();
+    revision = readRevision();
+    emitPlan();
+  });
+
+  plan = readStore();
+  revision = readRevision();
+  ensurePanel();
+  window.atlasFleet = {
+    getPlan: () => plan,
+    save: (next) => savePlan(next),
+    saveChecked: (next, expectedRevision, bundle) => savePlan(next, expectedRevision, bundle),
+    getRevision: () => revision,
+    show: (siteId) => showSite(siteId),
+  };
+  queueMicrotask(() => { emitPlan(); handleHash(); });
+})();
+;(() => {
+"use strict";
+const NM = window.NetworkModel || (typeof NetworkModel !== 'undefined' ? NetworkModel : null);
+if (!NM) return;
+const fleet = window.atlasFleet;
+if (!fleet || typeof fleet.getPlan !== 'function') return;
+
+function h(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (k === 'text') n.textContent = v;
+    else if (k === 'className') n.className = v;
+    else if (k === 'value') n.value = v;
+    else if (k === 'on') for (const [ev, fn] of Object.entries(v)) n.addEventListener(ev, fn);
+    else n.setAttribute(k, v);
+  }
+  for (const c of kids) if (c != null) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return n;
+}
+
+function render(siteId, expectedRevision) {
+  const container = document.getElementById('fleetRoutes');
+  if (!container) return;
+  const plan = fleet.getPlan();
+  if (!plan || !Array.isArray(plan.sites)) return;
+  const site = plan.sites.find(s => s && s.id === siteId);
+  container.textContent = '';
+  if (!site) { container.append(h('p', { text: 'Unknown site.' })); return; }
+  container.append(h('h3', { text: `Plan flight from ${site.name || site.id}` }));
+
+  const ships = (plan.ships || []).filter(s => s && s.siteId === siteId && s.count > 0);
+  const dests = plan.sites.filter(s => s && s.id !== siteId);
+  if (!ships.length) { container.append(h('p', { text: 'No ships stationed here.' })); return; }
+  if (!dests.length) { container.append(h('p', { text: 'No destinations available.' })); return; }
+
+  const shipSel = h('select');
+  ships.forEach(s => shipSel.append(h('option', { value: s.id, text: `${s.name || s.id} (${s.count} available)` })));
+  const destSel = h('select');
+  dests.forEach(s => destSel.append(h('option', { value: s.id, text: s.name || s.id })));
+  const cargo = h('input', { type: 'number', min: '0', step: '1', value: '0' });
+  const isp = h('input', { type: 'number', min: '1', step: '1', value: '450' });
+  const mode = h('select');
+  mode.append(h('option', { value: 'Auto', text: 'Auto' }), h('option', { value: 'Manual', text: 'Manual' }));
+  const dv = h('input', { type: 'number', min: '0', step: '0.001', value: '0' });
+  const days = h('input', { type: 'number', min: '0.001', step: '0.1', value: '1' });
+  const est = h('div', { className: 'atlas-estimate' });
+  const err = h('div', { className: 'atlas-error', style: 'color:red' });
+  const save = h('button', { type: 'button', text: 'Save flight' });
+
+  function lbl(text, ctl) { const l = h('label'); l.append(document.createTextNode(text + ' '), ctl); return l; }
+
+  const form = h('div', { className: 'atlas-route-form' });
+  form.append(
+    lbl('Ship', shipSel), lbl('Destination', destSel), lbl('Cargo (kg)', cargo),
+    lbl('ISP (s)', isp), lbl('Mode', mode), lbl('Delta-v (km/s)', dv),
+    lbl('Days', days), est, err, save
+  );
+  container.append(form);
+
+  const existing = (plan.routes || []).filter(r => r && r.from === siteId);
+  const sec = h('section');
+  sec.append(h('h4', { text: `Existing routes from ${site.name || site.id}` }));
+  if (existing.length) {
+    const ul = h('ul');
+    existing.forEach(r => {
+      const to = plan.sites.find(s => s && s.id === r.to);
+      ul.append(h('li', { text: `${r.name || r.id} → ${to ? (to.name || to.id) : r.to} (${r.mode}, ${Number(r.days).toFixed(1)} d, ${Number(r.dv).toFixed(2)} km/s)` }));
+    });
+    sec.append(ul);
+  } else sec.append(h('p', { text: 'No saved routes from this site.' }));
+  container.append(sec);
+
+  function buildRoute() {
+    const ship = plan.ships.find(s => s && s.id === shipSel.value);
+    const dest = plan.sites.find(s => s && s.id === destSel.value);
+    if (!ship || !dest) return null;
+    const prof = NM.profiles[ship.profile] || { unit: 0, support: 0, daily: 0 };
+    return {
+      id: 'route-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+      name: `${ship.name || ship.id} → ${dest.name || dest.id}`,
+      from: siteId, to: dest.id,
+      mode: mode.value, days: Number(days.value), dv: Number(dv.value),
+      isp: Number(isp.value), cargo: Number(cargo.value), share: 0,
+      dry: Number(ship.dry) || 0, profile: ship.profile,
+      count: Number(ship.crew) || 0, unit: prof.unit, support: prof.support, daily: prof.daily
+    };
+  }
+
+  function updateEstimate() {
+    const route = buildRoute();
+    if (!route) { est.textContent = ''; err.textContent = 'Select a ship and destination.'; save.disabled = true; return; }
+    const res = NM.budget(route, plan.sites);
+    if (!res || typeof res === 'string') {
+      est.textContent = '';
+      err.textContent = typeof res === 'string' ? res : (NM.routeError(route, plan.sites) || 'Check the route inputs.');
+      save.disabled = true;
+    }
+    else {
+      err.textContent = '';
+      est.textContent = `Time: ${res.days.toFixed(2)} days | Propellant: ${res.fuel.toFixed(1)} kg | Departure mass: ${res.wet.toFixed(1)} kg | Delta-v: ${res.dv.toFixed(3)} km/s`;
+      save.disabled = false;
+    }
+  }
+
+  function updateAuto() {
+    const auto = mode.value === 'Auto';
+    dv.disabled = auto; days.disabled = auto;
+    if (auto) {
+      const ship = plan.ships.find(s => s && s.id === shipSel.value);
+      const dest = plan.sites.find(s => s && s.id === destSel.value);
+      if (ship && dest && site) {
+        const e = NM.estimate(site, dest);
+        if (e) { dv.value = e.dv.toFixed(3); days.value = e.days.toFixed(3); }
+        else { dv.value = '0'; days.value = '1'; }
+      }
+    }
+    updateEstimate();
+  }
+
+  shipSel.addEventListener('change', updateAuto);
+  destSel.addEventListener('change', updateAuto);
+  mode.addEventListener('change', updateAuto);
+  [cargo, isp, dv, days].forEach(i => i.addEventListener('input', updateEstimate));
+
+  save.addEventListener('click', () => {
+    const route = buildRoute();
+    if (!route) return;
+    const e = NM.routeError(route, plan.sites);
+    if (e) { err.textContent = e; return; }
+    const nextPlan = { ...plan, routes: [...(plan.routes || []), route] };
+    try {
+      fleet.saveChecked(nextPlan, expectedRevision);
+      fleet.show(siteId);
+    } catch (error) {
+      err.textContent = 'Save failed: ' + error.message;
+    }
+  });
+
+  updateAuto();
+}
+
+window.addEventListener('atlas:routes', e => {
+  const siteId = e && e.detail && e.detail.siteId;
+  if (siteId) render(siteId, e.detail.revision);
+});
+})();

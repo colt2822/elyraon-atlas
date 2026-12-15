@@ -4,7 +4,14 @@ const form = $("setup"),
   canvas = $("space"),
   ctx = canvas.getContext("2d"),
   slider = $("timeline");
-const names = { A: "α Centauri A", B: "α Centauri B", P: "Proxima Centauri" };
+const names = {
+  A: "α Centauri A",
+  A21: "α Centauri A · Akeson 2021",
+  B: "α Centauri B",
+  P: "Proxima Centauri",
+};
+const starName = (k) =>
+  names[k] ?? names[String(k ?? "").toUpperCase()] ?? String(k ?? "Unknown");
 const fields = [
   ["speed", "Cruise · % c", 4.6, 0.2, 20],
   ["payload", "Payload · g", 1, 0.01, 100000],
@@ -151,7 +158,7 @@ function draw() {
     sun(w * 0.13, y, 13);
     sun(w * 0.87, y, 19);
     label(w * 0.13, y - 35, "SOL");
-    label(w * 0.84, y - 35, names[p.star].toUpperCase());
+    label(w * 0.84, y - 35, starName(p.star).toUpperCase());
     label(w / 2, y + 73, "LIGHT YEARS");
     probe(x, y, 0);
     values = [
@@ -241,6 +248,109 @@ function view(isCruise) {
   );
   draw();
 }
+function exact(v, d = 3) {
+  return v == null ? "—" : Number(v).toFixed(d);
+}
+function unitFor(key) {
+  if (/_percent$|probability|probability_percent/.test(key)) return " %";
+  if (/_pct$/.test(key)) return " % c";
+  if (/_km_s$/.test(key)) return " km/s";
+  if (/_s$/.test(key)) return " s";
+  if (/_days?$/.test(key)) return " days";
+  if (/_years?$/.test(key)) return " years";
+  if (/_K$/.test(key)) return " K";
+  if (/_R$|_sun$|radius/.test(key)) return " R★";
+  if (/_AU$/.test(key)) return " AU";
+  if (/_g$/.test(key)) return " g";
+  if (/_m_s2$|acceleration/.test(key)) return " m/s²";
+  return "";
+}
+function compactValue(key, value) {
+  if (value == null) return "UNTESTED";
+  if (Array.isArray(value)) {
+    if (value.length === 2 && value.every((v) => typeof v === "number"))
+      return value.map((v) => fmt(v, 6) + unitFor(key)).join(" to ");
+    return value.map((v) => compactValue(key, v)).join(", ");
+  }
+  if (typeof value === "object") {
+    return Object.entries(value)
+      .filter(([, v]) => v != null)
+      .map(([k, v]) => k.replace(/_/g, " ") + " " + compactValue(k, v))
+      .join(" · ");
+  }
+  if (typeof value === "number")
+    return fmt(value, Math.abs(value) < 1 ? 6 : 4) + unitFor(key);
+  return String(value);
+}
+function windowText(value, historical) {
+  if (historical || value == null) return "UNTESTED";
+  return compactValue("window", value);
+}
+const axisNames = {
+  numerical: "Numerical",
+  model_validity: "Model validity",
+  engineering: "Engineering",
+  claim: "Claim",
+};
+function axesLine(verdicts, historical) {
+  return Object.entries(axisNames)
+    .map(
+      ([key, name]) =>
+        name + ": " + (historical ? "UNTESTED" : verdicts?.[key] || "UNTESTED"),
+    )
+    .join(" · ");
+}
+const M13_PARAMS = Object.freeze({
+  star: "a",
+  drive: "sail",
+  area: 100000,
+  density: 0.85,
+  pitch: 40,
+  exponent: 10,
+  absorption: 100,
+  emissivity: 0.8,
+  limit: 450,
+  payload: 1,
+  speed: 4.365173083222335,
+  offset: 1.0129121632256204,
+});
+// Tolerances mirror the saved UI rounding (six decimals for speed and offset).
+function m13Number(value) {
+  if (typeof value === "number") return value;
+  if (typeof value !== "string") return NaN;
+  const trimmed = value.trim();
+  return trimmed === "" ? NaN : Number(trimmed);
+}
+function m13Text(params, key) {
+  const value = params[key];
+  return typeof value === "string" ? value.trim().toLowerCase() : "";
+}
+function m13Close(params, key) {
+  const want = M13_PARAMS[key];
+  const got = m13Number(params[key]);
+  if (!Number.isFinite(got)) return false;
+  const uiRounding = key === "speed" || key === "offset" ? 5e-7 : 5e-13;
+  return Math.abs(got - want) <= Math.max(uiRounding, Math.abs(want) * 1e-12);
+}
+function mission13Params(params) {
+  if (!params || typeof params !== "object") return false;
+  const star = m13Text(params, "star");
+  if (star !== "a" && star !== "alpha" && star !== "alpha centauri a") return false;
+  const drive = m13Text(params, "drive") || m13Text(params, "propulsion");
+  if (drive !== "sail") return false;
+  return [
+    "area",
+    "density",
+    "pitch",
+    "exponent",
+    "absorption",
+    "emissivity",
+    "limit",
+    "payload",
+    "speed",
+    "offset",
+  ].every((key) => m13Close(params, key));
+}
 function show(r) {
   data = r;
   const p = r.params,
@@ -249,68 +359,30 @@ function show(r) {
     b = r.benchmark;
   form.elements.exponent.value = 0;
   const lab = r.research;
-  $("evidence").hidden = !lab;
-  if (lab) {
-    const cases = lab.cases,
-      fast = lab.fastest;
-    put(
-      "pass",
-      cases.filter((c) => c.check.passed).length +
-        " / " +
-        cases.length +
-        " simulated captures · " +
-        fmt(r.years, 4) +
-        " years",
+  const model = typeof r.model === "string" ? r.model : null;
+  const tag = model ? model.trim().toLowerCase() : null;
+  // legacy-v4 is a superseded snapshot and is always historical, never current.
+  const legacy = tag === "legacy-v4";
+  const historical = !tag || legacy;
+  const bound = e.status === "bound energy" || e.status === "bound";
+  // Mission 13 is identified by its model tag plus the complete saved parameter
+  // set, never by a single output number such as an outbound speed.
+  const current = tag === "relativistic-v1" && mission13Params(p);
+  const verdicts = !historical && r.evidence?.verdicts ? r.evidence.verdicts : null;
+  const window = windowText(!historical && r.evidence?.window, historical);
+  const probability = windowText(
+    !historical && (r.evidence?.probability ?? r.evidence?.capture_probability),
+    historical,
+  );
+  if (p.star != null) {
+    const hit = [...form.elements.star.options].find(
+      (o) => o.value.toLowerCase() === String(p.star).trim().toLowerCase(),
     );
-    put(
-      "margin",
-      "Across the test grid, minimum clearance was " +
-        fmt(Math.min(...cases.map((c) => c.closest)), 5) +
-        " R★ and longest cruise plus encounter was " +
-        fmt(Math.max(...cases.map((c) => c.captureYears)), 4) +
-        " years. Nominal polar integration closed the orbit within " +
-        fmt(lab.check.closureMeters, 3) +
-        " m.",
-    );
-    put(
-      "fast",
-      "Fastest nominal cruise in the search was " +
-        fmt(fast.years, 4) +
-        " years. " +
-        fast.perturbations.filter((c) => c.status !== "bound energy").length +
-        " of " +
-        fast.perturbations.length +
-        " separate perturbations failed. The displayed mission uses a less sensitive profile.",
-    );
-    put(
-      "method",
-      lab.trials.length +
-        " reverse trajectories. A " +
-        p.pitch +
-        "° cap and exponent " +
-        p.exponent +
-        " were chosen after exploratory tests. Independent polar integration checks the Cartesian replay. Grid varies offset by ±0.001 R★, speed by ±0.001 percentage points of c and pitch by ±0.1°. These are selected synthetic cases, not flight tolerances. No stellar motion, optical Doppler correction, steering rate or structural limits.",
-    );
-    $("cases").replaceChildren(
-      ...cases.map((c) => {
-        const d = document.createElement("div");
-        d.textContent =
-          c.params.speed.toFixed(6) +
-          "% c · " +
-          c.params.offset.toFixed(6) +
-          " R★ · " +
-          c.params.pitch.toFixed(1) +
-          "° → " +
-          c.closest.toFixed(5) +
-          " R★ · " +
-          (c.check.passed ? "PASS" : "FAIL");
-        return d;
-      }),
-    );
+    if (hit) p.star = hit.value;
   }
   for (const k in p) form.elements[k].value = p[k];
   $("download").href = "/missions/" + r.id;
-  put("target", names[p.star] + "  /  " + String(r.id).padStart(3, "0"));
+  put("target", starName(p.star) + "  /  " + String(r.id).padStart(3, "0"));
   put("years", fmt(r.years, 2) + " Earth years");
   put(
     "cruise",
@@ -329,15 +401,27 @@ function show(r) {
     e.energyRatio < 0 ? Math.min(e.closest, e.gravityPeriapsis) : e.closest;
   put(
     "verdict",
-    lab
-      ? "Verified in model"
-      : e.status === "bound energy" && minimum < 5
-        ? "Clearance violation"
-        : e.status,
+    historical && lab
+      ? "Historical · UNTESTED"
+      : current
+        ? e.status
+        : bound
+          ? "Simulated only"
+          : e.status,
   );
   put(
     "arrival",
-    "Closest approach " +
+    (!historical
+      ? "Model " +
+        (model ?? "unstated") +
+        " · catalog " +
+        (r.catalog == null ? "UNTESTED" : compactValue("catalog", r.catalog)) +
+        ". "
+      : "") +
+      (historical ? "Preserved archive · untested. " : "") +
+      "Encounter " +
+      e.status +
+      ". Closest approach " +
       fmt(minimum, 4) +
       " R★. " +
       (e.energyRatio < 0
@@ -346,8 +430,9 @@ function show(r) {
       (e.periodDays ? "Period " + fmt(e.periodDays, 4) + " days. " : "") +
       (r.radial ? "Peak " + fmt(e.temperature) + " K. " : "") +
       (e.exit !== null
-        ? "Outbound speed at infinity " + fmt(e.exit) + " km/s. "
+        ? "Outbound speed at infinity " + exact(e.exit) + " km/s. "
         : "") +
+      (current ? "The full simulated path, including the outbound flyby leg, is drawn. " : "") +
       (p.speed >= 5 ? "High speed makes Newtonian braking approximate." : ""),
   );
   $("apply").hidden =
@@ -360,33 +445,32 @@ function show(r) {
         : fmt(s.best.exit) + " km/s"
       : s
         ? "No verified match"
-        : r.radial
-          ? "Ready"
-          : "Coast only",
+        : current
+          ? "Re-evaluated · simulated"
+          : r.radial
+            ? "Ready"
+            : "Coast only",
   );
   put(
     "search",
-    s?.best
-      ? s.screened +
-          " passed screening. Rechecked " +
-          s.checked +
-          " finalists. Selected offset " +
-          fmt(s.best.offset, 3) +
-          " R★ and pitch " +
-          fmt(s.best.pitch, 3) +
-          "°. " +
-          (s.best.exit === null
-            ? "Bound energy, no escape speed."
-            : "Lowest verified exit speed among finalists.")
-      : "Minimize outbound energy at fixed cruise speed and sail mass, staying at least 5 R★ away and within the heat limit.",
+    current
+      ? "Live re-evaluation with relativistic light pressure. The result, path, capture window and probability are simulated only; no verification or 27/27 claim is made. The four evidence axes are shown separately below."
+      : lab
+        ? "Archived Mission 001 is historical. Its 27-case grid was not re-run and is not a current verification; all four evidence axes remain UNTESTED."
+        : s?.best
+          ? s.screened +
+            " passed screening. Rechecked " +
+            s.checked +
+            " finalists. Selected offset " +
+            fmt(s.best.offset, 3) +
+            " R★ and pitch " +
+            fmt(s.best.pitch, 3) +
+            "°. " +
+            (s.best.exit === null
+              ? "Bound energy, no escape speed."
+              : "Lowest verified exit speed among finalists.")
+          : "Minimize outbound energy at fixed cruise speed and sail mass, staying at least 5 R★ away and within the heat limit.",
   );
-  if (lab) {
-    put("score", "27 / 27 passed");
-    put(
-      "search",
-      "Independent checks passed for the selected approach. See Mission 001 below for the clearance margin and faster rejected alternative.",
-    );
-  }
   if (s?.best && $("apply").hidden) {
     put("score", "Archived failure");
     put(
@@ -394,6 +478,96 @@ function show(r) {
       "The saved orbit crosses the clearance limit. Rerun with the updated optimizer.",
     );
   }
+  $("evidence").hidden = false;
+  put(
+    "evidenceTitle",
+    current
+      ? "Mission 13 re-evaluation · relativistic-v1"
+      : historical && lab
+        ? "Archived Mission 001 · historical · UNTESTED"
+        : historical
+          ? "Archived mission · historical · UNTESTED"
+          : "Model assessment · simulated",
+  );
+  put(
+    "pass",
+    historical && lab
+      ? "Historical record · UNTESTED"
+      : current
+        ? (e.status === "flyby" ? "Flyby" : e.status) + " · simulated"
+        : bound
+          ? "Bound · simulated only"
+          : e.status + " · simulated",
+  );
+  put(
+    "margin",
+    (historical
+      ? "Archived data are historical and have not been re-verified."
+      : bound
+        ? "Bound result is simulated only, not a verified capture."
+        : "Result is a simulation, not a verification.") +
+      " " +
+      axesLine(verdicts, historical) +
+      ". Capture window: " +
+      window +
+      ". Probability: " +
+      probability +
+      ".",
+  );
+  put(
+    "window",
+    "Window: " +
+      window +
+      " · Probability: " +
+      probability +
+      (historical
+        ? " · historical data are UNTESTED and were not rewritten."
+        : " · unavailable axes read UNTESTED, never a pass."),
+  );
+  put(
+    "fast",
+    current
+      ? "Re-evaluation entered at " +
+        fmt(p.speed, 6) +
+        "% c with offset " +
+        fmt(p.offset, 6) +
+        " R★. The encounter is a " +
+        (e.status || "simulated encounter") +
+        " with outbound speed " +
+        (e.exit != null ? exact(e.exit) : "unavailable") +
+        " km/s; no root research block is attached."
+      : historical && lab
+        ? "Archived legacy stress cases are historical and UNTESTED. Any archived 27 / 27 count is not a current verification."
+        : bound
+          ? "A negative orbital energy alone does not establish a verified capture. Numerical, model-validity, engineering and claim remain separate axes."
+          : "No capture is claimed by this view.",
+  );
+  put(
+    "method",
+    historical && lab
+      ? "Archived data only. The stored grid varied offset, speed and pitch. It was not re-run for this view, and no 27 / 27 verification is claimed. All four axes above remain UNTESTED."
+      : current
+        ? "Live re-evaluation with special-relativistic radiation pressure and Newtonian gravity; heating includes absorbed starlight, stow is instantaneous and other stars are omitted. This is a simulation of the stated model, not an experimental validation. Numerical, model-validity, engineering and claim verdicts stay separate; the capture window and probability are not supplied here."
+        : "This mission carries no current evidence assessment. Numerical, model-validity, engineering and claim all read UNTESTED.",
+  );
+  $("cases").replaceChildren(
+    ...(lab?.cases
+      ? lab.cases.map((c) => {
+          const d = document.createElement("div");
+          d.textContent =
+            "Archived · " +
+            c.params.speed.toFixed(6) +
+            "% c · " +
+            c.params.offset.toFixed(6) +
+            " R★ · " +
+            c.params.pitch.toFixed(1) +
+            "° → " +
+            c.closest.toFixed(5) +
+            " R★ · UNTESTED";
+          return d;
+        })
+      : []),
+  );
   put(
     "baseline",
     "For 0.86 mg/m² at 5 stellar radii, ATLAS estimates " +
@@ -414,7 +588,12 @@ function show(r) {
         : ""),
   );
   view(false);
-  put("status", "Saved locally · #" + r.id);
+  if (current) put("subtitle", "Simulated encounter · outbound flyby path");
+  if (historical) put("subtitle", "Historical archive · untested");
+  put(
+    "status",
+    (historical ? "Archived locally · historical · #" : "Saved locally · #") + r.id,
+  );
 }
 async function api(url, body) {
   const res = await fetch(
@@ -439,7 +618,7 @@ async function run(id, search = false, research = false) {
   put(
     "status",
     research
-      ? "Checking Mission 001…"
+      ? "Re-evaluating Mission 13 · relativistic…"
       : search
         ? "Screening trajectories…"
         : "Loading…",
@@ -456,7 +635,7 @@ async function run(id, search = false, research = false) {
       ...list.map(
         ([n, date, k]) =>
           new Option(
-            "#" + n + " · " + (window.innerWidth < 600 ? k : names[k]),
+            "#" + n + " · " + (window.innerWidth < 600 ? k : starName(k)),
             n,
             false,
             n === r.id,

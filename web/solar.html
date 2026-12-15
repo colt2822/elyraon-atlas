@@ -29,9 +29,20 @@
           /></svg
         ><strong>ATLAS</strong><span class="brand">ELYRAON RESEARCH</span>
         <div class="right">
-          <a href="/">Orbit</a><a href="/discovery">Discovery</a
-          ><a href="/interstellar">Interstellar</a
-          ><a class="researchLink" href="/research">Research</a>
+          <a href="#explore">Explore</a>
+          <a href="#workbench">Plan Earth → Moon</a>
+          <a href="/lab">Lab</a>
+          <button id="fleetOpen" type="button" aria-controls="fleetPanel" aria-expanded="false">Fleet</button>
+          <details class="more-tools">
+            <summary>More tools</summary>
+            <nav aria-label="Specialist tools">
+              <a href="/orbit">Orbit</a>
+              <a href="/network">Network</a>
+              <a href="/discovery">Discovery</a>
+              <a href="/interstellar">Interstellar</a>
+              <a class="researchLink" href="/research">Research</a>
+            </nav>
+          </details>
         </div>
       </div>
     </header>
@@ -48,19 +59,30 @@
         <span>Heliocentric atlas &nbsp; / &nbsp; J2000</span
         ><small role="status" id="status">Loading orbital data…</small>
       </div>
-      <div class="explorer">
+      <div class="explorer" id="explore">
         <section class="stage" aria-label="Orbital map">
           <div class="stagebar">
-            <span>Map · planetary positions</span
+            <span><span id="modeTitle">Universe · 3D</span></span
             ><span class="push">Reference · Ecliptic J2000</span>
+          </div>
+          <div id="navigation">
+            <select id="target" aria-label="Track object"></select>
+            <button id="fly" aria-pressed="false">Free flight</button>
+            <select id="overlay" aria-label="Solar field">
+              <option value="">No field</option>
+              <option value="gravity">Solar gravity</option>
+              <option value="flux">Solar flux</option>
+            </select>
+            <output id="telemetry"></output>
           </div>
           <div id="field">
             <canvas
-              id="map"
+              id="map" tabindex="0"
               aria-label="Planetary positions. Select a body below to inspect it, or drag this map to turn the view."
             ></canvas>
             <div class="over">
               <select id="scale" aria-label="Distance scale">
+                <option value="universe">Universe 3D</option>
                 <option value="compressed">Compressed scale</option>
                 <option value="linear">Linear scale</option>
                 <option value="inner">Inner planets</option></select
@@ -70,7 +92,7 @@
               <button id="plus" aria-label="Zoom in">+</button
               ><button id="minus" aria-label="Zoom out">−</button>
             </div>
-            <div class="hint">Drag to rotate · Bodies enlarged</div>
+            <div class="hint" id="guidance">Drag to rotate · Bodies enlarged · Click a planet, moon or space to open the fleet</div>
             <button
               id="download"
               title="Download position vectors for all nine bodies"
@@ -113,7 +135,147 @@
           </div>
           <div class="static" id="facts"></div>
         </section>
+        <section id="fleetPanel" hidden aria-label="Fleet mission control"></section>
       </div>
+      <section id="workbench" aria-labelledby="workbenchTitle">
+        <div class="workbench-head">
+          <div>
+            <span class="workbench-eyebrow">Mission planner</span>
+            <h2 id="workbenchTitle">Compare mission plans</h2>
+          </div>
+          <p id="workbenchStatus" role="status" aria-live="polite">Loading crew profiles…</p>
+        </div>
+        <div class="workbench-grid">
+          <article class="workbench-card">
+            <h3>1 · Scenario</h3>
+            <p>
+              Send 1,000 kg from a station 400 km above Earth to the lunar surface. Compare two robots with two humans on the same 4,500 kg tug.
+            </p>
+            <button id="loadExample" type="button">
+              Load 400 km Earth → Moon example
+            </button>
+            <label class="workbench-field" for="workbenchRoute">
+              <span>Saved route</span>
+              <select id="workbenchRoute"></select>
+            </label>
+            <p id="workbenchRouteDetail" class="workbench-detail"></p>
+          </article>
+          <article class="workbench-card">
+            <details><summary>Crew profiles and custom inputs</summary>
+            <p id="crewSource">Reading /crew.json…</p>
+            <label class="workbench-field" for="profileFile">
+              <span>Custom profile file (JSON)</span>
+              <input id="profileFile" type="file" accept="application/json,.json" />
+            </label>
+            <div id="profileList" class="workbench-profile-list"></div>
+            </details>
+          </article>
+          <article class="workbench-card workbench-compare-card">
+            <h3>2 · Departure &amp; propellant</h3>
+            <p id="massSummary" aria-live="polite"></p>
+            <p id="compareNote" class="workbench-detail">
+              Select a saved route to compare crew profiles.
+            </p>
+            <div id="workbenchCompare" class="workbench-compare"></div>
+          </article>
+          <article class="workbench-card workbench-transit-card">
+            <h3>3 · Illustrative transit</h3>
+            <label class="workbench-field" for="transitProfile">
+              <span>Transit profile</span>
+              <select id="transitProfile"></select>
+            </label>
+            <canvas
+              id="transitCanvas"
+              aria-label="Illustrative Earth to Moon transit schematic"
+            ></canvas>
+            <label class="workbench-field" for="transitScrub">
+              <span>Transit time (scrub)</span>
+              <input id="transitScrub" type="range" min="0" max="1000" value="0" />
+            </label>
+            <div class="workbench-transit-actions">
+              <button id="transitPlay" type="button">Play transit</button>
+              <output id="transitClock">T+0.0 d</output>
+            </div>
+            <div class="workbench-states">
+              <div id="transitDeparture" class="workbench-state"></div>
+              <div id="transitArrival" class="workbench-state"></div>
+            </div>
+            <p id="transitState" class="workbench-detail" aria-live="polite"></p>
+          </article>
+          <article class="workbench-card">
+            <h3>4 · Save and reopen</h3>
+            <p id="cryptoNote" class="workbench-detail"></p>
+            <button id="exportBundle" type="button">Download scenario</button>
+            <label class="workbench-field" for="bundleFile">
+              <span>Import scenario</span>
+              <input id="bundleFile" type="file" accept="application/json,.json" />
+            </label>
+            <label class="workbench-field" for="forkProfile">
+              <span>Use this profile for all sites, routes and ships</span>
+              <select id="forkProfile"></select>
+            </label>
+            <button id="forkBundle" type="button">Save as new scenario</button>
+            <label class="workbench-field" for="scenarioHistory">Saved scenarios in this browser
+              <select id="scenarioHistory"></select>
+            </label>
+            <button id="reopenScenario" type="button" disabled>Reopen selected scenario</button>
+            <details><summary>Scenario integrity and ancestry</summary>
+              <p id="bundleHash" class="workbench-detail"></p>
+            </details>
+            <p id="bundleStatus" class="workbench-detail" role="status" aria-live="polite"></p>
+          </article>
+          <article class="workbench-card workbench-ai-card">
+            <details><summary>Explain this result with your AI</summary>
+            <p>
+              Prepare a plain-text critique request for a subscription chat you
+              already use. This page does not call a provider, authenticate, or
+              send data anywhere.
+            </p>
+            <label class="workbench-field" for="aiTarget">
+              <span>Subscription chat</span>
+              <select id="aiTarget">
+                <option value="Astra">Astra</option>
+                <option value="Fable">Fable</option>
+                <option value="Neon">Neon</option>
+                <option value="Other chat">Other chat</option>
+              </select>
+            </label>
+            <label class="workbench-field" for="aiPrompt">
+              <span>Read-only prompt preview</span>
+              <textarea
+                id="aiPrompt"
+                class="workbench-ai-preview"
+                rows="14"
+                readonly
+                spellcheck="false"
+                aria-describedby="aiNote aiStatus"
+              ></textarea>
+            </label>
+            <div class="workbench-ai-actions">
+              <button id="aiCopy" type="button" disabled>Copy plain-text prompt</button>
+              <output id="aiStatus" role="status" aria-live="polite"
+                >Select a saved route to prepare a prompt.</output
+              >
+            </div>
+            <p id="aiNote" class="workbench-detail">
+              Copy the preview yourself and paste it into Astra, Fable, Neon or
+              another chat subscription. No provider API, login, or remote
+              request is used.
+            </p>
+            </details>
+          </article>
+        </div>
+        <p class="workbench-assumptions">
+          <strong>Model assumptions.</strong> The workbench uses the native
+          patched-conic estimate: impulsive burns, circular-coplanar Hohmann
+          transfers, no gravity assists, plane changes or finite-burn losses.
+          Cargo is counted once at arrival, while propellant is modelled with the
+          rocket equation. Crew profile files are JSON data only; imported
+          bundles are verified against a canonical SHA-256 hash before any plan
+          is replaced. This is illustrative planning data, not a flight
+          dynamics solution.
+        </p>
+      </section>
       <section class="bodies" aria-label="Body index">
         <div class="bodieshead">
           <span>Bodies</span><span class="push">9 objects · heliocentric</span>
@@ -184,6 +346,20 @@
           connects the selected pair in the chosen map projection. Use Horizons
           for precision work.
         </p>
+        <p>Universe uses perspective with compressed Sun distances and enlarged bodies.
+          Select a destination to follow it or drag to orbit. In free flight drag to look,
+          use W/S to fly, A/D to strafe and Q/E to descend or climb. The wheel and ± move along the view axis.
+          The inspector, signal pair and CSV remain tied to the nine planetary targets.
+          Solar contours mark 0.5, 1, 2, 5, 10 and 30 AU. Readings use inverse square
+          scaling from 0.00593 m/s² and 1361 W/m² at 1 AU, ignoring occultation and other sources.
+        </p>
+        <p>Voyager 1 (from 1978), Ceres, Eris and Halley use interpolated
+          <a href="https://ssd.jpl.nasa.gov/horizons/">JPL Horizons</a> samples,
+          including predictions. Tracks are approximate, especially at encounters and perihelion.
+          Moon phases, planes, spacing, belts, limb glow and rotation are illustrative.
+          Circular periods are rounded from <a href="https://ssd.jpl.nasa.gov/sats/elem/">JPL satellite elements</a>.
+          Nearby stars use fixed, rounded <a href="https://openstax.org/books/astronomy-2e/pages/i-the-nearest-stars-brown-dwarfs-and-white-dwarfs">catalog positions</a>.
+        </p>
         <p>Drag the planet portrait to turn it. Globe lighting and rotation are illustrative.
           Surface, cloud, ring, Sun and sky textures by
           <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>
@@ -201,6 +377,10 @@
       </div>
     </dialog>
     <script src="/cosmos.js"></script>
+    <script src="/universe.js"></script>
+    <script src="/network-model.js"></script>
+    <script src="/scenarios.js"></script>
     <script src="/solar.js"></script>
+    <script src="/fleet-tools.js"></script>
   </body>
 </html>
