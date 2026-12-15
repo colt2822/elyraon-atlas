@@ -1,0 +1,272 @@
+{
+ "claim": "Failure boundaries in light force per unit mass",
+ "code_sha256": {
+  "__init__.py": "820add022a40db328f840362bceb5cd114e186257cde7ba1aebc94838b7f31cc",
+  "__main__.py": "989e0ed13e51712b64f71ea29da1ecbc3fa61bd7a5d2be277d7dc8f271a78f77",
+  "adversarial.py": "38d483791a0f206fbc3a66a164ab86c1b71751657065d65f40a34db0c9937fc8",
+  "api.py": "3ba16b66b25b809d0e6fdc8d1bcbaf6cc5eda6b220eccf29c39f3d42b49d674c",
+  "constants.py": "fd06446521365ae3c1acf56e09893adfd163c285718d8041c90388c35c6723d1",
+  "data/PREREG.txt": "cc0f27f77a01081741af6789599f849a3295a8a3a2080c4988836c46d1181bb9",
+  "data/atlas_reports.json": "4ebe991da9f0d26fee2edafaf04aa7d1284f7b5713bddb4934f4c98dcace8ef6",
+  "data/prereg_checks.py.txt": "86a60fcdf4226d2004f1de0ef00645db5879a1c15861a7a256713454dc464f0a",
+  "data/prereg_model.py.txt": "c7c52f535a4a11eea0931be5099a5d610fcdd32db2bbae2330c0d8f86da51f8e",
+  "data/prereg_predict.py.txt": "6d878326a2932e9d46b71e9c8683b22b607cff76724794511e2b1db34ac1a18e",
+  "data/prereg_predictions.json": "0a42ed4a1520c3d5b86b03a0ab97bcff97b97615efdcc4ad5f9408458655ca8f",
+  "data/seal.json": "f615b97be4923c542b9468b20fe52d3999077918b689df5b1b2833dfbc290779",
+  "kernel.py": "15f964aaa6cc80ea7c2d5776fda52803a44f2562ee3d8e97aa2086838dfda66f",
+  "legacy.py": "4b7d4d4c2269d5863df8266bbbdf3b8381610ac94d8404a5472aa31ff6ed929e",
+  "report.py": "b776530614a09c62cab02d90c10fd5dd3d87b9d3527d43eac57132831a4064cd",
+  "trajectory.py": "289c8a2558baabded6cc2a4c4085aa5c6437faa8d730a0d24236f1992c429a84",
+  "uncertainty.py": "868f47afb5cbd3ecdf7294895b0967f2fe31d265ef7f10b7c1be3ed2e7fe1894",
+  "units.py": "422ae6516328f2461ad46751d4cacba1a8bdbc9ed418912cb54f0d268ad8f8bc",
+  "verdict.py": "dd37a0f2bc11fe4f33d11138d7902d0786c0c3877c1129caf4ad005fbe191f37"
+ },
+ "created_utc": "2026-12-13T22:20:15+00:00",
+ "dependencies": {
+  "numpy": "2.5.5",
+  "python": "3.12.3",
+  "scipy": "1.18.1"
+ },
+ "equations": {
+  "aberration": "n' = [n + (gamma-1)(n.bhat)bhat - gamma beta] / D",
+  "disk": "B = L / (4 pi^2 R^2); half-angle asin(R/r)",
+  "doppler": "D = gamma (1 - beta.n); I' dOmega' = D^2 I dOmega",
+  "force_rest": "F' = (A/c) int I' |n'.N| [alpha n' + 2(1-alpha)(n'.N)N] dOmega'",
+  "motion": "a = F'_par/(m gamma^3) + F'_perp/(m gamma^2) - mu r / |r|^3",
+  "thermal": "2 eps sigma A T^4 = alpha int I' |n'.N| A dOmega'"
+ },
+ "evidence_version": "0.1.0",
+ "input_sha256": "cd764b5ba953efc4ecd8b010a6f306377382cf25bedbecc95766f2ae23537594",
+ "inputs": {
+  "A_5.01": {
+   "L_sun": 1.56,
+   "M_sun": 1.1,
+   "R_ref_sun": 1.224,
+   "R_sun": 1.224,
+   "absorption": 9.999999999999999e-05,
+   "area": 100000,
+   "density_mg_m2": 0.85,
+   "emissivity": 0.8,
+   "exponent": 10,
+   "light_scale": 1.0,
+   "limit_K": 450,
+   "offset": 0.994629022507108,
+   "payload_g": 1,
+   "pitch_deg": 40,
+   "speed_pct": 4.493810435422738,
+   "start_R": 500.0,
+   "steer_R": 5.01
+  },
+  "B_5.20": {
+   "L_sun": 1.56,
+   "M_sun": 1.1,
+   "R_ref_sun": 1.224,
+   "R_sun": 1.224,
+   "absorption": 9.999999999999999e-05,
+   "area": 100000,
+   "density_mg_m2": 0.85,
+   "emissivity": 0.8,
+   "exponent": 10,
+   "light_scale": 1.0,
+   "limit_K": 450,
+   "offset": 0.7613581886464827,
+   "payload_g": 1,
+   "pitch_deg": 40,
+   "speed_pct": 4.406149543804927,
+   "start_R": 500.0,
+   "steer_R": 5.01
+  },
+  "mission13": {
+   "L_sun": 1.56,
+   "M_sun": 1.1,
+   "R_ref_sun": 1.224,
+   "R_sun": 1.224,
+   "absorption": 9.999999999999999e-05,
+   "area": 100000,
+   "density_mg_m2": 0.85,
+   "emissivity": 0.8,
+   "exponent": 10,
+   "light_scale": 1.0,
+   "limit_K": 450,
+   "offset": 1.0129121632256204,
+   "payload_g": 1,
+   "pitch_deg": 40,
+   "speed_pct": 4.365173083222335,
+   "start_R": 500.0,
+   "steer_R": 5.01
+  }
+ },
+ "model_version": "sr-disk-mirror/newtonian-gravity 1",
+ "replay": "OMP_NUM_THREADS=1 nice -n 19 .venv/bin/python -m atlas.evidence boundaries",
+ "results": {
+  "light_scale_windows": [
+   {
+    "light_scale_high": 1.0009868121024303,
+    "light_scale_low": 0.9990141700245971,
+    "lightness_number": 2525.0586527714113,
+    "max_delay_s": 0.7779483129293637,
+    "max_linear_stow_s": 1.555802528796757,
+    "other_regions": [],
+    "residual_unbinding_area_m2": 11.088851342924848,
+    "residual_unbinding_fraction": 0.00011088851342924848,
+    "stow_R": 5.0100000000024325,
+    "window_percent": 0.19726420778332088
+   },
+   {
+    "light_scale_high": 1.0011709357458973,
+    "light_scale_low": 0.9989445861194627,
+    "lightness_number": 2525.0586527714113,
+    "max_delay_s": 1.4259498420043701,
+    "max_linear_stow_s": 2.851753036208098,
+    "other_regions": [],
+    "residual_unbinding_area_m2": 11.08885133940315,
+    "residual_unbinding_fraction": 0.0001108885133940315,
+    "stow_R": 5.050000000003529,
+    "window_percent": 0.22263496264346427
+   },
+   {
+    "light_scale_high": 1.0014168355348587,
+    "light_scale_low": 0.9987058755676559,
+    "lightness_number": 2525.0586527714113,
+    "max_delay_s": 1.7413001409001903,
+    "max_linear_stow_s": 3.482446085945407,
+    "other_regions": [],
+    "residual_unbinding_area_m2": 11.08885133557489,
+    "residual_unbinding_fraction": 0.0001108885133557489,
+    "stow_R": 5.100000000005712,
+    "window_percent": 0.27109599672028306
+   },
+   {
+    "light_scale_high": 1.001680445935026,
+    "light_scale_low": 0.9984464486688904,
+    "lightness_number": 2525.0586527714113,
+    "max_delay_s": 1.9375955249331078,
+    "max_linear_stow_s": 3.8750387767462824,
+    "other_regions": [
+     [
+      0.9849999999999983,
+      0.9859999999999982
+     ]
+    ],
+    "residual_unbinding_area_m2": 11.088851336138282,
+    "residual_unbinding_fraction": 0.00011088851336138281,
+    "stow_R": 5.150000000003189,
+    "window_percent": 0.3233997266135491
+   },
+   {
+    "light_scale_high": 1.0019625900632156,
+    "light_scale_low": 0.9981654315313189,
+    "lightness_number": 2525.0586527714113,
+    "max_delay_s": 2.098169397576029,
+    "max_linear_stow_s": 4.196190543627348,
+    "other_regions": [
+     [
+      0.9819999999999987,
+      0.9839999999999984
+     ]
+    ],
+    "residual_unbinding_area_m2": 11.088851334098525,
+    "residual_unbinding_fraction": 0.00011088851334098525,
+    "stow_R": 5.200000000004358,
+    "window_percent": 0.37971585318967715
+   },
+   {
+    "light_scale_high": 1.002264592020092,
+    "light_scale_low": 0.9978615075299828,
+    "lightness_number": 2525.0586527714113,
+    "max_delay_s": 2.2489161153791337,
+    "max_linear_stow_s": 4.497688432695465,
+    "other_regions": [
+     [
+      0.9794999999999989,
+      0.9814999999999987
+     ]
+    ],
+    "residual_unbinding_area_m2": 11.08885133480069,
+    "residual_unbinding_fraction": 0.0001108885133480069,
+    "stow_R": 5.250000000001718,
+    "window_percent": 0.4403084490109288
+   },
+   {
+    "light_scale_high": 1.0025881860589771,
+    "light_scale_low": 0.9975330000909374,
+    "lightness_number": 2525.0586527714113,
+    "max_delay_s": 2.4000256532559265,
+    "max_linear_stow_s": 4.799910724165555,
+    "other_regions": [
+     [
+      0.9764999999999993,
+      0.978999999999999
+     ]
+    ],
+    "residual_unbinding_area_m2": 11.088851333019885,
+    "residual_unbinding_fraction": 0.00011088851333019885,
+    "stow_R": 5.300000000003903,
+    "window_percent": 0.5055185968039777
+   }
+  ],
+  "sensitivity_per_percent": {
+   "A_5.01": {
+    "M_sun": {
+     "energy_J_kg": -381135494.15206903,
+     "turn_R": -3.988327890169784e-05
+    },
+    "density_mg_m2": {
+     "energy_J_kg": -89772549814.32532,
+     "turn_R": -0.10035038277189655
+    },
+    "light_scale": {
+     "energy_J_kg": 90824582561.30789,
+     "turn_R": 0.10153087199071818
+    },
+    "offset": {
+     "energy_J_kg": 13388077939.718245,
+     "turn_R": 0.007751979520964624
+    },
+    "pitch_deg": {
+     "energy_J_kg": -10493362276.453016,
+     "turn_R": -0.005963131664454834
+    },
+    "speed_pct": {
+     "energy_J_kg": -175198314675.52563,
+     "turn_R": -0.1971118417571915
+    }
+   },
+   "B_5.20": {
+    "M_sun": {
+     "energy_J_kg": -348467607.9216003,
+     "turn_R": -2.7542671698910223e-05
+    },
+    "density_mg_m2": {
+     "energy_J_kg": -43766218884.09232,
+     "turn_R": -0.07049376946399731
+    },
+    "light_scale": {
+     "energy_J_kg": 44281115190.361015,
+     "turn_R": 0.07132310800361806
+    },
+    "offset": {
+     "energy_J_kg": 6190134511.137008,
+     "turn_R": 0.002926605624953282
+    },
+    "pitch_deg": {
+     "energy_J_kg": -5038212776.721953,
+     "turn_R": -0.002258050776582365
+    },
+    "speed_pct": {
+     "energy_J_kg": -85492201620.21635,
+     "turn_R": -0.13858648976761143
+    }
+   }
+  }
+ },
+ "seeds": [],
+ "tolerances": {
+  "rtol": 1e-12
+ },
+ "verdicts": {
+  "engineering": "UNTESTED",
+  "model_validity": "UNTESTED",
+  "numerical": "INSUFFICIENT_EVIDENCE"
+ }
+}

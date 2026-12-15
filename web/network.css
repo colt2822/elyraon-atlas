@@ -1,0 +1,357 @@
+main {
+  padding-bottom: 45px;
+}
+.intro,
+.strip,
+.wrap,
+.right {
+  flex-wrap: wrap;
+}
+.wrap {
+  height: auto;
+  min-height: 74px;
+  padding: 12px 0;
+}
+#exportPlan {
+  margin-left: auto;
+}
+#status {
+  margin: 0 0 14px;
+  line-height: 1.6;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(360px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.board,
+.editor,
+details {
+  border: 1px solid var(--hair);
+  min-width: 0;
+}
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 49px;
+  border-block: 1px solid var(--hair);
+  padding: 8px 14px;
+  background: #06090e;
+}
+.strip h2 {
+  font: 600 12px var(--mono);
+  letter-spacing: 1.2px;
+  margin-right: auto;
+  color: #f2f7ff;
+}
+button,
+.strip span,
+summary {
+  font: 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+button {
+  padding: 8px 10px;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+/* accessible keyboard focus: visible ring on every interactive control */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #84ffe3;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.map g:focus-visible {
+  outline: none;
+}
+.map g:focus-visible text {
+  fill: #84ffe3;
+  text-decoration: underline;
+}
+/* visual hierarchy: primary heading and supporting copy */
+.intro h1 {
+  margin: 0;
+  line-height: 1.15;
+}
+.intro > span {
+  color: var(--dim);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+}
+#chain {
+  color: #deebff;
+  font: 12px/1.6 var(--mono);
+}
+#status:empty {
+  display: none;
+}
+#status {
+  border-left: 3px solid var(--blue-lit);
+  padding-left: 12px;
+  background: #06090e;
+  padding: 8px 12px;
+}
+details > p:first-of-type {
+  color: #cbd8e8;
+}
+/* keyboard and pointer parity for row targets */
+.row button:first-child:focus-visible {
+  background: #071d3e;
+  border-left-color: var(--blue-lit);
+}
+#diagram {
+  background: radial-gradient(ellipse at center, #091933, #010409);
+  overflow: auto;
+  max-height: 470px;
+}
+svg.map {
+  display: block;
+  width: 100%;
+  min-width: 335px;
+}
+.map text {
+  font: 12px var(--mono);
+  fill: #deebff;
+}
+.map g {
+  cursor: pointer;
+}
+.map g:hover text,
+.map g:focus text {
+  fill: #84ffe3;
+}
+.row {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--hair);
+  padding-right: 8px;
+}
+.row button:first-child {
+  text-align: left;
+  flex: 1;
+  border: none;
+  border-left: 3px solid transparent;
+  min-width: 0;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+.row button:first-child:hover,
+.row button.current {
+  background: #071d3e;
+  border-left-color: var(--blue-lit);
+}
+.row small {
+  display: block;
+  color: #abbacf;
+  margin-top: 5px;
+  font: 11px/1.55 var(--mono);
+  text-transform: none;
+}
+#fields,
+#preview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 16px;
+}
+#fields label {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  font: 11px/1.4 var(--mono);
+  letter-spacing: 0;
+  margin: 0;
+  justify-content: end;
+}
+#fields label:first-child,
+.wide {
+  grid-column: 1/-1;
+}
+#fields input,
+#fields select {
+  padding: 8px;
+  min-width: 0;
+  width: 100%;
+  font: 13px var(--mono);
+}
+#preview {
+  border-top: 1px solid var(--hair);
+  background: #040a13;
+  font: 11px/1.55 var(--mono);
+  color: var(--dim);
+}
+#preview b {
+  display: block;
+  color: #84ffe3;
+  font-size: 15px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+#preview .warning,
+#delete {
+  color: #ffab91;
+}
+#save {
+  margin: 14px;
+  width: calc(100% - 28px);
+  padding: 14px;
+  background: var(--blue);
+}
+p,
+summary {
+  padding: 12px 14px;
+  line-height: 1.65;
+  color: #bac8da;
+  overflow-wrap: anywhere;
+}
+#sums {
+  color: #84ffe3;
+  font: 12px/1.6 var(--mono);
+  padding-top: 0;
+}
+details {
+  margin-top: 16px;
+}
+details a {
+  display: inline;
+  border: none;
+  padding: 0;
+  color: #84ffe3;
+}
+@media (max-width: 850px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .right {
+    margin-left: 0;
+  }
+  .intro {
+    gap: 10px;
+  }
+  #exportPlan {
+    margin-left: 0;
+  }
+  .brand {
+    display: none;
+  }
+  .right a {
+    padding: 7px;
+    font-size: 11px;
+  }
+}
+/* narrow mobile: comfortable touch targets, no horizontal squeeze, readable stack order */
+@media (max-width: 600px) {
+  main {
+    padding-bottom: 32px;
+  }
+  .layout {
+    gap: 12px;
+  }
+  .strip {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .strip h2 {
+    letter-spacing: 0.8px;
+    flex: 1 1 100%;
+  }
+  .strip button {
+    flex: 0 1 auto;
+  }
+  button {
+    padding: 10px 12px;
+    min-height: 40px;
+  }
+  .row {
+    padding-right: 4px;
+  }
+  .row button:first-child {
+    padding: 12px 10px;
+  }
+  #fields,
+  #preview {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 12px;
+  }
+  #save {
+    margin: 12px;
+    width: calc(100% - 24px);
+  }
+  p,
+  summary {
+    padding: 10px 12px;
+    line-height: 1.6;
+  }
+  #diagram {
+    max-height: 360px;
+  }
+  svg.map {
+    min-width: 0;
+  }
+  .intro {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .intro button,
+  .intro input {
+    width: 100%;
+  }
+  details {
+    margin-top: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+#fields label[hidden] {
+  display: none;
+}
+#status {
+  position: sticky;
+  max-width: none;
+  text-align: left;
+  top: 0;
+  z-index: 2;
+  overflow-wrap: anywhere;
+  max-height: 7em;
+  overflow: auto;
+}
+.board,
+.editor {
+  scroll-margin-top: 72px;
+}
+.comparison {
+  border-top: 1px solid var(--hair);
+  padding-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.comparison span {
+  display: block;
+  color: #deebff;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 850px) {
+  #status:not(:empty) {
+    display: block;
+  }
+}

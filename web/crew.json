@@ -1,0 +1,5 @@
+{
+  "Human": { "unit": 90, "support": 450, "daily": 4 },
+  "Robot": { "unit": 180, "support": 35, "daily": 0.1 },
+  "Probe": { "unit": 25, "support": 5, "daily": 0 }
+}

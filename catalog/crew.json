@@ -1,0 +1,109 @@
+{
+  "notes": "Data-only packs. Executable, script, native and network permissions are denied unconditionally until an isolation sandbox exists.",
+  "packs": [
+    {
+      "api_compatibility": "^1.0.0",
+      "attribution": "Atlas component baseline",
+      "data": {
+        "notes": "Data-only packs. Executable, script, native and network permissions are denied unconditionally until an isolation sandbox exists."
+      },
+      "dependencies": [],
+      "description": "Reference component masses consumed by crew packs.",
+      "id": "components-baseline",
+      "kind": "components",
+      "license": "public-domain",
+      "permissions": {
+        "executable": false,
+        "native": false,
+        "network": false,
+        "scripts": false
+      },
+      "provenance": "local embedding",
+      "schema": "x1.exchange.manifest/1",
+      "test_fixture": {},
+      "units": {
+        "Habitat": {
+          "daily": 0.5,
+          "support": 200,
+          "unit": 1200
+        },
+        "Lab": {
+          "daily": 0.2,
+          "support": 120,
+          "unit": 800
+        }
+      },
+      "version": "1.0.0"
+    },
+    {
+      "api_compatibility": "^1.0.0",
+      "attribution": "Atlas crew baseline",
+      "data": {
+        "notes": "Data-only packs. Executable, script, native and network permissions are denied unconditionally until an isolation sandbox exists.",
+        "scenario": "explorers-30d"
+      },
+      "dependencies": [
+        {
+          "constraint": "^1.0.0",
+          "id": "components-baseline"
+        }
+      ],
+      "description": "Baseline explorer crew manifest matching web/crew.json.",
+      "id": "crew-explorers",
+      "kind": "crew",
+      "license": "public-domain",
+      "permissions": {
+        "executable": false,
+        "native": false,
+        "network": false,
+        "scripts": false
+      },
+      "provenance": "derived from web/crew.json",
+      "schema": "x1.exchange.manifest/1",
+      "sha256": "dd0a77a4585df071383b3c4457411728a59dc75798661607711826d6a53a0caa",
+      "test_fixture": {
+        "crew": {
+          "Human": 6,
+          "Probe": 4,
+          "Robot": 2
+        },
+        "days": 30,
+        "expected": {
+          "consumables": 726.0,
+          "days": 30,
+          "dry_mass": 3790.0,
+          "per_role_daily": {
+            "Human": 24.0,
+            "Probe": 0.0,
+            "Robot": 0.2
+          },
+          "per_role_mass": {
+            "Human": 3240.0,
+            "Probe": 120.0,
+            "Robot": 430.0
+          },
+          "wet_mass": 4516.0
+        }
+      },
+      "units": {
+        "Human": {
+          "daily": 4,
+          "support": 450,
+          "unit": 90
+        },
+        "Probe": {
+          "daily": 0,
+          "support": 5,
+          "unit": 25
+        },
+        "Robot": {
+          "daily": 0.1,
+          "support": 35,
+          "unit": 180
+        }
+      },
+      "version": "1.0.0"
+    }
+  ],
+  "schema": "x1.exchange.manifest/1"
+}

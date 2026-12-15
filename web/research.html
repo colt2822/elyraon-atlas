@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ATLAS · Research Center</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/research.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <svg width="43" height="42" viewBox="0 0 44 44" fill="none">
+          <path d="M6 36 22 5l15 31-15-17-10 17Z" fill="#91ecdc" />
+          <ellipse
+            cx="22"
+            cy="26"
+            rx="22"
+            ry="6"
+            transform="rotate(-24 22 26)"
+            stroke="white"
+            stroke-width="1.6"
+          /></svg
+        ><strong>ATLAS</strong><span class="brand">ELYRAON RESEARCH</span>
+        <div class="right">
+          <a href="/solar">Solar System</a><a href="/orbit">Orbit</a
+          ><a href="/discovery">Discovery</a
+          ><a href="/interstellar">Interstellar</a>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>Research Center</h1>
+        <span>MISSION 002 &nbsp; / &nbsp; α CENTAURI A</span
+        ><small id="status" role="status">Ready</small>
+      </div>
+      <section class="launch">
+        <div>
+          <h2>Can the probe still stop?</h2>
+          <p>
+            Replay mission #13 with relativistic light pressure. Retune the
+            entry speed and aim, then test what breaks capture.
+          </p>
+        </div>
+        <div class="actions">
+          <select id="target" aria-label="Target stow radius"></select
+          ><button id="run">Run validation →</button>
+        </div>
+        <progress max="50" value="0" hidden></progress>
+      </section>
+      <div class="bar">
+        <select id="history" aria-label="Saved reports"></select
+        ><a id="download" download="mission002.json">Export evidence ↓</a
+        ><small>Fixed 86 g · 450 K limit · 5 R★ minimum</small>
+      </div>
+      <div id="report" hidden>
+        <div class="grid">
+          <article>
+            <h3>Original #13 · revised physics</h3>
+            <b id="original"></b>
+            <p id="why"></p>
+          </article>
+          <article>
+            <h3>Retuned approach</h3>
+            <b id="years"></b>
+            <p id="aim"></p>
+          </article>
+          <article>
+            <h3>Navigation grid</h3>
+            <b id="count"></b>
+            <p id="grid"></p>
+          </article>
+          <article>
+            <h3>Evidence verdicts · separate axes</h3>
+            <b id="evidenceState"></b>
+            <p id="axes"></p>
+            <p id="window"></p>
+          </article>
+        </div>
+        <div class="split">
+          <section>
+            <div class="bar">
+              <h2>Approach telemetry</h2>
+              <select id="metric" aria-label="Telemetry">
+                <option value="2">Speed · km/s</option>
+                <option value="3">Heat · K</option>
+                <option value="4">Acceleration · m/s²</option>
+                <option value="5">Pitch · degrees</option>
+                <option value="6">Angle rate · °/s</option>
+              </select>
+            </div>
+            <canvas
+              id="plot"
+              aria-label="Original and retuned telemetry in the final twenty minutes before stow"
+            ></canvas>
+            <div class="legend2">
+              <span>● Original</span><span>● Retuned</span
+              ><span id="time"></span>
+            </div>
+            <input
+              id="scrub"
+              type="range"
+              min="-1200"
+              max="0"
+              step="1"
+              value="-180"
+              aria-label="Seconds to stow"
+            />
+            <div id="reading"></div>
+          </section>
+          <section>
+            <h2>Stow delay</h2>
+            <p>
+              The sail keeps steering under light pressure until it stows. Each
+              row shows the resulting closest distance.
+            </p>
+            <div id="timing"></div>
+          </section>
+        </div>
+        <div class="split">
+          <section>
+            <h2>Arrival tradeoffs</h2>
+            <p>
+              Select a radius for another run. Counts show how many of 27 navigation cases retain sub-century capture with a one- or two-second stow delay. This screen uses the polar solver only.
+            </p>
+            <div id="sweep"></div>
+          </section>
+          <section>
+            <h2>Material sensitivity</h2>
+            <p>
+              One change at a time, with entry conditions held fixed. No
+              mechanical strength assumed.
+            </p>
+            <div id="materials"></div>
+          </section>
+        </div>
+        <div class="grid">
+          <article>
+            <h3>Numerical checks</h3>
+            <p id="math"></p>
+          </article>
+          <article>
+            <h3>Load requirements</h3>
+            <p id="load"></p>
+          </article>
+          <article>
+            <h3>Stellar motion</h3>
+            <p id="motion"></p>
+          </article>
+        </div>
+        <section>
+          <details>
+            <summary>What the model covers</summary>
+            <p>
+              ATLAS uses a uniform stellar disk, special-relativistic light
+              pressure, specular reflection, 100 ppm absorption and isotropic
+              thermal reradiation. Gravity stays Newtonian. The sail steers to a
+              40° pitch cap with exponent 10. The new aim comes from integrating
+              backward from tangential speed 1.2 times circular at the selected
+              radius. The duration includes the full 500 R★ encounter on top of
+              a 4.36 ly cruise. It excludes launch.
+            </p>
+            <p>
+              The 27 cases combine ±0.001 R★ in offset, ±0.001 percentage points
+              of light speed and ±0.1° of pitch, plus the nominal values.
+              Temperature and loads are sampled. The attitude follows commands
+              exactly. Light switches off instantly at stow. No model of sail
+              deployment, flexure, active navigation, stellar wind or binary
+              gravity is included. The motion estimate is separate from the
+              encounter.
+            </p>
+            <p>
+              Read <a href="https://arxiv.org/abs/1704.03871">Heller et al.</a>,
+              <a href="https://arxiv.org/abs/1704.04310">Kipping</a> and
+              <a href="https://arxiv.org/abs/2104.10086">Akeson et al.</a>
+            </p>
+          </details>
+        </section>
+      </div>
+    </main>
+    <script src="/research.js"></script>
+  </body>
+</html>

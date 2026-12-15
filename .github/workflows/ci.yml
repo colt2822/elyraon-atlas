@@ -1,0 +1,64 @@
+name: offline-ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  ATLAS_OFFLINE: "1"
+  OMP_NUM_THREADS: "1"
+  OPENBLAS_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  NUMEXPR_NUM_THREADS: "1"
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  test:
+    name: python-and-node
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install pinned numerical dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements-test.txt
+
+      - name: Offline Python tests
+        run: python -m pytest -q tests
+
+      - name: Offline Node tests
+        run: node --test tests/*.test.js
+
+      - name: Build and verify deterministic release
+        run: |
+          python tools/release.py "${RUNNER_TEMP}/atlas-release"
+          python tools/release.py --verify "${RUNNER_TEMP}/atlas-release"
+
+      - name: Build deterministic standalone demo ZIP
+        run: python tools/solar_bundle.py --zip "${RUNNER_TEMP}/atlas-solar-demo.zip"
+
+      - name: Install Chromium for browser acceptance
+        run: python -m playwright install --with-deps chromium
+
+      - name: Universe and solar browser acceptance
+        run: |
+          python tests/universe_browser.py
+          python tests/solar_bundle_browser.py
+          python tests/solar_bundle_browser.py --zip "${RUNNER_TEMP}/atlas-solar-demo.zip"
+
+      - name: Workbench browser acceptance
+        run: python tests/workbench_browser.py

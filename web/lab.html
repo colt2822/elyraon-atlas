@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ATLAS Lab workbench</title>
+    <link rel="stylesheet" href="/lab.css" />
+  </head>
+  <body>
+    <header>
+      <a href="/" class="back">← ATLAS</a><strong>Lab workbench</strong>
+      <span id="status" role="status">Loading examples…</span>
+    </header>
+    <main>
+      <nav id="kinds" aria-label="Study kind"></nav>
+      <label class="block">
+        <span>Settings (JSON)</span>
+        <textarea id="settings" spellcheck="false" rows="20"></textarea>
+      </label>
+      <div class="actions">
+        <button id="reset" type="button">Reset to example</button>
+        <button id="run" type="button">Run</button>
+        <button id="step" type="button" hidden>Step one node</button>
+      </div>
+      <section id="summary" aria-live="polite"></section>
+      <div class="results"><table id="rows"></table></div>
+      <ul id="assumptions"></ul>
+      <pre id="extra"></pre>
+    </main>
+    <script src="/lab.js"></script>
+  </body>
+</html>

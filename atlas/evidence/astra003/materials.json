@@ -1,0 +1,304 @@
+{
+  "schema": "atlas.mission003.materials/1",
+  "phase": "1",
+  "scope": "Real broadband thin-film materials screening. Measured optical constants where a measured dataset exists; every extrapolation, hypothetical bound and unscreened concept is labelled. This catalogue is not a feasibility verdict.",
+  "star": {
+    "name": "alpha Centauri A",
+    "T_eff_K": 5792.0,
+    "T_eff_sigma_K": 16.0,
+    "band_um": [
+      0.3,
+      2.5
+    ],
+    "source": "Kervella et al. 2017 arXiv:1610.06185 p.9 quotes 5792 +/-16 K from the literature. Blackbody is a proxy."
+  },
+  "nominal_atlas": {
+    "absorption": 0.0001,
+    "density_mg_m2": 0.85,
+    "payload_g": 1.0,
+    "area_m2": 100000.0,
+    "hardware_mg_m2": 0.09,
+    "coating_budget_mg_m2": 0,
+    "source": "ATLAS Params nominal. Assume 0.09 mg/m2 hardware separately, no extra coating beyond modeled films. Hardware mass is hypothetical."
+  },
+  "materials": {
+    "graphene": {
+      "provenance": "measured",
+      "model": "sheet",
+      "layer_areal_mass_mg_m2": 0.7605,
+      "interlayer_spacing_nm": 0.335,
+      "measured_range_um": [
+        0.3,
+        2.5
+      ],
+      "source": "Nair et al. 2008, Science 320, 1308 (arXiv:0803.3718): suspended monolayer absorbance A = pi*alpha = 2.3%, the measured universal sheet conductance sigma = e^2/(4 hbar). Areal density from 2 C atoms per sqrt(3)/2 * (2.461 A)^2 hexagonal cell (2.461 A is the measured graphene lattice constant). Interlayer spacing 0.335 nm (measured graphite c/2).",
+      "assumptions": "Sheet treated as a pure real shunt admittance y = pi*alpha. Substrate, contamination, wrinkles, doping and the small measured reflectance are not modelled beyond the exact sheet result."
+    },
+    "silica": {
+      "provenance": "measured",
+      "model": "sellmeier",
+      "B": [
+        0.6961663,
+        0.4079426,
+        0.8974794
+      ],
+      "C_um2": [
+        0.00467914825849,
+        0.013512063073959999,
+        97.93400253792099
+      ],
+      "k": 0.0,
+      "density_g_cm3": 2.201,
+      "measured_range_um": [
+        0.21,
+        3.7
+      ],
+      "source": "Malitson 1965, J. Opt. Soc. Am. 55, 1205: Sellmeier fit to measured fused-silica n over 0.21-3.7 um (the coefficients above are Malitson's). Density: 2.201 g/cm3, Malitson 1965 / Palik, Handbook of Optical Constants of Solids.",
+      "assumptions": "Fused silica absorption is below the reported detection limits through 0.3-2.5 um, so k = 0 is used; this is an upper bound on transmission (a lower bound on absorptance)."
+    },
+    "sin": {
+      "provenance": "measured",
+      "model": "sellmeier_single",
+      "A": 2.8939,
+      "C_um2": 0.0195077,
+      "k": 0.0,
+      "density_g_cm3": 3.17,
+      "measured_range_um": [
+        0.3,
+        2.5
+      ],
+      "source": "Philipp 1973, J. Electrochem. Soc. 120, 295: single-oscillator Sellmeier fit to measured Si3N4, n = 2.01 at 633 nm. Thin-film SiNx extinction is below 1e-4 over the visible/near-IR (Palik, Handbook of Optical Constants of Solids, Si3N4 entry). Density 3.17 g/cm3 for stoichiometric Si3N4 (Palik).",
+      "assumptions": "Stoichiometric Si3N4 is assumed; real low-stress SiNx has n ~ 1.9-2.0 and a small, process-dependent k. k = 0 is an upper bound on transmission."
+    },
+    "aluminium": {
+      "provenance": "extrapolated",
+      "model": "drude",
+      "density_kg_m3": 2700.0,
+      "electrons_per_atom": 3.0,
+      "molar_mass_kg_mol": 0.0269815,
+      "dc_conductivity_S_m": 35000000.0,
+      "measured_range_um": [
+        0.3,
+        2.5
+      ],
+      "source": "Free-electron Drude model whose only inputs are measured aluminium quantities: density 2700 kg/m3, 3 conduction electrons per atom, DC conductivity 3.5e7 S/m (CRC Handbook of Chemistry and Physics; Ashcroft & Mermin). NOT a measured n,k dataset.",
+      "assumptions": "The Drude model omits aluminium's interband transitions near 0.8 um, so it underestimates n and overestimates reflectance there. Values are extrapolations and are used only for a hypothetical thin-Al bound."
+    }
+  },
+  "stacks": [
+    {
+      "name": "graphene_1L",
+      "provenance": "measured sheet optics; 1 layer is a design choice",
+      "layers": [
+        {
+          "kind": "sheet",
+          "material": "graphene",
+          "count": 1,
+          "spacing_nm": 0.335
+        }
+      ]
+    },
+    {
+      "name": "graphene_2L",
+      "provenance": "measured sheet optics; 2 layers is a design choice",
+      "layers": [
+        {
+          "kind": "sheet",
+          "material": "graphene",
+          "count": 2,
+          "spacing_nm": 0.335
+        }
+      ]
+    },
+    {
+      "name": "graphene_4L",
+      "provenance": "measured sheet optics; 4 layers is a design choice",
+      "layers": [
+        {
+          "kind": "sheet",
+          "material": "graphene",
+          "count": 4,
+          "spacing_nm": 0.335
+        }
+      ]
+    },
+    {
+      "name": "graphene_10L",
+      "provenance": "measured sheet optics; 10 layers is a design choice",
+      "layers": [
+        {
+          "kind": "sheet",
+          "material": "graphene",
+          "count": 10,
+          "spacing_nm": 0.335
+        }
+      ]
+    },
+    {
+      "name": "sin_50nm",
+      "provenance": "measured n; 50 nm thickness is an assumption",
+      "layers": [
+        {
+          "kind": "film",
+          "material": "sin",
+          "thickness_nm": 50.0
+        }
+      ]
+    },
+    {
+      "name": "silica_100nm",
+      "provenance": "measured n; 100 nm thickness is an assumption",
+      "layers": [
+        {
+          "kind": "film",
+          "material": "silica",
+          "thickness_nm": 100.0
+        }
+      ]
+    },
+    {
+      "name": "graphene_sin20_graphene",
+      "provenance": "measured constituents; stack geometry assumed",
+      "layers": [
+        {
+          "kind": "sheet",
+          "material": "graphene",
+          "count": 1,
+          "spacing_nm": 0.335
+        },
+        {
+          "kind": "film",
+          "material": "sin",
+          "thickness_nm": 20.0
+        },
+        {
+          "kind": "sheet",
+          "material": "graphene",
+          "count": 1,
+          "spacing_nm": 0.335
+        }
+      ]
+    },
+    {
+      "name": "sin_silica_dbr_5pair",
+      "provenance": "measured constituents; quarter-wave DBR design at 1.0 um assumed",
+      "layers": [
+        {
+          "kind": "film",
+          "material": "sin",
+          "thickness_nm": 124.4
+        },
+        {
+          "kind": "film",
+          "material": "silica",
+          "thickness_nm": 113.6
+        },
+        {
+          "kind": "film",
+          "material": "sin",
+          "thickness_nm": 124.4
+        },
+        {
+          "kind": "film",
+          "material": "silica",
+          "thickness_nm": 113.6
+        },
+        {
+          "kind": "film",
+          "material": "sin",
+          "thickness_nm": 124.4
+        },
+        {
+          "kind": "film",
+          "material": "silica",
+          "thickness_nm": 113.6
+        },
+        {
+          "kind": "film",
+          "material": "sin",
+          "thickness_nm": 124.4
+        },
+        {
+          "kind": "film",
+          "material": "silica",
+          "thickness_nm": 113.6
+        },
+        {
+          "kind": "film",
+          "material": "sin",
+          "thickness_nm": 124.4
+        },
+        {
+          "kind": "film",
+          "material": "silica",
+          "thickness_nm": 113.6
+        }
+      ]
+    }
+  ],
+  "hypothetical_bounds": [
+    {
+      "name": "sin_3nm_hypothetical",
+      "provenance": "hypothetical",
+      "layers": [
+        {
+          "kind": "film",
+          "material": "sin",
+          "thickness_nm": 3.0
+        }
+      ],
+      "assumption": "Pinhole-free, continuous, stoichiometric Si3N4 membrane at 3 nm. Suspended SiN films thinner than ~5 nm are reported, but mechanical robustness at 1e5 m2 is not demonstrated. Thickness, not optics, is the bound."
+    },
+    {
+      "name": "silica_10nm_hypothetical",
+      "provenance": "hypothetical",
+      "layers": [
+        {
+          "kind": "film",
+          "material": "silica",
+          "thickness_nm": 10.0
+        }
+      ],
+      "assumption": "Continuous 10 nm fused-silica membrane. Silica at this thickness is a hypothetical free-standing film; no such 1e5 m2 sail exists."
+    },
+    {
+      "name": "al_5nm_hypothetical",
+      "provenance": "hypothetical/extrapolated",
+      "layers": [
+        {
+          "kind": "film",
+          "material": "aluminium",
+          "thickness_nm": 5.0
+        }
+      ],
+      "assumption": "Continuous aluminium film at the ~5 nm percolation threshold. Real Al films below ~10 nm are granular, oxidised and far lossier; this is an optimistic bound, and the Drude optics are extrapolated."
+    }
+  ],
+  "unscreened_concepts": [
+    {
+      "concept": "photonic crystal / patterned dielectric membrane",
+      "reason": "No measured broadband (0.3-2.5 um) n,k dataset for a patterned free-standing membrane is included in phase 1; a design would be a model, not a measurement."
+    },
+    {
+      "concept": "metasurface / Mie-resonant coating",
+      "reason": "Resonant structures are narrow-band by construction and no measured broadband complex response is catalogued here."
+    },
+    {
+      "concept": "multilayer graphene with intercalation or doping",
+      "reason": "Measured broadband optical constants for doped/intercalated multilayers are not in the catalogue; only pristine sheet conductance is screened."
+    },
+    {
+      "concept": "carbon nanotube, MoS2 and other 2D membranes",
+      "reason": "No measured broadband n,k dataset is included in phase 1."
+    },
+    {
+      "concept": "active or switchable optical coating",
+      "reason": "No measured broadband dataset; also a mechanism question outside this optics screen."
+    }
+  ],
+  "notes": [
+    "No blanket feasibility conclusion is drawn from this catalogue or from optics.json. The output reports achievable force per mass, temperature and an optimistic braking-time scaling against the ATLAS nominal, with all labels attached.",
+    "Every areal mass is a material/geometry bound, not a manufactured sail mass.",
+    "Round-tripping through optics.py is deterministic: fixed grid, fixed spectrum, no random numbers, sorted JSON keys."
+  ]
+}

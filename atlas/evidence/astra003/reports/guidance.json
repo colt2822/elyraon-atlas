@@ -1,0 +1,176 @@
+{
+  "budget": {
+    "limit": 320,
+    "planned_encounters": 288,
+    "setup_integrations": 4
+  },
+  "checkpoint": "checkpoint_5d20325b17f8fbc93d9e436288819fa21d0feedbfaccded35996293675119bdc.jsonl",
+  "config_hash": "5d20325b17f8fbc93d9e436288819fa21d0feedbfaccded35996293675119bdc",
+  "historical_mc": {
+    "note": "existing MC summaries are historical only; not used as evidence here"
+  },
+  "mode_definitions": {
+    "noiseless_feedback": "same policy using noise-free sensor readings; a diagnostic control for this policy, not an upper bound on noisy performance and not perfect knowledge of the plant",
+    "noisy_feedback": "same policy using noisy state and radial-acceleration readings",
+    "open_loop": "nominal model and nominal initial state; no sensor update"
+  },
+  "model_label": "simplified same-policy sensor-feedback falsification pilot",
+  "results": {
+    "discovery": {
+      "5.01": {
+        "noiseless_feedback": {
+          "errors": 0,
+          "failures": 24,
+          "full_clearance": 0,
+          "heat": 0,
+          "lower_gate_ge_0.95": false,
+          "n": 24,
+          "wilson95": [
+            1.3877787807814457e-17,
+            0.13797620467498017
+          ]
+        },
+        "noisy_feedback": {
+          "errors": 0,
+          "failures": 24,
+          "full_clearance": 0,
+          "heat": 0,
+          "lower_gate_ge_0.95": false,
+          "n": 24,
+          "wilson95": [
+            1.3877787807814457e-17,
+            0.13797620467498017
+          ]
+        },
+        "open_loop": {
+          "errors": 0,
+          "failures": 24,
+          "full_clearance": 0,
+          "heat": 0,
+          "lower_gate_ge_0.95": false,
+          "n": 24,
+          "wilson95": [
+            1.3877787807814457e-17,
+            0.13797620467498017
+          ]
+        }
+      },
+      "5.20": {
+        "noiseless_feedback": {
+          "errors": 0,
+          "failures": 23,
+          "full_clearance": 1,
+          "heat": 0,
+          "lower_gate_ge_0.95": false,
+          "n": 24,
+          "wilson95": [
+            0.0073934561655057685,
+            0.20241806478655938
+          ]
+        },
+        "noisy_feedback": {
+          "errors": 0,
+          "failures": 23,
+          "full_clearance": 1,
+          "heat": 0,
+          "lower_gate_ge_0.95": false,
+          "n": 24,
+          "wilson95": [
+            0.0073934561655057685,
+            0.20241806478655938
+          ]
+        },
+        "open_loop": {
+          "errors": 0,
+          "failures": 22,
+          "full_clearance": 2,
+          "heat": 0,
+          "lower_gate_ge_0.95": false,
+          "n": 24,
+          "wilson95": [
+            0.023158815297043306,
+            0.25848802193210685
+          ]
+        }
+      }
+    },
+    "validation_holdout": {
+      "5.01": {
+        "noiseless_feedback": {
+          "errors": 0,
+          "failures": 24,
+          "full_clearance": 0,
+          "heat": 0,
+          "lower_gate_ge_0.95": false,
+          "n": 24,
+          "wilson95": [
+            1.3877787807814457e-17,
+            0.13797620467498017
+          ]
+        },
+        "noisy_feedback": {
+          "errors": 0,
+          "failures": 24,
+          "full_clearance": 0,
+          "heat": 0,
+          "lower_gate_ge_0.95": false,
+          "n": 24,
+          "wilson95": [
+            1.3877787807814457e-17,
+            0.13797620467498017
+          ]
+        },
+        "open_loop": {
+          "errors": 0,
+          "failures": 24,
+          "full_clearance": 0,
+          "heat": 0,
+          "lower_gate_ge_0.95": false,
+          "n": 24,
+          "wilson95": [
+            1.3877787807814457e-17,
+            0.13797620467498017
+          ]
+        }
+      },
+      "5.20": {
+        "noiseless_feedback": {
+          "errors": 0,
+          "failures": 23,
+          "full_clearance": 1,
+          "heat": 0,
+          "lower_gate_ge_0.95": false,
+          "n": 24,
+          "wilson95": [
+            0.0073934561655057685,
+            0.20241806478655938
+          ]
+        },
+        "noisy_feedback": {
+          "errors": 0,
+          "failures": 23,
+          "full_clearance": 1,
+          "heat": 0,
+          "lower_gate_ge_0.95": false,
+          "n": 24,
+          "wilson95": [
+            0.0073934561655057685,
+            0.20241806478655938
+          ]
+        },
+        "open_loop": {
+          "errors": 0,
+          "failures": 20,
+          "full_clearance": 4,
+          "heat": 0,
+          "lower_gate_ge_0.95": false,
+          "n": 24,
+          "wilson95": [
+            0.06678676328632951,
+            0.3585307064969906
+          ]
+        }
+      }
+    }
+  }
+}

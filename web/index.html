@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ATLAS · Orbital sandbox</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <svg width="43" height="42" viewBox="0 0 44 44" fill="none">
+          <path d="M6 36 22 5l15 31-15-17-10 17Z" fill="#91ecdc" />
+          <ellipse
+            cx="22"
+            cy="26"
+            rx="22"
+            ry="6"
+            transform="rotate(-24 22 26)"
+            stroke="white"
+            stroke-width="1.6"
+          /></svg
+        ><strong>ATLAS</strong><span class="brand">ELYRAON RESEARCH</span>
+        <div class="right">
+          <a href="/solar#fleet">Fleet</a><a href="/solar">Solar System</a
+          ><a class="researchLink" href="/research">Research</a>
+          <a href="/interstellar" class="flightlink">Interstellar ↗</a>
+          <a href="/lab" class="lablink">Lab workbench</a><a href="/discovery" class="lablink">Discovery lab ↗</a
+          ><select id="historyMenu" aria-label="Experiment history">
+            <option>Run history</option></select
+          ><a id="export" download="atlas.json"
+            ><svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              fill="none"
+              stroke-width="2"
+            >
+              <path d="M12 2v14m-6-6 6 6 6-6M3 15v6h18v-6" /></svg
+            >Export</a
+          >
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>Orbital sandbox</h1>
+        <span>Two-body simulation</span
+        ><small id="status" role="status"></small>
+      </div>
+      <div class="workspace">
+        <aside>
+          <div class="line">
+            <h2>Initial conditions</h2>
+            <button
+              id="reset"
+              title="Restore defaults"
+              aria-label="Restore defaults"
+            >
+              ↺
+            </button>
+          </div>
+          <form id="controls">
+            <label
+              >Stellar mass<input
+                name="mass"
+                type="number"
+                min=".2"
+                max="3"
+                value="1"
+              /><em>M☉</em></label
+            >
+            <label
+              >Launch radius<input
+                name="radius"
+                type="number"
+                min=".5"
+                max="3"
+                value="1"
+              /><em>AU</em></label
+            >
+            <label
+              >Speed ratio<input
+                name="speed"
+                title="Fraction of circular speed"
+                type="number"
+                min=".7"
+                max="1.35"
+                value="1.1"
+              /><em>×</em></label
+            >
+            <label
+              >Inclination<input
+                name="tilt"
+                type="number"
+                min="-90"
+                max="90"
+                value="12"
+              /><em>°</em></label
+            >
+            <label
+              >Duration<input
+                name="years"
+                type="number"
+                min=".2"
+                max="6"
+                value="1"
+              /><em>yr</em></label
+            >
+            <label
+              >Target radius<input
+                name="target"
+                type="number"
+                min=".5"
+                max="5"
+                value="1.524"
+              /><em>AU</em></label
+            >
+            <button>Run experiment <span>→</span></button>
+          </form>
+        </aside>
+        <section class="sky">
+          <canvas
+            aria-label="Three dimensional orbital trajectory. Drag to rotate."
+          ></canvas>
+          <div class="title">
+            <h2 id="name">Orbit</h2>
+            <span id="day"></span>
+          </div>
+          <div class="tools">
+            <button id="home" title="Reset camera" aria-label="Reset camera">
+              ⌖</button
+            ><button id="plus" aria-label="Zoom in">+</button
+            ><button id="minus" aria-label="Zoom out">−</button>
+          </div>
+          <div class="legend"><i></i>Flight path <i></i>Projected orbit</div>
+          <div class="dashboard">
+            <div id="telemetry"></div>
+            <div class="bar">
+              <button id="play" aria-label="Play or pause">▶</button
+              ><input
+                id="time"
+                aria-label="Time"
+                type="range"
+                min="0"
+                max="720"
+                value="180"
+              /><select id="rate" aria-label="Playback speed">
+                <option>1×</option>
+                <option>3×</option>
+                <option>8×</option>
+              </select>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="grid">
+        <article>
+          <h3>Gravity fit</h3>
+          <b id="fit"></b>
+          <p id="detail"></p>
+        </article>
+        <article>
+          <h3>Transfer search</h3>
+          <b id="burn"></b>
+          <p id="transfer"></p>
+          <button id="apply">Simulate transfer →</button>
+        </article>
+        <article>
+          <h3>Energy drift</h3>
+          <b id="drift"></b>
+          <p id="checks"></p>
+        </article>
+      </div>
+      <footer>
+        <h2>Lab notes</h2>
+        <p id="note"></p>
+        <p>
+          Fixed point star · Massless probe · Tangential launch · Speed relative
+          to circular · Illustrative body sizes · Drag to rotate
+        </p>
+        <details>
+          <summary>Ask a model</summary>
+          <p>Optional · provider status shown below. Answers are unverified.</p>
+          <small id="providerStatus" role="status"></small>
+          <form id="ask">
+            <input
+              id="question"
+              aria-label="Question"
+              placeholder="Explain this run"
+              required
+              maxlength="500"
+            /><button>Ask</button>
+          </form>
+          <p id="answer"></p>
+        </details>
+      </footer>
+    </main>
+    <script src="/cosmos.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>
