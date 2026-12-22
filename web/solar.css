@@ -1156,6 +1156,7 @@ details a:hover {
   white-space: nowrap;
 }
 #transitCanvas {
+  position: relative;
   display: block;
   width: 100%;
   max-width: 100%;
