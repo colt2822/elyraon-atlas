@@ -40,6 +40,10 @@ DOCS = {
     "PROVIDERS.md",
     "ASTRA_003_AUDIT.md",
     "MATH_AUDIT.md",
+    "docs/SCIENCE.md",
+    "docs/images/planner.jpg",
+    "docs/images/sail.jpg",
+    "docs/images/solar.webp",
     "requirements.txt",
     "start.sh",
 }

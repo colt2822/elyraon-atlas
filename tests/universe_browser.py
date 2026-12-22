@@ -138,8 +138,9 @@ if __name__ == "__main__":
     with network_server() as url, sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.getenv("CHROME"))
         for mobile in (False, True):
-            page = browser.new_page(viewport=dict(width=375 if mobile else 1280, height=800),
-                                    has_touch=mobile, reduced_motion="reduce")
-            exercise(page, url)
-            page.close()
+            # The second-tab check needs a context that allows more than one page.
+            context = browser.new_context(viewport=dict(width=375 if mobile else 1280, height=800),
+                                          has_touch=mobile, reduced_motion="reduce")
+            exercise(context.new_page(), url)
+            context.close()
         browser.close()

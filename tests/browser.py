@@ -56,7 +56,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         expect(page.locator("input[name=speed]")).to_have_value("1.1")
         page.screenshot(path=".git/mobile.png", full_page=True)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        page.click(".lablink")
+        page.click(".lablink[href=\"/discovery\"]")
         page.click("#suite")
         expect(page.locator(".entry")).to_have_count(6, timeout=15000)
         expect(page.locator("#result")).to_have_text("PASS")

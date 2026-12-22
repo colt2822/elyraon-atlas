@@ -91,7 +91,8 @@ def main():
             assert reloaded["hash"] == child_bundle["hash"], reloaded
             assert reloaded["parentHash"] == parent_bundle["hash"], reloaded
             page.click("#reopenScenario")
-            expect(page.locator("#bundleHash")).to_contain_text(parent_bundle["hash"])
+            # The child label also names its parent, so match the leading hash.
+            expect(page.locator("#bundleHash")).to_contain_text("Hash " + parent_bundle["hash"])
             assert page.evaluate("AtlasFleetTools.getState().bundle") == parent_bundle
             page.select_option("#scenarioHistory", child_bundle["hash"])
             page.click("#reopenScenario")

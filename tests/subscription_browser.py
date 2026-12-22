@@ -56,7 +56,7 @@ def main():
         assert "kg" in prompt.lower()
         assert "Delta-v input" not in prompt
         assert page.locator("#aiCopy").is_enabled()
-        options = [o.strip() for o in page.locator("#aiTarget option").all_inner_texts()]
+        options = [o.strip() for o in page.locator("#aiTarget option").all_text_contents()]
         for needed in ("Astra", "Fable", "Neon"):
             assert needed in options, options
         assert any("Other" in o for o in options), options

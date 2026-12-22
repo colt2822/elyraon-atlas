@@ -108,6 +108,29 @@ class Dispatch(unittest.TestCase):
         self.assertEqual(out["graph"], [{"id": "objective"}])
         self.assertEqual(out["job_id"], "abc")
 
+    def test_workflow_steps_survive_browser_json(self):
+        def browser(value):
+            # JavaScript serializes 60.0 as 60.
+            if isinstance(value, dict):
+                return {k: browser(v) for k, v in value.items()}
+            if isinstance(value, list):
+                return [browser(v) for v in value]
+            return int(value) if isinstance(value, float) and value.is_integer() else value
+
+        settings = browser(labs.example("workflow", loader))
+        request = {"kind": "workflow", "settings": settings, "steps": 1}
+        out = labs.run(request, loader)
+        for _ in range(64):
+            if out["done"]:
+                break
+            out = labs.run({**request, "checkpoint": browser(out["checkpoint"])}, loader)
+        self.assertTrue(out["done"])
+        whole = labs.run({**request, "steps": 64}, loader)
+        self.assertEqual(browser(out["rows"]), browser(whole["rows"]))
+        for key, value in (("candidate", 2), ("deadline_s", 61), ("done", 1)):
+            with self.subTest(key), self.assertRaises(ValueError):
+                labs.run({**request, "checkpoint": {**out["checkpoint"], key: value}}, loader)
+
     def test_workflow_checkpoint(self):
         labs.run({"kind": "workflow", "settings": {}, "checkpoint": {"p": 1}, "steps": 2}, self.load)
         self.assertEqual(self.mods["atlas.workflow"].calls[-1][1],

@@ -503,6 +503,17 @@ def _new_state(cfg: Settings) -> Dict[str, Any]:
     }
 
 
+def _json_numbers(obj: Any) -> Any:
+    """Write whole floats as ints. Browsers serialize 60.0 as 60, which is the same number."""
+    if isinstance(obj, dict):
+        return {key: _json_numbers(value) for key, value in obj.items()}
+    if isinstance(obj, list):
+        return [_json_numbers(value) for value in obj]
+    if isinstance(obj, float) and obj.is_integer():
+        return int(obj)
+    return obj
+
+
 def _validate_state(cfg: Settings, state: Dict[str, Any]) -> Dict[str, Any]:
     if not isinstance(state, dict):
         raise ValueError("checkpoint: expected object")
@@ -517,7 +528,7 @@ def _validate_state(cfg: Settings, state: Dict[str, Any]) -> Dict[str, Any]:
         if replay["done"]:
             raise ValueError("checkpoint: steps beyond completion")
         _step(cfg, replay, budget)
-    if _digest(state) != _digest(_state_out(cfg, replay)):
+    if _digest(_json_numbers(state)) != _digest(_json_numbers(_state_out(cfg, replay))):
         raise ValueError("checkpoint: inconsistent with deterministic replay")
     return replay
 

@@ -61,12 +61,12 @@ standalone export, so the credits travel in the packaged bundle's
   [satellite physical data](https://ssd.jpl.nasa.gov/sats/phys_par/) and
   [satellite orbital elements](https://ssd.jpl.nasa.gov/sats/elem/), plus
   published Eris–Dysnomia system mass and circular Hill-radius references
-  recorded in `README.md`. Those sources retain their own terms.
+  recorded in `docs/SCIENCE.md`. Those sources retain their own terms.
   **UNVERIFIED**: confirm redistribution terms for each source.
 
 ## Citations and published inputs
 
-The README, `MATH_AUDIT.md`, `ASTRA_003_AUDIT.md` and module docstrings cite
+`docs/SCIENCE.md`, `MATH_AUDIT.md`, `ASTRA_003_AUDIT.md` and module docstrings cite
 published papers and databases for stellar parameters, sail assumptions,
 optical materials, propulsion bounds and orbital data. These citations are
 provenance records, not redistribution permission. Cited works include Akeson
@@ -123,7 +123,7 @@ bundle/ZIP (`tools/solar_bundle.py`) include `LICENSE`, `ATTRIBUTION.md` and
    transformations and CC BY 4.0 attribution retained.
 3. **JPL/Horizons and catalog data (UNVERIFIED).** Verification of JPL/Horizons
    terms and catalog data redistribution, including retention of query
-   parameters recorded in `README.md`.
+   parameters recorded in `docs/SCIENCE.md`.
 4. **`astra003` and cited inputs (UNVERIFIED).** Provenance and redistribution
    permission for `astra003` inputs, materials and optics data, reports and
    derived numerical material, plus the cited papers and databases.
